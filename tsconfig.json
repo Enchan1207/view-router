@@ -1,0 +1,15 @@
+{
+  "extends": "@tsconfig/strictest/tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.root.tsbuildinfo",
+    "target": "esnext",
+    "module": "esnext",
+    "noEmit": true,
+    "moduleResolution": "bundler",
+    "forceConsistentCasingInFileNames": true,
+    "composite": true,
+    "verbatimModuleSyntax": true,
+    "removeComments": true
+  },
+  "files": ["oxfmt.config.ts", "oxlint.config.ts"]
+}
