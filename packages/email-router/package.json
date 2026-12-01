@@ -1,0 +1,7 @@
+{
+    "name": "@view-router/email-router",
+    "type": "module",
+    "private": true,
+    "dependencies": {},
+    "devDependencies": {}
+}

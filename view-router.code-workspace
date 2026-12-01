@@ -1,6 +1,9 @@
 {
   "folders": [
     {
+      "path": "./packages/email-router",
+    },
+    {
       "path": "./",
       "name": "(root)",
     },

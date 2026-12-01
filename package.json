@@ -4,7 +4,8 @@
     "scripts": {
         "fmt": "oxfmt",
         "lint": "oxlint",
-        "lint:fix": "oxlint --fix"
+        "lint:fix": "oxlint --fix",
+        "wrangler": "wrangler"
     },
     "devDependencies": {
         "@cloudflare/vite-plugin": "^1.70.2",
