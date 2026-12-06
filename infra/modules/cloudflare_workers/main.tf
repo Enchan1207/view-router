@@ -25,4 +25,12 @@ resource "cloudflare_worker" "worker" {
     enabled          = false
     previews_enabled = false
   }
+
+  lifecycle {
+    ignore_changes = [tags]
+  }
+}
+
+output "worker_name" {
+  value = cloudflare_worker.worker.name
 }
