@@ -4,8 +4,19 @@
       "path": "./packages/email-router",
     },
     {
+      "path": "./infra",
+    },
+    {
+      "path": "./docs",
+    },
+    {
       "path": "./",
       "name": "(root)",
     },
   ],
+  "settings": {
+    "files.associations": {
+      ".envrc*": "dotenv",
+    },
+  },
 }
