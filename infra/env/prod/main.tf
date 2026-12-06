@@ -1,7 +1,7 @@
 terraform {
   backend "s3" {
     bucket = "terraform-remote-state"
-    key    = "view-router/view-router.tfstate"
+    key    = "view-router/view-router-prod.tfstate"
     region = "auto"
 
     // R2のための設定
@@ -22,11 +22,11 @@ variable "cloudflare_account_id" {
 module "cloudflare_workers" {
   source                = "../../modules/cloudflare_workers"
   cloudflare_account_id = var.cloudflare_account_id
-  worker_name           = "view-router"
+  worker_name           = "view-router-prod"
 }
 
 module "d1_database" {
   source                = "../../modules/cloudflare_d1"
   cloudflare_account_id = var.cloudflare_account_id
-  database_name         = "view-router"
+  database_name         = "view-router-prod"
 }
