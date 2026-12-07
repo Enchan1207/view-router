@@ -1,0 +1,17 @@
+{
+    "name": "@view-router/api",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "build": "tsc -b",
+        "wrangler": "wrangler"
+    },
+    "dependencies": {
+        "@hono/standard-validator": "^0.4.1",
+        "hono": "^4.13.23",
+        "valibot": "^1.6.0"
+    },
+    "devDependencies": {
+        "@standard-schema/spec": "^1.1.0"
+    }
+}

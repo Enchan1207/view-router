@@ -1,0 +1,42 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "view-router-api",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./src/index.ts",
+  "preview_urls": false,
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+  },
+  "env": {
+    "local": {
+      "name": "view-router-api-local",
+      "d1_databases": [
+        {
+          "binding": "D1",
+          "database_name": "view-router-local",
+          "migrations_dir": "drizzle",
+          "remote": false,
+        },
+      ],
+    },
+    "prod": {
+      "name": "view-router-api-prod",
+      "routes": [
+        {
+          "pattern": "api.view-router.enchan.me",
+          "custom_domain": true,
+        },
+      ],
+      "d1_databases": [
+        {
+          "binding": "D1",
+          "database_name": "view-router-prod",
+          "migrations_dir": "drizzle",
+          "remote": false,
+        },
+      ],
+    },
+  },
+}

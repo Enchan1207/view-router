@@ -11,7 +11,7 @@
   },
   "env": {
     "local": {
-      "name": "view-router-local",
+      "name": "view-router-email-router-local",
       "d1_databases": [
         {
           "binding": "D1",
@@ -22,7 +22,7 @@
       ],
     },
     "prod": {
-      "name": "view-router-prod",
+      "name": "view-router-email-router-prod",
       "d1_databases": [
         {
           "binding": "D1",

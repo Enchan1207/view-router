@@ -4,6 +4,9 @@
       "path": "./packages/email-router",
     },
     {
+      "path": "./packages/api",
+    },
+    {
       "path": "./client",
     },
     {

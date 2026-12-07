@@ -37,7 +37,13 @@ variable "email_routing_recipient_address" {
 module "cloudflare_workers" {
   source                = "../../modules/cloudflare_workers"
   cloudflare_account_id = var.cloudflare_account_id
-  worker_name           = "view-router-prod"
+  worker_name           = "view-router-email-router-prod"
+}
+
+module "cloudflare_workers" {
+  source                = "../../modules/cloudflare_workers"
+  cloudflare_account_id = var.cloudflare_account_id
+  worker_name           = "view-router-api-prod"
 }
 
 module "d1_database" {
