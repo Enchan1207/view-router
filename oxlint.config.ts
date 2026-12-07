@@ -25,6 +25,7 @@ export default defineConfig({
       specifier: 'eslint-plugin-simple-import-sort',
     },
   ],
+  ignorePatterns: ['**/worker-configuration.d.ts'],
   rules: {
     'simple-import-sort/imports': 'error',
     'simple-import-sort/exports': 'error',
@@ -130,6 +131,9 @@ export default defineConfig({
 
     // 機械的にundefinedリテラルを消去すべきではない
     'unicorn/no-useless-undefined': 'off',
+
+    // 別にeslint-disableが記載されていてもok
+    'unicorn/no-abusive-eslint-disable': 'off',
   },
   overrides: [],
 })
