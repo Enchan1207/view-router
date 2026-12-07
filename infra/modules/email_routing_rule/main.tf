@@ -19,7 +19,7 @@ variable "worker_name" {
   type = string
 }
 
-resource "cloudflare_email_routing_rule" "worker" {
+resource "cloudflare_email_routing_rule" "this" {
   zone_id = var.zone_id
   name    = "Route ${var.recipient_address} to ${var.worker_name}"
   enabled = true

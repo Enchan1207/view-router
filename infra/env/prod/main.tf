@@ -34,27 +34,27 @@ variable "email_routing_recipient_address" {
 // モジュール定義
 //
 
-module "cloudflare_workers" {
-  source                = "../../modules/cloudflare_workers"
+module "email_router" {
+  source                = "../../modules/worker"
   cloudflare_account_id = var.cloudflare_account_id
   worker_name           = "view-router-email-router-prod"
 }
 
-module "cloudflare_workers" {
-  source                = "../../modules/cloudflare_workers"
+module "api" {
+  source                = "../../modules/worker"
   cloudflare_account_id = var.cloudflare_account_id
   worker_name           = "view-router-api-prod"
 }
 
-module "d1_database" {
-  source                = "../../modules/cloudflare_d1"
+module "app_database" {
+  source                = "../../modules/d1_database"
   cloudflare_account_id = var.cloudflare_account_id
   database_name         = "view-router-prod"
 }
 
-module "cloudflare_email_routing" {
-  source            = "../../modules/cloudflare_email_routing"
+module "view_card_email" {
+  source            = "../../modules/email_routing_rule"
   zone_id           = var.cloudflare_zone_id
   recipient_address = var.email_routing_recipient_address
-  worker_name       = module.cloudflare_workers.worker_name
+  worker_name       = module.email_router.worker_name
 }
