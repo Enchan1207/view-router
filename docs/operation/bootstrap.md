@@ -3,7 +3,9 @@
 本リポジトリをクローンしてVSCode workspaceを開き、以下の手順で環境を構築します。
 とくに指定のない限り、コマンドはリポジトリルートで実行します。
 
-## 0. Requirements
+## 基本的な手順
+
+### 0. Requirements
 
 - CLI
   - pnpm
@@ -12,7 +14,7 @@
   - Cloudflareアカウント
   - Terraform state管理用のS3あるいは互換ストレージによるバケット
 
-## 1. 環境設定ファイルの準備
+### 1. 環境設定ファイルの準備
 
 ```sh
 cp .envrc.sample .envrc
@@ -24,16 +26,33 @@ cp .envrc.sample .envrc
 direnv allow
 ```
 
-## 2. 依存関係の導入
+### 2. 依存関係の導入
 
 ```sh
 pnpm i
 ```
 
-## 3. インフラの準備
+### 3. インフラの準備
 
 `<env>` に設定する値は、ディレクトリ `infra/env` 以下に対応します。
 
 ```sh
 terraform -chdir=./infra/env/<env> init
 ```
+
+## 初回デプロイ時の注意点
+
+本リポジトリではインフラ(Terraform)とアプリ(Wrangler)を分離してデプロイしています。この都合上、構築にあたりいくつか注意点があります。
+
+### Email Routing ルールを構成するためにWorkerの実体が必要
+
+Email RoutingルールはTerraform側で構成されますが、 `apply` するには実体をもつWorkerが必要です。
+
+リソース `cloudflare_worker` によってつくられるのはWorkerの名前や設定のみであるため、Cloudflareはこのリソースをルールの適用先として利用することができません。
+
+以上の制約から、インフラを構築する際は以下の手順で行う必要があります。
+
+1. `wrangler secrets put` で `FORWARD_TO` を登録するか、
+   `email-router` をデプロイする。
+2. `terraform apply` を実行する。
+3. 1. で実施していない場合は `email-router` をデプロイする。
