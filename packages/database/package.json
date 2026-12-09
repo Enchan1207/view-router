@@ -1,0 +1,11 @@
+{
+    "name": "@view-router/database",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "drizzle-kit": "drizzle-kit"
+    },
+    "devDependencies": {
+        "drizzle-kit": "^0.31.11"
+    }
+}

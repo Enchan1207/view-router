@@ -1,0 +1,16 @@
+{
+  "extends": "@tsconfig/strictest/tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "esnext",
+    "module": "esnext",
+    "lib": ["esnext"],
+    "moduleResolution": "bundler",
+    "rootDir": "./",
+    "declaration": true,
+    "outDir": "./dist",
+    "composite": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["schemas"]
+}
