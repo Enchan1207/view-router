@@ -23,6 +23,9 @@
         "wrangler": "^4.169.1"
     },
     "dependencies": {
-        "@praha/byethrow": "^0.13.0"
+        "@praha/byethrow": "^0.13.0",
+        "drizzle-orm": "^0.45.4",
+        "ts-pattern": "^5.9.2",
+        "valibot": "^1.6.0"
     }
 }
