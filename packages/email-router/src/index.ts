@@ -1,24 +1,40 @@
+// oxlint-disable no-console
+import PostalMime from 'postal-mime'
+
 // oxlint-disable-next-line import/no-anonymous-default-export -- it is Cloudflare Workers entrypoint
 export default {
   async email(message, env, _ctx): Promise<void> {
-    // NOTE: cf. https://developers.cloudflare.com/email-service/examples/email-routing/email-storage/
+    try {
+      const parsed = await PostalMime.parse(message.raw)
 
-    const rawBuffer = await new Response(message.raw).arrayBuffer()
-    const rawContent = new TextDecoder().decode(rawBuffer)
+      const from = parsed.from?.address
+      if (from === undefined) {
+        throw new Error('メールの送信元アドレスを取得できません')
+      }
 
-    const emailData = {
-      from: message.from,
-      to: message.to,
-      subject: message.headers.get('subject'),
-      timestamp: new Date().toISOString(),
-      size: message.rawSize,
-      rawContent,
-      processed: false,
+      const subject = parsed.subject
+      if (subject === undefined) {
+        throw new Error('メールの件名を取得できません')
+      }
+
+      const bodyText = parsed.text
+      if (bodyText === undefined || bodyText.length === 0) {
+        throw new Error('メールの本文を取得できません')
+      }
+
+      console.log({
+        level: 'info',
+        from,
+        subject,
+        body: bodyText,
+      })
+    } catch (error: unknown) {
+      console.log({
+        level: 'error',
+        error,
+      })
+    } finally {
+      await message.forward(env.FORWARD_TO)
     }
-
-    // oxlint-disable-next-line no-console -- おいおいLogTapeを入れるかもしれないが
-    console.log(emailData)
-
-    await message.forward(env.FORWARD_TO)
   },
 } satisfies ExportedHandler<Cloudflare.Env>
