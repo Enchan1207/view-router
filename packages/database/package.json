@@ -3,11 +3,18 @@
     "type": "module",
     "private": true,
     "scripts": {
+        "build": "tsc -b",
         "generate": "drizzle-kit generate",
         "migrate": "drizzle-kit migrate",
         "drizzle-kit": "drizzle-kit"
     },
     "devDependencies": {
         "drizzle-kit": "^0.31.11"
+    },
+    "exports": {
+        "./tables/*": {
+            "types": "./schema/tables/*.ts",
+            "import": "./schema/tables/*.ts"
+        }
     }
 }
