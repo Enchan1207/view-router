@@ -6,6 +6,7 @@
         "build": "tsc -b",
         "wrangler": "wrangler"
     },
-    "dependencies": {},
-    "devDependencies": {}
+    "dependencies": {
+        "postal-mime": "^4.2.1"
+    }
 }
