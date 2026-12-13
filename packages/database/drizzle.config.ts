@@ -5,6 +5,7 @@ import path from 'node:path'
 import type { Config as DrizzleKitConfig } from 'drizzle-kit'
 import { defineConfig } from 'drizzle-kit'
 import { match } from 'ts-pattern'
+import { styleText } from 'node:util'
 
 // NOTE: drizzle-kitを実行するシェルの環境変数ENVに環境を設定する
 const envRaw = process.env['ENV']
@@ -12,7 +13,7 @@ const envRaw = process.env['ENV']
 const baseConfig: DrizzleKitConfig = {
   dialect: 'sqlite',
   out: './migrations',
-  schema: ['./schemas/*.ts'],
+  schema: ['./schema/tables/*.ts'],
 }
 
 /**
@@ -45,7 +46,9 @@ const buildDatabaseFileName = (databaseId: string) => {
 
 const config = match(envRaw)
   .returnType<DrizzleKitConfig>()
-  .with('local', () => {
+  .with('local', (env) => {
+    console.log(styleText(['cyanBright', 'bold'], `env: ${env}`))
+
     const localD1Dir = path.join(
       // oxlint-disable-next-line unicorn/prefer-module
       __dirname,
@@ -66,14 +69,18 @@ const config = match(envRaw)
       },
     }
   })
-  .with('prod', () => ({
-    ...baseConfig,
-    driver: 'd1-http',
-    dbCredentials: {
-      accountId: process.env['CLOUDFLARE_ACCOUNT_ID'],
-      token: process.env['CLOUDFLARE_API_TOKEN'],
-    },
-  }))
+  .with('prod', (env) => {
+    console.log(styleText(['redBright', 'bold'], `env: ${env}`))
+
+    return {
+      ...baseConfig,
+      driver: 'd1-http',
+      dbCredentials: {
+        accountId: process.env['CLOUDFLARE_ACCOUNT_ID'],
+        token: process.env['CLOUDFLARE_API_TOKEN'],
+      },
+    }
+  })
   .otherwise((env) => {
     throw new Error('有効なモード識別子が指定されていません', {
       cause: { env },

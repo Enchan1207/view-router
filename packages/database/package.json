@@ -3,6 +3,8 @@
     "type": "module",
     "private": true,
     "scripts": {
+        "generate": "drizzle-kit generate",
+        "migrate": "drizzle-kit migrate",
         "drizzle-kit": "drizzle-kit"
     },
     "devDependencies": {

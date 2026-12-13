@@ -135,5 +135,12 @@ export default defineConfig({
     // 別にeslint-disableが記載されていてもok
     'unicorn/no-abusive-eslint-disable': 'off',
   },
-  overrides: [],
+  overrides: [
+    {
+      files: ['**/*.config.ts'],
+      rules: {
+        'no-console': 'off',
+      },
+    },
+  ],
 })
