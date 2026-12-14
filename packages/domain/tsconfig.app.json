@@ -5,6 +5,7 @@
     "target": "esnext",
     "module": "esnext",
     "lib": ["esnext"],
+    "types": ["node"],
     "moduleResolution": "bundler",
     "rootDir": "./",
     "declaration": true,
