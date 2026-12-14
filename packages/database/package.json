@@ -15,6 +15,10 @@
         "./tables/*": {
             "types": "./schema/tables/*.ts",
             "import": "./schema/tables/*.ts"
+        },
+        "./lib/*": {
+            "types": "./lib/*.ts",
+            "import": "./lib/*.ts"
         }
     }
 }

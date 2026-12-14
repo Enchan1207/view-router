@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "5edaf43f-5e00-4a7a-bdc7-f067ba71c403",
+  "id": "415f1328-e680-4a82-bfa3-571e95660e51",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "device_registrations": {
@@ -16,6 +16,13 @@
         },
         "state": {
           "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code": {
+          "name": "code",
           "type": "text",
           "primaryKey": false,
           "notNull": true,

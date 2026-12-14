@@ -12,6 +12,7 @@ export const deviceRegistrationsTable = sqliteTable(
     state: text('state', {
       enum: ['pending', 'approved', 'consumed'],
     }).notNull(),
+    code: text().notNull(),
     token_hash: text().notNull(),
     expires_at: timestamp().notNull(),
 

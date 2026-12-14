@@ -1,6 +1,7 @@
 CREATE TABLE `device_registrations` (
 	`id` text PRIMARY KEY NOT NULL,
 	`state` text NOT NULL,
+	`code` text NOT NULL,
 	`token_hash` text NOT NULL,
 	`expires_at` integer NOT NULL,
 	`created_at` integer NOT NULL,

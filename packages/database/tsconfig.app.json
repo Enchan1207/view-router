@@ -12,5 +12,5 @@
     "composite": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["schema"]
+  "include": ["schema", "lib"]
 }
