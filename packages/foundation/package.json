@@ -6,10 +6,11 @@
         "test": "vitest"
     },
     "dependencies": {
-        "@praha/byethrow": "^0.13.0"
+        "@praha/byethrow": "^0.13.0",
+        "dayjs": "^1.11.23"
     },
     "exports": {
-        "./*":{
+        "./*": {
             "types": "./src/*.ts",
             "import": "./src/*.ts"
         },

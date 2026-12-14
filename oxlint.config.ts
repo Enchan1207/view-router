@@ -108,8 +108,8 @@ export default defineConfig({
         // 型パラメータ T を使いたい
         checkGeneric: false,
         exceptions: [
-          // Zod
-          'z',
+          // Valibot
+          'v',
           // Hono context
           'c',
         ],

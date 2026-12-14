@@ -83,6 +83,12 @@ importers:
         specifier: ^0.31.11
         version: 0.31.11
 
+  packages/domain:
+    dependencies:
+      '@view-router/foundation':
+        specifier: workspace:*
+        version: link:../foundation
+
   packages/email-router:
     dependencies:
       postal-mime:
@@ -94,6 +100,9 @@ importers:
       '@praha/byethrow':
         specifier: ^0.13.0
         version: 0.13.0(typescript@7.0.2)
+      dayjs:
+        specifier: ^1.11.23
+        version: 1.11.23
 
 packages:
 
@@ -1609,6 +1618,9 @@ packages:
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
+
+  dayjs@1.11.23:
+    resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -3468,6 +3480,8 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
+
+  dayjs@1.11.23: {}
 
   debug@4.4.3:
     dependencies:
