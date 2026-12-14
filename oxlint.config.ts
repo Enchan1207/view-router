@@ -137,6 +137,12 @@ export default defineConfig({
   },
   overrides: [
     {
+      files: ['**/*.test.ts'],
+      rules: {
+        'init-declarations': 'off',
+      },
+    },
+    {
       files: ['**/*.config.ts'],
       rules: {
         'no-console': 'off',

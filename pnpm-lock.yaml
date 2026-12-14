@@ -8,9 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@praha/byethrow':
-        specifier: ^0.13.0
-        version: 0.13.0(typescript@7.0.2)
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261129.1)(@libsql/client@0.18.0)
@@ -69,6 +66,9 @@ importers:
       '@hono/standard-validator':
         specifier: ^0.4.1
         version: 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.23)
+      '@view-router/database':
+        specifier: workspace:*
+        version: link:../database
       hono:
         specifier: ^4.13.23
         version: 4.13.23
@@ -88,6 +88,12 @@ importers:
       postal-mime:
         specifier: ^4.2.1
         version: 4.2.1
+
+  packages/foundation:
+    dependencies:
+      '@praha/byethrow':
+        specifier: ^0.13.0
+        version: 0.13.0(typescript@7.0.2)
 
 packages:
 

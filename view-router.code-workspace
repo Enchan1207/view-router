@@ -10,6 +10,9 @@
       "path": "./packages/database",
     },
     {
+      "path": "./packages/foundation",
+    },
+    {
       "path": "./client",
     },
     {
