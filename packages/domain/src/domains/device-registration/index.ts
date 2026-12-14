@@ -13,6 +13,9 @@ export type DeviceRegistrationId = v.InferOutput<
 
 export const createDeviceRegistrationId = entityId.factory
 
+/** デバイス登録コード */
+export type DeviceRegistrationCode = Brand<string, 'device_registration_code'>
+
 /** デバイス登録トークン */
 export type DeviceRegistrationToken = Brand<string, 'device_registration_token'>
 
@@ -27,9 +30,22 @@ export type DeviceRegistration = {
   id: DeviceRegistrationId
 
   state: 'pending' | 'approved' | 'consumed'
+  code: DeviceRegistrationCode
   tokenHash: DeviceRegistrationTokenHash
-
   expiresAt: Timestamp
+
   createdAt: Timestamp
   updatedAt: Timestamp
+}
+
+export type PendingDeviceRegistration = DeviceRegistration & {
+  state: 'pending'
+}
+
+export type ApprovedDeviceRegistration = DeviceRegistration & {
+  state: 'approved'
+}
+
+export type ConsumedDeviceRegistration = DeviceRegistration & {
+  state: 'consumed'
 }

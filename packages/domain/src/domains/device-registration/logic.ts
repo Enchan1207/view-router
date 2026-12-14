@@ -1,6 +1,21 @@
 import crypto from 'node:crypto'
 
-import type { DeviceRegistrationToken, DeviceRegistrationTokenHash } from '.'
+import type {
+  DeviceRegistrationCode,
+  DeviceRegistrationToken,
+  DeviceRegistrationTokenHash,
+} from '.'
+
+const DeviceRegistrationCodeCharacters = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+
+export const generateDeviceRegistrationCode = () =>
+  Array.from(
+    { length: 8 },
+    () =>
+      DeviceRegistrationCodeCharacters[
+        crypto.randomInt(DeviceRegistrationCodeCharacters.length)
+      ],
+  ).join('') as DeviceRegistrationCode
 
 export const generateDeviceRegistrationToken = () =>
   crypto.randomBytes(32).toString('base64url') as DeviceRegistrationToken
