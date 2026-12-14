@@ -7,7 +7,8 @@
     },
     "dependencies": {
         "@praha/byethrow": "^0.13.0",
-        "dayjs": "^1.11.23"
+        "dayjs": "^1.11.23",
+        "ulid": "^3.0.2"
     },
     "exports": {
         "./*": {
