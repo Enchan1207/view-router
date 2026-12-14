@@ -69,6 +69,9 @@ importers:
       '@view-router/database':
         specifier: workspace:*
         version: link:../database
+      '@view-router/domain':
+        specifier: workspace:*
+        version: link:../domain
       hono:
         specifier: ^4.13.23
         version: 4.13.23

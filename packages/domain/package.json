@@ -13,6 +13,11 @@
             "types": "./src/domains/*/index.ts",
             "import": "./src/domains/*/index.ts"
         },
-        "./*.test": null
+        "./*/logic":{
+            "types": "./src/domains/*/logic.ts",
+            "import": "./src/domains/*/logic.ts"
+        },
+        "./*.test": null,
+        "./*/logic.test": null
     }
 }
