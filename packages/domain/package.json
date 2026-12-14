@@ -1,0 +1,18 @@
+{
+    "name": "@view-router/domain",
+    "private": true,
+    "scripts": {
+        "build": "tsc -b",
+        "test": "vitest"
+    },
+    "dependencies": {
+        "@view-router/foundation": "workspace:*"
+    },
+    "exports":{
+        "./*":{
+            "types": "./src/domains/*/index.ts",
+            "import": "./src/domains/*/index.ts"
+        },
+        "./*.test": null
+    }
+}
