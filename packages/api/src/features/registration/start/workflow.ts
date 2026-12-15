@@ -2,14 +2,8 @@ import type {
   DeviceRegistrationToken,
   PendingDeviceRegistration,
 } from '@view-router/domain/device-registration'
-import { createDeviceRegistrationId } from '@view-router/domain/device-registration'
-import {
-  generateDeviceRegistrationCode,
-  generateDeviceRegistrationToken,
-  hashDeviceRegistrationToken,
-} from '@view-router/domain/device-registration/logic'
+import { provisionDeviceRegistration } from '@view-router/domain/device-registration/logic'
 import type { Timestamp } from '@view-router/foundation/date'
-import { fromTimestamp } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 
 // MARK: step types
@@ -47,38 +41,21 @@ type Effects = {
 
 // MARK: definitions
 
-const createPendingRegistration = (
+const createDeviceRegistration = (
   command: StartDeviceRegistrationCommand,
 ): DeviceRegistrationProvisioned => {
-  const registrationToken = generateDeviceRegistrationToken()
-  const registrationCode = generateDeviceRegistrationCode()
-
-  const expiresAt = fromTimestamp(command.context.now)
-    .add(10, 'minute')
-    .timestamp()
-
-  const registration: PendingDeviceRegistration = {
-    id: createDeviceRegistrationId(),
-
-    state: 'pending',
-    code: registrationCode,
-    tokenHash: hashDeviceRegistrationToken(registrationToken),
-    expiresAt,
-
-    createdAt: command.context.now,
-    updatedAt: command.context.now,
-  }
+  const [registration, token] = provisionDeviceRegistration(command.context.now)
 
   return {
     input: {
       registration,
-      token: registrationToken,
+      token,
     },
     context: command.context,
   }
 }
 
-const saveDeviceRegistration =
+const persistDeviceRegistration =
   (effects: Effects) =>
   async (
     command: DeviceRegistrationProvisioned,
@@ -104,7 +81,7 @@ export const createStartDeviceRegistrationWorkflow =
   ): Result.ResultAsync<DeviceRegistrationStartedEvent, never> =>
     Result.pipe(
       Result.succeed(command),
-      Result.map(createPendingRegistration),
-      Result.andThenPromise(saveDeviceRegistration(effects)),
+      Result.map(createDeviceRegistration),
+      Result.andThenPromise(persistDeviceRegistration(effects)),
       Result.map(createEvent),
     )
