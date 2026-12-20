@@ -57,10 +57,13 @@ const config = match(envRaw)
 
     fs.mkdirSync(localD1Dir, { recursive: true })
 
-    const localD1FileName = buildDatabaseFileName(
+    const localD1DatabaseName = buildDatabaseFileName(
       '00000000-0000-0000-0000-000000000000',
     )
-    const localD1FilePath = path.join(localD1Dir, localD1FileName)
+    const localD1FilePath = path.join(
+      localD1Dir,
+      `${localD1DatabaseName}.sqlite`,
+    )
 
     return {
       ...baseConfig,
