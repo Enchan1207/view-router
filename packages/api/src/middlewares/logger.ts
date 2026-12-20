@@ -6,9 +6,7 @@ type Variables = {
   logger: Logger
 }
 
-const isDevelopment = process.env['NODE_ENV'] === 'development'
-
-const config: Parameters<typeof createConsoleLogger>[0] = isDevelopment
+const config: Parameters<typeof createConsoleLogger>[0] = import.meta.env.DEV
   ? {
       lowestLevel: 'info',
       format: 'text',
