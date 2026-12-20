@@ -2,12 +2,12 @@ import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
 import { d1Database } from 'src/middlewares/d1'
-import { createLogger } from 'src/middlewares/logger'
 
 import { saveDeviceRegistration } from './repository'
 import type { StartDeviceRegistrationResponse } from './schema'
 import type { StartDeviceRegistrationCommand } from './workflow'
 import { createStartDeviceRegistrationWorkflow } from './workflow'
+import { createLogger } from 'src/middlewares/logger'
 
 const app = new Hono()
   .use(d1Database)
