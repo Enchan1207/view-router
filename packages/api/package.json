@@ -4,8 +4,10 @@
     "private": true,
     "scripts": {
         "dev": "CLOUDFLARE_ENV=local vite",
-        "build": "tsc -b",
-        "wrangler": "wrangler"
+        "build": "tsc -b && CLOUDFLARE_ENV=prod vite build",
+        "wrangler": "wrangler",
+        "predeploy": "pnpm -F api build",
+        "deploy": "CLOUDFLARE_ENV=prod wrangler deploy"
     },
     "dependencies": {
         "@hono/standard-validator": "^0.4.1",
