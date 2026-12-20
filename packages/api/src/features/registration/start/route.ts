@@ -1,14 +1,14 @@
 import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
-import { dbMiddleware } from 'src/middlewares/db'
+import { d1Database } from 'src/middlewares/db'
 
 import { saveDeviceRegistration } from './repository'
 import type { StartDeviceRegistrationResponse } from './schema'
 import type { StartDeviceRegistrationCommand } from './workflow'
 import { createStartDeviceRegistrationWorkflow } from './workflow'
 
-const app = new Hono().use(dbMiddleware).post('/', async (c) => {
+const app = new Hono().use(d1Database).post('/', async (c) => {
   const db = c.get('db')
 
   const workflow = createStartDeviceRegistrationWorkflow({
