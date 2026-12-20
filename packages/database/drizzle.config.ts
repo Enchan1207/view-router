@@ -1,11 +1,11 @@
 import crypto from 'node:crypto'
 import * as fs from 'node:fs'
 import path from 'node:path'
+import { styleText } from 'node:util'
 
 import type { Config as DrizzleKitConfig } from 'drizzle-kit'
 import { defineConfig } from 'drizzle-kit'
 import { match } from 'ts-pattern'
-import { styleText } from 'node:util'
 
 // NOTE: drizzle-kitを実行するシェルの環境変数ENVに環境を設定する
 const envRaw = process.env['ENV']
