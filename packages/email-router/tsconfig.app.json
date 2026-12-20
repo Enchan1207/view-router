@@ -13,6 +13,7 @@
     "verbatimModuleSyntax": true,
     "types": [
       "./worker-configuration.d.ts",
+      "vite/types/importMeta.d.ts",
       "vitest/globals",
       "@cloudflare/vitest-plugin"
     ],
