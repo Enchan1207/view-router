@@ -8,11 +8,11 @@ type Variables = {
 
 const config: Parameters<typeof createConsoleLogger>[0] = import.meta.env.DEV
   ? {
-      lowestLevel: 'info',
+      lowestLevel: 'debug',
       format: 'text',
     }
   : {
-      lowestLevel: 'warn',
+      lowestLevel: 'info',
       format: 'structured',
     }
 
