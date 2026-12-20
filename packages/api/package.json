@@ -3,7 +3,6 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "dev": "CLOUDFLARE_ENV=local vite",
         "build": "tsc -b",
         "wrangler": "wrangler"
     },
