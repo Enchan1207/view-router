@@ -3,5 +3,7 @@ interface Env {
 }
 
 declare namespace Cloudflare {
-  interface Env extends Env {}
+  interface Env {
+    D1: D1Database
+  }
 }

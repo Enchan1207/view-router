@@ -7,7 +7,7 @@ type Variables = {
   db: DrizzleDatabase
 }
 
-export const dbMiddleware = createMiddleware<{
+export const d1Database = createMiddleware<{
   Bindings: Env
   Variables: Variables
 }>((c, next) => {

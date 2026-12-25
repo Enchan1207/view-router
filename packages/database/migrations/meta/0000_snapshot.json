@@ -67,9 +67,7 @@
         },
         "idx_registration_expires_at": {
           "name": "idx_registration_expires_at",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },

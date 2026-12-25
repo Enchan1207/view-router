@@ -1,11 +1,11 @@
 import crypto from 'node:crypto'
 import * as fs from 'node:fs'
 import path from 'node:path'
+import { styleText } from 'node:util'
 
 import type { Config as DrizzleKitConfig } from 'drizzle-kit'
 import { defineConfig } from 'drizzle-kit'
 import { match } from 'ts-pattern'
-import { styleText } from 'node:util'
 
 // NOTE: drizzle-kitを実行するシェルの環境変数ENVに環境を設定する
 const envRaw = process.env['ENV']
@@ -57,10 +57,13 @@ const config = match(envRaw)
 
     fs.mkdirSync(localD1Dir, { recursive: true })
 
-    const localD1FileName = buildDatabaseFileName(
+    const localD1DatabaseName = buildDatabaseFileName(
       '00000000-0000-0000-0000-000000000000',
     )
-    const localD1FilePath = path.join(localD1Dir, localD1FileName)
+    const localD1FilePath = path.join(
+      localD1Dir,
+      `${localD1DatabaseName}.sqlite`,
+    )
 
     return {
       ...baseConfig,
@@ -77,6 +80,7 @@ const config = match(envRaw)
       driver: 'd1-http',
       dbCredentials: {
         accountId: process.env['CLOUDFLARE_ACCOUNT_ID'],
+        databaseId: process.env['CLOUDFLARE_D1_DATABASE_ID'],
         token: process.env['CLOUDFLARE_API_TOKEN'],
       },
     }
