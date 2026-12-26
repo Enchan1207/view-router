@@ -37,6 +37,9 @@ export const commitDeviceRegistration =
         db
           .select({
             id: sql`${device.id}`.as('id'),
+            access_token_hash: sql`${device.accessTokenHash}`.as(
+              'access_token_hash',
+            ),
             created_at: sql`${device.createdAt}`.as('created_at'),
           })
           .from(deviceRegistrationsTable)
