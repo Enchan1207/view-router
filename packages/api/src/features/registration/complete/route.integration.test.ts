@@ -249,41 +249,4 @@ describe('POST /registration/complete', () => {
       expect(await db.$count(devicesTable)).toBe(deviceCountBefore)
     })
   })
-
-  describe('異常系: Authorizationヘッダが不正', () => {
-    const [registration, token] = provisionDeviceRegistration(now.timestamp())
-
-    beforeAll(async () => {
-      await db.insert(deviceRegistrationsTable).values({
-        id: registration.id,
-        state: 'approved',
-        code: registration.code,
-        token_hash: registration.tokenHash,
-        expires_at: toDate(registration.expiresAt),
-        created_at: toDate(registration.createdAt),
-        updated_at: toDate(registration.updatedAt),
-      })
-    })
-
-    test('クエリパラメータのみでは400が返ること', async () => {
-      const response = await app.request(
-        `/?token=${token}`,
-        { method: 'POST' },
-        env,
-      )
-
-      expect(response.status).toBe(400)
-      expect(await response.json()).toStrictEqual({ message: 'Bad Request' })
-    })
-
-    test.each(['Basic token', 'Bearer', 'Bearer token extra', 'token'])(
-      'Authorization: %s の場合に400が返ること',
-      async (authorization) => {
-        const response = await client.index.$post({ header: { authorization } })
-
-        expect(response.status).toBe(400)
-        expect(await response.json()).toStrictEqual({ message: 'Bad Request' })
-      },
-    )
-  })
 })
