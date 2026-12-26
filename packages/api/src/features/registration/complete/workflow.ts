@@ -1,7 +1,7 @@
 // MARK: step types
 
-import type { Device } from '@view-router/domain/device'
-import { createDeviceId } from '@view-router/domain/device'
+import type { Device, DeviceAccessToken } from '@view-router/domain/device'
+import { createDevice } from '@view-router/domain/device/logic'
 import type {
   ApprovedDeviceRegistration,
   ConsumedDeviceRegistration,
@@ -56,6 +56,7 @@ type DeviceRegistrationCompleted = {
   input: {
     registration: ConsumedDeviceRegistration
     device: Device
+    accessToken: DeviceAccessToken
   }
   context: {
     now: Timestamp
@@ -64,6 +65,7 @@ type DeviceRegistrationCompleted = {
 
 export type DeviceRegistrationCompletedEvent = {
   device: Device
+  accessToken: DeviceAccessToken
 }
 
 // MARK: effects
@@ -101,9 +103,7 @@ const resolveDeviceRegistration =
 
     if (registration === undefined) {
       return Result.fail(
-        new DeviceRegistrationNotFoundError('デバイス登録が見つかりません', {
-          cause: { token: command.input.token },
-        }),
+        new DeviceRegistrationNotFoundError('デバイス登録が見つかりません'),
       )
     }
 
@@ -149,35 +149,31 @@ const completeDeviceRegistration =
   ): Result.ResultAsync<
     DeviceRegistrationCompleted,
     DeviceRegistrationCompletionConflictError
-  > =>
-    Result.pipe(
-      Result.succeed(command),
-      Result.map((cmd) => {
-        const device: Device = {
-          id: createDeviceId(),
-          createdAt: cmd.context.now,
-        }
+  > => {
+    const [device, accessToken] = createDevice(command.context.now)
 
-        return {
-          registration: cmd.input.registration,
-          device,
-          now: cmd.context.now,
-        }
+    return Result.pipe(
+      effects.commitDeviceRegistration({
+        registration: command.input.registration,
+        device,
+        now: command.context.now,
       }),
-      Result.andThen(effects.commitDeviceRegistration),
-      Result.map(([consumed, device]) => ({
+      Result.map(([consumed, savedDevice]) => ({
         input: {
           registration: consumed,
-          device,
+          device: savedDevice,
+          accessToken,
         },
         context: command.context,
       })),
     )
+  }
 
 const createEvent = (
   command: DeviceRegistrationCompleted,
 ): DeviceRegistrationCompletedEvent => ({
   device: command.input.device,
+  accessToken: command.input.accessToken,
 })
 
 export const createCompleteDeviceRegistrationWorkflow =

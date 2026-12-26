@@ -1,5 +1,6 @@
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import { devicesTable } from '@view-router/database/tables/devices'
+import { hashDeviceAccessToken } from '@view-router/domain/device/logic'
 import { provisionDeviceRegistration } from '@view-router/domain/device-registration/logic'
 import { dayjs, toDate } from '@view-router/foundation/date'
 import { env } from 'cloudflare:workers'
@@ -52,17 +53,25 @@ describe('POST /registration/complete', () => {
       expect(response.status).toBe(201)
     })
 
-    test('device_idが返ること', () => {
-      expect(body).toStrictEqual({ device_id: expect.any(String) })
+    test('device_idと新しいaccess_tokenが返ること', () => {
+      expect(body).toStrictEqual({
+        device_id: expect.any(String),
+        access_token: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/u),
+      })
+      expect(body.access_token).not.toBe(token)
     })
 
-    test('device_idに対応するデバイスが存在すること', async () => {
+    test('device_idに対応するデバイスのハッシュがaccess_tokenと一致すること', async () => {
       const devices = await db
         .select()
         .from(devicesTable)
         .where(eq(devicesTable.id, body.device_id))
 
       expect(devices).toHaveLength(1)
+      expect(devices.at(0)?.access_token_hash).toBe(
+        hashDeviceAccessToken(body.access_token),
+      )
+      expect(devices.at(0)?.access_token_hash).not.toBe(body.access_token)
     })
 
     test('対象の登録がconsumedになっていること', async () => {
@@ -72,6 +81,18 @@ describe('POST /registration/complete', () => {
         .where(eq(deviceRegistrationsTable.id, registration.id))
 
       expect(registrations.at(0)?.state).toBe('consumed')
+    })
+
+    test('同じ登録トークンを再利用してもデバイスやトークンを追加しないこと', async () => {
+      const deviceCount = await db.$count(devicesTable)
+
+      const replay = await client.index.$post({
+        query: { token },
+      })
+
+      expect(replay.status).toBe(404)
+      expect(await replay.json()).toStrictEqual({ message: 'Not Found' })
+      expect(await db.$count(devicesTable)).toBe(deviceCount)
     })
   })
 
@@ -103,7 +124,9 @@ describe('POST /registration/complete', () => {
     let response: Awaited<ReturnType<typeof client.index.$post>>
 
     beforeAll(async () => {
-      response = await client.index.$post({ query: { token: 'unknown-token' } })
+      response = await client.index.$post({
+        query: { token: 'unknown-token' },
+      })
     })
 
     test('404が返ること', () => {
@@ -169,6 +192,7 @@ describe('POST /registration/complete', () => {
   describe('異常系: 完了処理が競合する', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
     let response: Awaited<ReturnType<typeof client.index.$post>>
+    let deviceCountBefore: number
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -180,6 +204,8 @@ describe('POST /registration/complete', () => {
         created_at: toDate(registration.createdAt),
         updated_at: toDate(registration.updatedAt),
       })
+
+      deviceCountBefore = await db.$count(devicesTable)
 
       const findDeviceRegistration =
         registrationRepository.findDeviceRegistrationByTokenHash(db)
@@ -198,7 +224,9 @@ describe('POST /registration/complete', () => {
         })
 
       try {
-        response = await client.index.$post({ query: { token } })
+        response = await client.index.$post({
+          query: { token },
+        })
       } finally {
         spy.mockRestore()
       }
@@ -206,6 +234,11 @@ describe('POST /registration/complete', () => {
 
     test('409が返ること', () => {
       expect(response.status).toBe(409)
+    })
+
+    test('トークンを払い出さず、デバイスも生成しないこと', async () => {
+      expect(await response.json()).toStrictEqual({ message: 'Conflict' })
+      expect(await db.$count(devicesTable)).toBe(deviceCountBefore)
     })
   })
 })

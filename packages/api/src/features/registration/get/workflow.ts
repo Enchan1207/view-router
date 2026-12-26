@@ -77,9 +77,7 @@ const resolveDeviceRegistration =
 
     if (registration === undefined) {
       return Result.fail(
-        new DeviceRegistrationNotFoundError('デバイス登録が見つかりません', {
-          cause: { token: command.input.token },
-        }),
+        new DeviceRegistrationNotFoundError('デバイス登録が見つかりません'),
       )
     }
 

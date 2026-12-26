@@ -64,6 +64,7 @@ const app = new Hono()
             c.json(
               {
                 device_id: event.device.id,
+                access_token: event.accessToken,
               } satisfies CompleteDeviceRegistrationResponse,
               201,
             ),
