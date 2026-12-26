@@ -32,6 +32,10 @@ describe('POST /registration', () => {
       expect(response.status).toBe(201)
     })
 
+    test('レスポンスがキャッシュされないこと', () => {
+      expect(response.headers.get('Cache-Control')).toBe('no-store')
+    })
+
     test('デバイス登録レスポンスが返ること', async () => {
       assert(response.ok)
       actual = await response.json()
