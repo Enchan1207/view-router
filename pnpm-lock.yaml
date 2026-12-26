@@ -213,6 +213,9 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
       eslint-plugin-simple-import-sort:
         specifier: ^14.0.0
         version: 14.0.0(eslint@10.16.0(supports-color@10.2.2))
@@ -237,6 +240,9 @@ importers:
       wrangler:
         specifier: ^4.169.1
         version: 4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.5)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.0(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.15)))
+      zx:
+        specifier: ^8.8.5
+        version: 8.8.5
 
   packages/api:
     dependencies:
@@ -1800,6 +1806,10 @@ packages:
     resolution: {integrity: sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==}
     engines: {node: '>= 0.8'}
 
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
+
   cookie@1.1.1:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
@@ -2707,6 +2717,11 @@ packages:
 
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
+
+  zx@8.8.5:
+    resolution: {integrity: sha512-SNgDF5L0gfN7FwVOdEFguY3orU5AkfFZm9B5YSHog/UDHv+lvmd82ZAsOenOkQixigwH2+yyH198AwNdKhj+RA==}
+    engines: {node: '>= 12.17.0'}
+    hasBin: true
 
 snapshots:
 
@@ -3673,6 +3688,8 @@ snapshots:
     dependencies:
       delayed-stream: 1.0.0
 
+  commander@15.1.0: {}
+
   cookie@1.1.1: {}
 
   cross-spawn@7.1.2:
@@ -4523,3 +4540,5 @@ snapshots:
       youch-core: 0.3.3
 
   zod@4.6.6: {}
+
+  zx@8.8.5: {}
