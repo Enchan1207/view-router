@@ -15,7 +15,7 @@ variable "database_name" {
   type = string
 }
 
-resource "cloudflare_d1_database" "database" {
+resource "cloudflare_d1_database" "this" {
   account_id = var.cloudflare_account_id
   name       = var.database_name
   read_replication = {
@@ -24,9 +24,9 @@ resource "cloudflare_d1_database" "database" {
 }
 
 output "d1_database_id" {
-  value = cloudflare_d1_database.database.id
+  value = cloudflare_d1_database.this.id
 }
 
 output "d1_database_name" {
-  value = cloudflare_d1_database.database.name
+  value = cloudflare_d1_database.this.name
 }

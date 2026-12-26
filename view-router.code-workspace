@@ -4,6 +4,18 @@
       "path": "./packages/email-router",
     },
     {
+      "path": "./packages/api",
+    },
+    {
+      "path": "./packages/domain",
+    },
+    {
+      "path": "./packages/database",
+    },
+    {
+      "path": "./packages/foundation",
+    },
+    {
       "path": "./client",
     },
     {

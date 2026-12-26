@@ -25,6 +25,7 @@ export default defineConfig({
       specifier: 'eslint-plugin-simple-import-sort',
     },
   ],
+  ignorePatterns: ['**/worker-configuration.d.ts'],
   rules: {
     'simple-import-sort/imports': 'error',
     'simple-import-sort/exports': 'error',
@@ -107,8 +108,8 @@ export default defineConfig({
         // 型パラメータ T を使いたい
         checkGeneric: false,
         exceptions: [
-          // Zod
-          'z',
+          // Valibot
+          'v',
           // Hono context
           'c',
         ],
@@ -130,6 +131,41 @@ export default defineConfig({
 
     // 機械的にundefinedリテラルを消去すべきではない
     'unicorn/no-useless-undefined': 'off',
+
+    // 別にeslint-disableが記載されていてもok
+    'unicorn/no-abusive-eslint-disable': 'off',
   },
-  overrides: [],
+  overrides: [
+    {
+      files: ['**/*.test.ts'],
+      rules: {
+        'init-declarations': 'off',
+
+        /** expect.any(...) がこのルールに引っ掛かる */
+        'typescript/no-unsafe-assignment': 'off',
+      },
+    },
+    {
+      files: ['**/*.config.ts'],
+      rules: {
+        'no-console': 'off',
+      },
+    },
+    {
+      files: ['packages/api/src/**/*.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              {
+                name: '@hono/standard-validator',
+                message: 'use src/middlewares/validator instead',
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
 })

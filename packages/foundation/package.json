@@ -1,0 +1,21 @@
+{
+    "name": "@view-router/foundation",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "build": "tsc -b",
+        "test": "vitest"
+    },
+    "dependencies": {
+        "@praha/byethrow": "^0.13.0",
+        "dayjs": "^1.11.23",
+        "ulid": "^3.0.2"
+    },
+    "exports": {
+        "./*": {
+            "types": "./src/*.ts",
+            "import": "./src/*.ts"
+        },
+        "./*.test": null
+    }
+}

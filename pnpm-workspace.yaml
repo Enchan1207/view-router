@@ -3,4 +3,4 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
-minimumReleaseage: 1440
+minimumReleaseAge: 1440

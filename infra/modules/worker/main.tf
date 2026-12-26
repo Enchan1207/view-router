@@ -15,7 +15,7 @@ variable "worker_name" {
   type = string
 }
 
-resource "cloudflare_worker" "worker" {
+resource "cloudflare_worker" "this" {
   account_id = var.cloudflare_account_id
   name       = var.worker_name
   observability = {
@@ -32,5 +32,5 @@ resource "cloudflare_worker" "worker" {
 }
 
 output "worker_name" {
-  value = cloudflare_worker.worker.name
+  value = cloudflare_worker.this.name
 }

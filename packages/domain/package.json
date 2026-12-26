@@ -1,0 +1,27 @@
+{
+    "name": "@view-router/domain",
+    "private": true,
+    "scripts": {
+        "build": "tsc -b",
+        "test": "vitest"
+    },
+    "dependencies": {
+        "@view-router/foundation": "workspace:*"
+    },
+    "exports":{
+        "./*":{
+            "types": "./src/domains/*/index.ts",
+            "import": "./src/domains/*/index.ts"
+        },
+        "./*/logic":{
+            "types": "./src/domains/*/logic.ts",
+            "import": "./src/domains/*/logic.ts"
+        },
+        "./*/errors":{
+            "types": "./src/domains/*/errors.ts",
+            "import": "./src/domains/*/errors.ts"
+        },
+        "./*.test": null,
+        "./*/logic.test": null
+    }
+}

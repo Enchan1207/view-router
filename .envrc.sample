@@ -1,6 +1,13 @@
+export ENV=local
+
 export CLOUDFLARE_ACCOUNT_ID=account_id
 export CLOUDFLARE_API_TOKEN=token
 export CLOUDFLARE_ZONE_ID=zone_id
+
+# NOTE: 本プロダクトではデプロイ先環境が単一であるためこのようにしているが、
+# NOTE: dev/stg/prodのように構成するなら別の方法(wrangler.jsoncにdatabase_idも書いておくなど)をとった方がよい
+# NOTE: (そもそもデータベースIDは機密情報ではないので、作り直した時に追えるならどこでもいい)
+export CLOUDFLARE_D1_DATABASE_ID=database_id
 
 export EMAIL_ROUTING_RECIPIENT_ADDRESS=notice@example.com
 

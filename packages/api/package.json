@@ -1,0 +1,24 @@
+{
+    "name": "@view-router/api",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "dev": "CLOUDFLARE_ENV=local vite",
+        "build": "tsc -b && CLOUDFLARE_ENV=prod vite build",
+        "test": "vitest",
+        "wrangler": "wrangler",
+        "predeploy": "pnpm -F api build",
+        "deploy": "CLOUDFLARE_ENV=prod wrangler deploy",
+        "registration:approve": "node scripts/approve-registration.ts"
+    },
+    "dependencies": {
+        "@hono/standard-validator": "^0.4.1",
+        "hono": "^4.13.23",
+        "@view-router/database": "workspace:*",
+        "@view-router/foundation":  "workspace:*",
+        "@view-router/domain":  "workspace:*"
+    },
+    "devDependencies": {
+        "@standard-schema/spec": "^1.1.0"
+    }
+}

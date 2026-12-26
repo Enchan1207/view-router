@@ -12,8 +12,8 @@
     "composite": true,
     "verbatimModuleSyntax": true,
     "types": [
-      "@cloudflare/workers-types/experimental",
-      "vitest/globals",
+      "./worker-configuration.d.ts",
+      "vite/types/importMeta.d.ts",
       "@cloudflare/vitest-plugin"
     ],
     "paths": {
