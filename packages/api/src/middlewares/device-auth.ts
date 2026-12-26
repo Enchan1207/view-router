@@ -1,10 +1,14 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
 import type { Device, DeviceAccessToken } from '@view-router/domain/device'
 import { hashDeviceAccessToken } from '@view-router/domain/device/logic'
+import type { MiddlewareHandler } from 'hono'
+import { every } from 'hono/combine'
 import { createMiddleware } from 'hono/factory'
 import { findDeviceByAccessTokenHash } from 'src/repositories/device'
 import { BearerAuthorizationHeaderValueSchema } from 'src/schemas/authorization'
 import * as v from 'valibot'
+
+import { d1Database } from './db'
 
 type Variables = {
   db: DrizzleDatabase
@@ -13,18 +17,20 @@ type Variables = {
   }
 }
 
-export const deviceAuth = createMiddleware<{ Variables: Variables }>(
+const retrieveDeviceFromToken = createMiddleware<{ Variables: Variables }>(
   async (c, next) => {
-    const token = v.safeParse(
-      BearerAuthorizationHeaderValueSchema,
-      c.req.header('Authorization'),
-    )
+    const db = c.get('db')
+    const headerRaw = c.req.header('Authorization')
 
-    const device = token.success
-      ? await findDeviceByAccessTokenHash(c.get('db'))(
-          hashDeviceAccessToken(token.output as DeviceAccessToken),
-        )
-      : undefined
+    const token = v.safeParse(BearerAuthorizationHeaderValueSchema, headerRaw)
+
+    if (!token.success) {
+      c.header('WWW-Authenticate', 'Bearer')
+      return c.json({ message: 'Unauthorized' }, 401)
+    }
+
+    const tokenHash = hashDeviceAccessToken(token.output as DeviceAccessToken)
+    const device = await findDeviceByAccessTokenHash(db)(tokenHash)
 
     if (device === undefined) {
       c.header('WWW-Authenticate', 'Bearer')
@@ -34,4 +40,9 @@ export const deviceAuth = createMiddleware<{ Variables: Variables }>(
     c.set('auth', { device })
     return next()
   },
+)
+
+export const deviceAuth: MiddlewareHandler<{ Variables: Variables }> = every(
+  d1Database,
+  retrieveDeviceFromToken,
 )
