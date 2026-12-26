@@ -2,14 +2,21 @@ import crypto from 'node:crypto'
 
 import type { Timestamp } from '@view-router/foundation/date'
 import { fromTimestamp } from '@view-router/foundation/date'
+import { Result } from '@view-router/foundation/result'
 
 import type {
+  ApprovedDeviceRegistration,
+  DeviceRegistration,
   DeviceRegistrationCode,
   DeviceRegistrationToken,
   DeviceRegistrationTokenHash,
   PendingDeviceRegistration,
 } from '.'
 import { createDeviceRegistrationId } from '.'
+import {
+  DeviceRegistrationAlreadyConsumedError,
+  DeviceRegistrationExpiredError,
+} from './errors'
 
 const DeviceRegistrationCodeCharacters = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 
@@ -31,11 +38,6 @@ const hashDeviceRegistrationToken = (token: DeviceRegistrationToken) =>
     .update(token, 'utf8')
     .digest('hex') as DeviceRegistrationTokenHash
 
-/**
- * 新規デバイス登録を作成する
- * @param now 日時
- * @returns [デバイス登録エンティティ, デバイス登録トークン]
- */
 export const provisionDeviceRegistration = (
   now: Timestamp,
 ): [PendingDeviceRegistration, DeviceRegistrationToken] => {
@@ -58,3 +60,33 @@ export const provisionDeviceRegistration = (
 
   return [registration, registrationToken]
 }
+
+export const validateDeviceRegistration =
+  (now: Timestamp) =>
+  (
+    registration: DeviceRegistration,
+  ): Result.Result<
+    PendingDeviceRegistration | ApprovedDeviceRegistration,
+    DeviceRegistrationExpiredError | DeviceRegistrationAlreadyConsumedError
+  > => {
+    if (registration.state === 'consumed') {
+      return Result.fail(
+        new DeviceRegistrationAlreadyConsumedError(
+          'デバイス登録は消費済みです',
+          {
+            cause: { id: registration.id },
+          },
+        ),
+      )
+    }
+
+    if (now >= registration.expiresAt) {
+      return Result.fail(
+        new DeviceRegistrationExpiredError('デバイス登録は期限切れです', {
+          cause: { id: registration.id },
+        }),
+      )
+    }
+
+    return Result.succeed(registration)
+  }

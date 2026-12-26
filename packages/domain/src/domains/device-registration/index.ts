@@ -25,11 +25,9 @@ export type DeviceRegistrationTokenHash = Brand<
   'device_registration_token_hash'
 >
 
-/** デバイス登録作業 */
-export type DeviceRegistration = {
+type Base = {
   id: DeviceRegistrationId
 
-  state: 'pending' | 'approved' | 'consumed'
   code: DeviceRegistrationCode
   tokenHash: DeviceRegistrationTokenHash
   expiresAt: Timestamp
@@ -38,14 +36,20 @@ export type DeviceRegistration = {
   updatedAt: Timestamp
 }
 
-export type PendingDeviceRegistration = DeviceRegistration & {
+export type PendingDeviceRegistration = Base & {
   state: 'pending'
 }
 
-export type ApprovedDeviceRegistration = DeviceRegistration & {
+export type ApprovedDeviceRegistration = Base & {
   state: 'approved'
 }
 
-export type ConsumedDeviceRegistration = DeviceRegistration & {
+export type ConsumedDeviceRegistration = Base & {
   state: 'consumed'
 }
+
+/** デバイス登録作業 */
+export type DeviceRegistration =
+  | PendingDeviceRegistration
+  | ApprovedDeviceRegistration
+  | ConsumedDeviceRegistration

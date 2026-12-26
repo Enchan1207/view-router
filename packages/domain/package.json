@@ -17,6 +17,10 @@
             "types": "./src/domains/*/logic.ts",
             "import": "./src/domains/*/logic.ts"
         },
+        "./*/errors":{
+            "types": "./src/domains/*/errors.ts",
+            "import": "./src/domains/*/errors.ts"
+        },
         "./*.test": null,
         "./*/logic.test": null
     }
