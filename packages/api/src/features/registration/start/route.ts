@@ -56,7 +56,7 @@ const app = new Hono()
       return response
     } catch (error: unknown) {
       logger.error(
-        'デバイス登録リクエストの受理中に予期せぬエラーが発生しました',
+        'デバイス登録の開始リクエスト中に予期せぬエラーが発生しました',
         { error },
       )
 
