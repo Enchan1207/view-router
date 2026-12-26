@@ -1,6 +1,7 @@
 // MARK: step types
 
 import type { Device } from '@view-router/domain/device'
+import { createDeviceId } from '@view-router/domain/device'
 import type {
   ApprovedDeviceRegistration,
   ConsumedDeviceRegistration,
@@ -70,6 +71,14 @@ type Effects = {
   findDeviceRegistration: (
     tokenHash: DeviceRegistrationTokenHash,
   ) => Promise<DeviceRegistration | undefined>
+
+  commitDeviceRegistration: (input: {
+    registration: ConsumedDeviceRegistration
+    device: Device
+  }) => Result.ResultAsync<
+    [ConsumedDeviceRegistration, Device],
+    DeviceRegistrationCompletionConflictError
+  >
 }
 
 // MARK: definitions
@@ -120,14 +129,37 @@ const validateRegistrationState = (
 
 const completeDeviceRegistration =
   (effects: Effects) =>
-  async (
-    command: DeviceRegistrationResolved,
+  (
+    command: DeviceRegistrationValidated,
   ): Result.ResultAsync<
     DeviceRegistrationCompleted,
     DeviceRegistrationCompletionConflictError
-  > => {
-    // TODO
-  }
+  > =>
+    Result.pipe(
+      Result.succeed(command),
+      Result.map((cmd) => {
+        const registration: ConsumedDeviceRegistration = {
+          ...cmd.input.registration,
+          state: 'consumed',
+          updatedAt: cmd.context.now,
+        }
+
+        const device: Device = {
+          id: createDeviceId(),
+          createdAt: cmd.context.now,
+        }
+
+        return { registration, device }
+      }),
+      Result.andThen(effects.commitDeviceRegistration),
+      Result.map(([consumed, device]) => ({
+        input: {
+          registration: consumed,
+          device,
+        },
+        context: command.context,
+      })),
+    )
 
 const createEvent = (
   command: DeviceRegistrationCompleted,
