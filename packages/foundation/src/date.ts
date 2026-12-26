@@ -1,11 +1,11 @@
 // oxlint-disable-next-line import/no-unassigned-import
-import 'dayjs/locale/ja'
+import 'dayjs/locale/ja.js'
 
 import dayjs from 'dayjs'
-import isLeapYear from 'dayjs/plugin/isLeapYear'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import timezone from 'dayjs/plugin/timezone'
-import utc from 'dayjs/plugin/utc'
+import isLeapYear from 'dayjs/plugin/isLeapYear.js'
+import relativeTime from 'dayjs/plugin/relativeTime.js'
+import timezone from 'dayjs/plugin/timezone.js'
+import utc from 'dayjs/plugin/utc.js'
 import * as v from 'valibot'
 
 export const TimestampSchema = v.pipe(

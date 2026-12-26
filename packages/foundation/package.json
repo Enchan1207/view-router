@@ -1,5 +1,6 @@
 {
     "name": "@view-router/foundation",
+    "type": "module",
     "private": true,
     "scripts": {
         "build": "tsc -b",
