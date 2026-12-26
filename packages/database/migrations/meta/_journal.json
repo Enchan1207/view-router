@@ -22,6 +22,13 @@
       "when": 1798279747146,
       "tag": "0002_apns_token",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798291087448,
+      "tag": "0003_transactions",
+      "breakpoints": true
     }
   ]
 }
