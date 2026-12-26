@@ -3,6 +3,7 @@ export interface CodedError extends Error {
 }
 
 export const isCodedError = (error: unknown): error is CodedError => {
+  // oxlint-disable-next-line no-restricted-globals
   if (!(error instanceof Error)) {
     return false
   }

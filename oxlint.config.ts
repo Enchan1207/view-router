@@ -1,4 +1,37 @@
 import { defineConfig } from 'oxlint'
+import { match } from 'ts-pattern'
+
+type RestrictedGlobalEntry = {
+  name: string
+  message: string
+}
+
+type RestrictedGlobalFilePath =
+  | 'default'
+  | '**/*.test.ts'
+  | '**/scripts/**/*.ts'
+  | '**/*.config.ts'
+
+const getRestrictedGlobals = (path: RestrictedGlobalFilePath) =>
+  match(path)
+    .returnType<RestrictedGlobalEntry[]>()
+    .with('default', () => [
+      {
+        name: 'Error',
+        message:
+          '各レイヤに定義されたErrorクラスをextendあるいは参照してください',
+      },
+    ])
+    .with('**/*.test.ts', () => [
+      // no restricted globals yet
+    ])
+    .with('**/scripts/**/*.ts', () => [
+      // no restricted globals yet
+    ])
+    .with('**/*.config.ts', () => [
+      // no restricted globals yet
+    ])
+    .exhaustive()
 
 export default defineConfig({
   categories: {
@@ -94,12 +127,7 @@ export default defineConfig({
     // オブジェクトのキー順に意味を持たせたいケースがある
     'sort-keys': 'off',
 
-    'unicorn/max-nested-calls': [
-      'error',
-      {
-        max: 4,
-      },
-    ],
+    'unicorn/max-nested-calls': ['error', { max: 4 }],
     'unicorn/no-array-callback-reference': 'off',
 
     'id-length': [
@@ -134,6 +162,11 @@ export default defineConfig({
 
     // 別にeslint-disableが記載されていてもok
     'unicorn/no-abusive-eslint-disable': 'off',
+
+    'no-restricted-globals': [
+      'error',
+      { globals: getRestrictedGlobals('default') },
+    ],
   },
   overrides: [
     {
@@ -143,6 +176,14 @@ export default defineConfig({
 
         /** expect.any(...) がこのルールに引っ掛かる */
         'typescript/no-unsafe-assignment': 'off',
+
+        /** 1test-1expect */
+        'vitest/max-expects': ['error', { max: 1 }],
+
+        'no-restricted-globals': [
+          'error',
+          { globals: getRestrictedGlobals('**/*.test.ts') },
+        ],
       },
     },
     {
@@ -164,6 +205,24 @@ export default defineConfig({
               },
             ],
           },
+        ],
+      },
+    },
+    {
+      files: ['**/scripts/**/*.ts'],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          { globals: getRestrictedGlobals('**/scripts/**/*.ts') },
+        ],
+      },
+    },
+    {
+      files: ['**/*.config.ts'],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          { globals: getRestrictedGlobals('**/*.config.ts') },
         ],
       },
     },
