@@ -1,17 +1,17 @@
-import { dayjs } from '@view-router/foundation/date'
-import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest'
-
-import { createGetDeviceRegistrationWorkflow } from './workflow'
-import { createDeviceRegistrationId } from '@view-router/domain/device-registration'
 import type {
   DeviceRegistration,
   DeviceRegistrationCode,
   DeviceRegistrationTokenHash,
 } from '@view-router/domain/device-registration'
-import { Result } from '@view-router/foundation/result'
-import { DeviceRegistrationNotFoundError } from './errors'
+import { createDeviceRegistrationId } from '@view-router/domain/device-registration'
 import { DeviceRegistrationExpiredError } from '@view-router/domain/device-registration/errors'
 import { provisionDeviceRegistration } from '@view-router/domain/device-registration/logic'
+import { dayjs } from '@view-router/foundation/date'
+import { Result } from '@view-router/foundation/result'
+import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest'
+
+import { DeviceRegistrationNotFoundError } from './errors'
+import { createGetDeviceRegistrationWorkflow } from './workflow'
 
 describe('createGetDeviceRegistrationWorkflow', () => {
   const now = dayjs('2026-08-08T12:34:56')
