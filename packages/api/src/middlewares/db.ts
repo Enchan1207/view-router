@@ -11,6 +11,10 @@ export const d1Database = createMiddleware<{
   Bindings: Env
   Variables: Variables
 }>((c, next) => {
+  if ((c.get('db') as unknown) !== undefined) {
+    return next()
+  }
+
   const db = drizzle(env(c).D1)
   c.set('db', db)
 

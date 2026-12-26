@@ -19,6 +19,10 @@ type Variables = {
 
 const retrieveDeviceFromToken = createMiddleware<{ Variables: Variables }>(
   async (c, next) => {
+    if ((c.get('auth') as unknown) !== undefined) {
+      return next()
+    }
+
     const db = c.get('db')
     const headerRaw = c.req.header('Authorization')
 
