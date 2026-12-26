@@ -2,7 +2,12 @@ import crypto from 'node:crypto'
 
 import type { Timestamp } from '@view-router/foundation/date'
 
-import type { Device, DeviceAccessToken, DeviceAccessTokenHash } from '.'
+import type {
+  APNsToken,
+  Device,
+  DeviceAccessToken,
+  DeviceAccessTokenHash,
+} from '.'
 import { createDeviceId } from '.'
 
 const generateDeviceAccessToken = () =>
@@ -20,8 +25,18 @@ export const createDevice = (now: Timestamp): [Device, DeviceAccessToken] => {
   const device: Device = {
     id: createDeviceId(),
     accessTokenHash: hashDeviceAccessToken(accessToken),
+    apnsToken: null,
     createdAt: now,
+    updatedAt: now,
   }
 
   return [device, accessToken]
 }
+
+export const registerAPNsToken =
+  (now: Timestamp) =>
+  (device: Device, token: APNsToken): Device => ({
+    ...device,
+    apnsToken: token,
+    updatedAt: now,
+  })

@@ -40,7 +40,9 @@ export const commitDeviceRegistration =
             access_token_hash: sql`${device.accessTokenHash}`.as(
               'access_token_hash',
             ),
+            apns_token: sql`${device.apnsToken}`.as('apns_token'),
             created_at: sql`${device.createdAt}`.as('created_at'),
+            updated_at: sql`${device.updatedAt}`.as('updated_at'),
           })
           .from(deviceRegistrationsTable)
           .where(canConsume),
