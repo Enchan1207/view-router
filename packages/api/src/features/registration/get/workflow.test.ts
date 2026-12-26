@@ -80,6 +80,11 @@ describe('createGetDeviceRegistrationWorkflow', () => {
       assert(Result.isFailure(actual))
       expect(actual.error).toBeInstanceOf(DeviceRegistrationNotFoundError)
     })
+
+    test('エラーに登録トークンを含めないこと', () => {
+      assert(Result.isFailure(actual))
+      expect(actual.error.cause).toBeUndefined()
+    })
   })
 
   describe('異常系: デバイス登録が期限切れ', () => {
