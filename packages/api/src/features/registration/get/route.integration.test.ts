@@ -1,8 +1,10 @@
-import { dayjs } from '@view-router/foundation/date'
+import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
+import { provisionDeviceRegistration } from '@view-router/domain/device-registration/logic'
+import { dayjs, toDate } from '@view-router/foundation/date'
 import { env } from 'cloudflare:workers'
 import { drizzle } from 'drizzle-orm/d1'
 import { testClient } from 'hono/testing'
-import { afterAll, beforeAll, describe, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import app from './route'
 
@@ -21,30 +23,136 @@ describe('GET /registration', () => {
   })
 
   describe('正常系: 登録待ち', () => {
-    // TODO
+    const [registration, token] = provisionDeviceRegistration(now.timestamp())
+    let response: Awaited<ReturnType<typeof client.index.$get>>
+
+    beforeAll(async () => {
+      await db.insert(deviceRegistrationsTable).values({
+        id: registration.id,
+        state: 'pending',
+        code: registration.code,
+        token_hash: registration.tokenHash,
+        expires_at: toDate(registration.expiresAt),
+        created_at: toDate(registration.createdAt),
+        updated_at: toDate(registration.updatedAt),
+      })
+
+      response = await client.index.$get({ query: { token } })
+    })
+
+    test('200が返ること', () => {
+      expect(response.status).toBe(200)
+    })
+
+    test('デバイス登録レスポンスが返ること', async () => {
+      const body = await response.json()
+      expect(body).toStrictEqual({
+        state: 'pending',
+        code: registration.code,
+        expires_at: registration.expiresAt,
+      })
+    })
   })
 
   describe('正常系: 承認済み', () => {
-    // TODO
-  })
+    const [registration, token] = provisionDeviceRegistration(now.timestamp())
+    let response: Awaited<ReturnType<typeof client.index.$get>>
 
-  describe('正常系: 繰り返し照会', () => {
-    // TODO
+    beforeAll(async () => {
+      await db.insert(deviceRegistrationsTable).values({
+        id: registration.id,
+        state: 'approved',
+        code: registration.code,
+        token_hash: registration.tokenHash,
+        expires_at: toDate(registration.expiresAt),
+        created_at: toDate(registration.createdAt),
+        updated_at: toDate(registration.updatedAt),
+      })
+
+      response = await client.index.$get({ query: { token } })
+    })
+
+    test('200が返ること', () => {
+      expect(response.status).toBe(200)
+    })
+
+    test('デバイス登録レスポンスが返ること', async () => {
+      const body = await response.json()
+      expect(body).toStrictEqual({
+        state: 'approved',
+        code: registration.code,
+        expires_at: registration.expiresAt,
+      })
+    })
   })
 
   describe('異常系: トークン未指定', () => {
-    // TODO
+    let response: Response
+
+    beforeAll(async () => {
+      response = await app.request('/', {}, env)
+    })
+
+    test('400が返ること', () => {
+      expect(response.status).toBe(400)
+    })
   })
 
   describe('異常系: 消費済み', () => {
-    // TODO
+    const [registration, token] = provisionDeviceRegistration(now.timestamp())
+    let response: Awaited<ReturnType<typeof client.index.$get>>
+
+    beforeAll(async () => {
+      await db.insert(deviceRegistrationsTable).values({
+        id: registration.id,
+        state: 'consumed',
+        code: registration.code,
+        token_hash: registration.tokenHash,
+        expires_at: toDate(registration.expiresAt),
+        created_at: toDate(registration.createdAt),
+        updated_at: toDate(registration.updatedAt),
+      })
+
+      response = await client.index.$get({ query: { token } })
+    })
+
+    test('404が返ること', () => {
+      expect(response.status).toBe(404)
+    })
   })
 
   describe('異常系: 存在しない', () => {
-    // TODO
+    let response: Awaited<ReturnType<typeof client.index.$get>>
+
+    beforeAll(async () => {
+      response = await client.index.$get({ query: { token: 'unknown-token' } })
+    })
+
+    test('404が返ること', () => {
+      expect(response.status).toBe(404)
+    })
   })
 
   describe('異常系: 期限切れ', () => {
-    // TODO
+    const [registration, token] = provisionDeviceRegistration(now.timestamp())
+    let response: Awaited<ReturnType<typeof client.index.$get>>
+
+    beforeAll(async () => {
+      await db.insert(deviceRegistrationsTable).values({
+        id: registration.id,
+        state: 'pending',
+        code: registration.code,
+        token_hash: registration.tokenHash,
+        expires_at: now.subtract(1, 'minute').toDate(),
+        created_at: toDate(registration.createdAt),
+        updated_at: toDate(registration.updatedAt),
+      })
+
+      response = await client.index.$get({ query: { token } })
+    })
+
+    test('404が返ること', () => {
+      expect(response.status).toBe(404)
+    })
   })
 })
