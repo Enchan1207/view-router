@@ -74,8 +74,9 @@ type Effects = {
   ) => Promise<DeviceRegistration | undefined>
 
   commitDeviceRegistration: (input: {
-    registration: ConsumedDeviceRegistration
+    registration: ApprovedDeviceRegistration
     device: Device
+    now: Timestamp
   }) => Result.ResultAsync<
     [ConsumedDeviceRegistration, Device],
     DeviceRegistrationCompletionConflictError
@@ -152,18 +153,16 @@ const completeDeviceRegistration =
     Result.pipe(
       Result.succeed(command),
       Result.map((cmd) => {
-        const registration: ConsumedDeviceRegistration = {
-          ...cmd.input.registration,
-          state: 'consumed',
-          updatedAt: cmd.context.now,
-        }
-
         const device: Device = {
           id: createDeviceId(),
           createdAt: cmd.context.now,
         }
 
-        return { registration, device }
+        return {
+          registration: cmd.input.registration,
+          device,
+          now: cmd.context.now,
+        }
       }),
       Result.andThen(effects.commitDeviceRegistration),
       Result.map(([consumed, device]) => ({

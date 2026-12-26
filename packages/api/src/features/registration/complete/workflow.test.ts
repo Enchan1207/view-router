@@ -41,7 +41,12 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
             : undefined,
         ),
       commitDeviceRegistration: (input) =>
-        Promise.resolve(Result.succeed([input.registration, savedDevice])),
+        Promise.resolve(
+          Result.succeed([
+            { ...input.registration, state: 'consumed', updatedAt: input.now },
+            savedDevice,
+          ]),
+        ),
     })
 
     let actual: Awaited<ReturnType<typeof workflow>>

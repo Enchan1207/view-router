@@ -2,7 +2,11 @@ import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import { devicesTable } from '@view-router/database/tables/devices'
 import type { Device } from '@view-router/domain/device'
-import type { ConsumedDeviceRegistration } from '@view-router/domain/device-registration'
+import type {
+  ApprovedDeviceRegistration,
+  ConsumedDeviceRegistration,
+} from '@view-router/domain/device-registration'
+import type { Timestamp } from '@view-router/foundation/date'
 import { toDate } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { and, eq, gt, sql } from 'drizzle-orm'
@@ -11,18 +15,20 @@ import { DeviceRegistrationCompletionConflictError } from './errors'
 
 export const commitDeviceRegistration =
   (db: DrizzleDatabase) =>
-  async (input: {
-    registration: ConsumedDeviceRegistration
+  async (props: {
+    registration: ApprovedDeviceRegistration
     device: Device
+    now: Timestamp
   }): Result.ResultAsync<
     [ConsumedDeviceRegistration, Device],
     DeviceRegistrationCompletionConflictError
   > => {
-    const { registration, device } = input
+    const { registration, device, now } = props
+
     const canConsume = and(
       eq(deviceRegistrationsTable.id, registration.id),
       eq(deviceRegistrationsTable.state, 'approved'),
-      gt(deviceRegistrationsTable.expires_at, toDate(registration.updatedAt)),
+      gt(deviceRegistrationsTable.expires_at, toDate(now)),
     )
 
     // 消費前の状態を参照するため、条件付きINSERTをUPDATEより先に実行する
@@ -39,8 +45,8 @@ export const commitDeviceRegistration =
       db
         .update(deviceRegistrationsTable)
         .set({
-          state: registration.state,
-          updated_at: toDate(registration.updatedAt),
+          state: 'consumed',
+          updated_at: toDate(now),
         })
         .where(canConsume)
         .returning({ id: deviceRegistrationsTable.id }),
@@ -55,5 +61,11 @@ export const commitDeviceRegistration =
       )
     }
 
-    return Result.succeed([registration, device])
+    const consumedRegistration: ConsumedDeviceRegistration = {
+      ...registration,
+      state: 'consumed',
+      updatedAt: now,
+    }
+
+    return Result.succeed([consumedRegistration, device])
   }
