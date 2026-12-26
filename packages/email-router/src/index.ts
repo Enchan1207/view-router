@@ -1,6 +1,11 @@
 // oxlint-disable no-console
 import PostalMime from 'postal-mime'
 
+// oxlint-disable-next-line no-restricted-globals -- メール解析時のエラー
+class EmailParseError extends Error {
+  public override name = 'EmailParseError'
+}
+
 // oxlint-disable-next-line import/no-anonymous-default-export -- it is Cloudflare Workers entrypoint
 export default {
   async email(message, env, _ctx): Promise<void> {
@@ -9,17 +14,17 @@ export default {
 
       const from = parsed.from?.address
       if (from === undefined) {
-        throw new Error('メールの送信元アドレスを取得できません')
+        throw new EmailParseError('メールの送信元アドレスを取得できません')
       }
 
       const subject = parsed.subject
       if (subject === undefined) {
-        throw new Error('メールの件名を取得できません')
+        throw new EmailParseError('メールの件名を取得できません')
       }
 
       const bodyText = parsed.text
       if (bodyText === undefined || bodyText.length === 0) {
-        throw new Error('メールの本文を取得できません')
+        throw new EmailParseError('メールの本文を取得できません')
       }
 
       console.log({
