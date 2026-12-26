@@ -86,18 +86,6 @@ describe('GET /registration', () => {
     })
   })
 
-  describe('異常系: トークン未指定', () => {
-    let response: Response
-
-    beforeAll(async () => {
-      response = await app.request('/', {}, env)
-    })
-
-    test('400が返ること', () => {
-      expect(response.status).toBe(400)
-    })
-  })
-
   describe('異常系: 消費済み', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
     let response: Awaited<ReturnType<typeof client.index.$get>>

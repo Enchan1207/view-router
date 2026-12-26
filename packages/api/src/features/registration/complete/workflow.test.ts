@@ -36,7 +36,9 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
     const workflow = createCompleteDeviceRegistrationWorkflow({
       findDeviceRegistration: (tokenHash) =>
         Promise.resolve(
-          tokenHash === registration.tokenHash ? registration : undefined,
+          tokenHash === registration.tokenHash
+            ? { ...registration, state: 'approved' }
+            : undefined,
         ),
       commitDeviceRegistration: (input) =>
         Promise.resolve(Result.succeed([input.registration, savedDevice])),
@@ -128,7 +130,9 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
     const workflow = createCompleteDeviceRegistrationWorkflow({
       findDeviceRegistration: (tokenHash) =>
         Promise.resolve(
-          tokenHash === registration.tokenHash ? registration : undefined,
+          tokenHash === registration.tokenHash
+            ? { ...registration, state: 'approved' }
+            : undefined,
         ),
       commitDeviceRegistration: () => Promise.resolve(Result.fail(error)),
     })

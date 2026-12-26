@@ -8,7 +8,6 @@ import type {
   DeviceRegistration,
   DeviceRegistrationToken,
   DeviceRegistrationTokenHash,
-  PendingDeviceRegistration,
 } from '@view-router/domain/device-registration'
 import type {
   DeviceRegistrationAlreadyConsumedError,
@@ -21,8 +20,10 @@ import {
 import type { Timestamp } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 
-import type { DeviceRegistrationCompletionConflictError } from './errors'
-import { DeviceRegistrationNotFoundError } from './errors'
+import {
+  DeviceRegistrationCompletionConflictError,
+  DeviceRegistrationNotFoundError,
+} from './errors'
 
 export type CompleteDeviceRegistrationCommand = {
   input: {
@@ -44,7 +45,7 @@ type DeviceRegistrationResolved = {
 
 type DeviceRegistrationValidated = {
   input: {
-    registration: PendingDeviceRegistration | ApprovedDeviceRegistration
+    registration: ApprovedDeviceRegistration
   }
   context: {
     now: Timestamp
@@ -117,14 +118,27 @@ const validateRegistrationState = (
   command: DeviceRegistrationResolved,
 ): Result.Result<
   DeviceRegistrationValidated,
-  DeviceRegistrationExpiredError | DeviceRegistrationAlreadyConsumedError
+  | DeviceRegistrationExpiredError
+  | DeviceRegistrationAlreadyConsumedError
+  | DeviceRegistrationCompletionConflictError
 > =>
   Result.pipe(
     validateDeviceRegistration(command.context.now)(command.input.registration),
-    Result.map((registration) => ({
-      input: { registration },
-      context: command.context,
-    })),
+    Result.andThen((registration) => {
+      if (registration.state !== 'approved') {
+        return Result.fail(
+          new DeviceRegistrationCompletionConflictError(
+            'デバイス登録は承認されていません',
+            { id: registration.id },
+          ),
+        )
+      }
+
+      return Result.succeed({
+        input: { registration },
+        context: command.context,
+      })
+    }),
   )
 
 const completeDeviceRegistration =

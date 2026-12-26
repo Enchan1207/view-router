@@ -5,7 +5,7 @@ import type { Device } from '@view-router/domain/device'
 import type { ConsumedDeviceRegistration } from '@view-router/domain/device-registration'
 import { toDate } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
-import { and, eq, gt, inArray, sql } from 'drizzle-orm'
+import { and, eq, gt, sql } from 'drizzle-orm'
 
 import { DeviceRegistrationCompletionConflictError } from './errors'
 
@@ -21,7 +21,7 @@ export const commitDeviceRegistration =
     const { registration, device } = input
     const canConsume = and(
       eq(deviceRegistrationsTable.id, registration.id),
-      inArray(deviceRegistrationsTable.state, ['pending', 'approved']),
+      eq(deviceRegistrationsTable.state, 'approved'),
       gt(deviceRegistrationsTable.expires_at, toDate(registration.updatedAt)),
     )
 
