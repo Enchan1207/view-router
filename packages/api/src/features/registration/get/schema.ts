@@ -2,7 +2,7 @@ import { TimestampSchema } from '@view-router/foundation/date'
 import * as v from 'valibot'
 
 export const GetDeviceRegistrationQuerySchema = v.object({
-  token: v.string(),
+  token: v.pipe(v.string(), v.nonEmpty()),
 })
 
 const GetDeviceRegistrationResponseSchema = v.object({
