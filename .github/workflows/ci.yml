@@ -32,4 +32,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm -w lint:fix
+      - run: pnpm -w fmt:check
       - run: pnpm -r test --run
