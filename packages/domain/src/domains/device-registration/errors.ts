@@ -1,6 +1,9 @@
+import { DomainError } from '../../lib/error'
 import type { DeviceRegistrationId } from '.'
 
-export class DeviceRegistrationExpiredError extends Error {
+export class DeviceRegistrationExpiredError extends DomainError {
+  public readonly code = 'domain.device_registration.expired'
+
   public readonly id: DeviceRegistrationId
 
   public constructor(
@@ -13,7 +16,9 @@ export class DeviceRegistrationExpiredError extends Error {
   }
 }
 
-export class DeviceRegistrationAlreadyConsumedError extends Error {
+export class DeviceRegistrationAlreadyConsumedError extends DomainError {
+  public readonly code = 'domain.device_registration.already_consumed'
+
   public readonly id: DeviceRegistrationId
 
   public constructor(
