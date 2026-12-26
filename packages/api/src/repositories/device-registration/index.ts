@@ -9,7 +9,7 @@ import type {
 import { dayjs } from '@view-router/foundation/date'
 import { eq } from 'drizzle-orm'
 
-export const findDeviceRegistration =
+export const findDeviceRegistrationByTokenHash =
   (db: DrizzleDatabase) =>
   async (
     tokenHash: DeviceRegistrationTokenHash,

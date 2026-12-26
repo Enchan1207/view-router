@@ -8,10 +8,10 @@ import { Hono } from 'hono'
 import { d1Database } from 'src/middlewares/db'
 import { consoleLogger } from 'src/middlewares/logger'
 import { validator } from 'src/middlewares/validator'
+import { findDeviceRegistrationByTokenHash } from 'src/repositories/device-registration'
 import { match, P } from 'ts-pattern'
 
 import { DeviceRegistrationNotFoundError } from './errors'
-import { findDeviceRegistration } from './repository'
 import type { GetDeviceRegistrationResponse } from './schema'
 import { GetDeviceRegistrationQuerySchema } from './schema'
 import type { GetDeviceRegistrationCommand } from './workflow'
@@ -26,7 +26,7 @@ const app = new Hono()
     const token = c.req.valid('query').token
 
     const workflow = createGetDeviceRegistrationWorkflow({
-      findDeviceRegistration: findDeviceRegistration(db),
+      findDeviceRegistration: findDeviceRegistrationByTokenHash(db),
     })
 
     const command: GetDeviceRegistrationCommand = {
