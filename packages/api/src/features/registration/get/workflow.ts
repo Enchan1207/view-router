@@ -1,13 +1,18 @@
 import type {
   ApprovedDeviceRegistration,
   DeviceRegistration,
+  DeviceRegistrationToken,
+  DeviceRegistrationTokenHash,
   PendingDeviceRegistration,
 } from '@view-router/domain/device-registration'
 import type {
   DeviceRegistrationAlreadyConsumedError,
   DeviceRegistrationExpiredError,
 } from '@view-router/domain/device-registration/errors'
-import { validateDeviceRegistration } from '@view-router/domain/device-registration/logic'
+import {
+  hashDeviceRegistrationToken,
+  validateDeviceRegistration,
+} from '@view-router/domain/device-registration/logic'
 import type { Timestamp } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 
@@ -50,7 +55,7 @@ export type DeviceRegistrationRetrievedEvent = {
 
 type Effects = {
   findDeviceRegistration: (
-    token: string,
+    tokenHash: DeviceRegistrationTokenHash,
   ) => Promise<DeviceRegistration | undefined>
 }
 
@@ -64,9 +69,11 @@ const resolveDeviceRegistration =
     DeviceRegistrationResolved,
     DeviceRegistrationNotFoundError
   > => {
-    const registration = await effect.findDeviceRegistration(
-      command.input.token,
+    const tokenHash = hashDeviceRegistrationToken(
+      command.input.token as DeviceRegistrationToken,
     )
+
+    const registration = await effect.findDeviceRegistration(tokenHash)
 
     if (registration === undefined) {
       return Result.fail(
