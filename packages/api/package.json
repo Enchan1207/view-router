@@ -8,7 +8,8 @@
         "test": "vitest",
         "wrangler": "wrangler",
         "predeploy": "pnpm -F api build",
-        "deploy": "CLOUDFLARE_ENV=prod wrangler deploy"
+        "deploy": "CLOUDFLARE_ENV=prod wrangler deploy",
+        "registration:approve": "node scripts/approve-registration.ts"
     },
     "dependencies": {
         "@hono/standard-validator": "^0.4.1",
