@@ -3,6 +3,7 @@ import { devicesTable } from '@view-router/database/tables/devices'
 import type { Device } from '@view-router/domain/device'
 import { toDate } from '@view-router/foundation/date'
 import { eq } from 'drizzle-orm'
+import { RepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 export const saveAPNsToken =
   (db: DrizzleDatabase) =>
@@ -17,7 +18,10 @@ export const saveAPNsToken =
       .returning({ id: devicesTable.id })
 
     if (updated.length === 0) {
-      throw new Error('APNsトークンの更新対象デバイスが見つかりません')
+      throw new RepositoryUnexpectedError(
+        'APNsトークンの更新対象デバイスが見つかりません',
+        { cause: { id: device.id } },
+      )
     }
 
     return device
