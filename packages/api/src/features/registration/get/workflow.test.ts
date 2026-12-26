@@ -76,10 +76,6 @@ describe('createGetDeviceRegistrationWorkflow', () => {
       })
     })
 
-    test('ワークフローが失敗すること', () => {
-      expect(Result.isSuccess(actual)).toBe(false)
-    })
-
     test('想定通りのエラーが報告されること', () => {
       assert(Result.isFailure(actual))
       expect(actual.error).toBeInstanceOf(DeviceRegistrationNotFoundError)
@@ -113,10 +109,6 @@ describe('createGetDeviceRegistrationWorkflow', () => {
           now: now.timestamp(),
         },
       })
-    })
-
-    test('ワークフローが失敗すること', () => {
-      expect(Result.isSuccess(actual)).toBe(false)
     })
 
     test('想定通りのエラーが報告されること', () => {
