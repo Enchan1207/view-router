@@ -5,7 +5,7 @@ import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest'
 import { createStartDeviceRegistrationWorkflow } from './workflow'
 
 describe('createStartDeviceRegistrationWorkflow', () => {
-  describe('正常系 - 登録トークンを発行できること', () => {
+  describe('正常系: 登録トークンを発行できること', () => {
     const now = dayjs('2026-08-08T12:34:56')
 
     const workflow = createStartDeviceRegistrationWorkflow({
