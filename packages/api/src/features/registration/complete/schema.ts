@@ -6,6 +6,7 @@ export const CompleteDeviceRegistrationQuerySchema = v.object({
 
 const CompleteDeviceRegistrationResponseSchema = v.object({
   device_id: v.pipe(v.string(), v.nonEmpty()),
+  access_token: v.pipe(v.string(), v.nonEmpty()),
 })
 export type CompleteDeviceRegistrationResponse = v.InferOutput<
   typeof CompleteDeviceRegistrationResponseSchema

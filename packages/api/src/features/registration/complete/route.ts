@@ -32,6 +32,8 @@ const app = new Hono()
       const logger = c.get('logger')
       const token = c.req.valid('query').token
 
+      c.header('Cache-Control', 'no-store')
+
       const workflow = createCompleteDeviceRegistrationWorkflow({
         findDeviceRegistration: findDeviceRegistrationByTokenHash(db),
         commitDeviceRegistration: commitDeviceRegistration(db),
@@ -64,6 +66,7 @@ const app = new Hono()
             c.json(
               {
                 device_id: event.device.id,
+                access_token: event.accessToken,
               } satisfies CompleteDeviceRegistrationResponse,
               201,
             ),

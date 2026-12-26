@@ -1,5 +1,6 @@
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import { devicesTable } from '@view-router/database/tables/devices'
+import { hashDeviceAccessToken } from '@view-router/domain/device/logic'
 import { provisionDeviceRegistration } from '@view-router/domain/device-registration/logic'
 import { dayjs, toDate } from '@view-router/foundation/date'
 import { env } from 'cloudflare:workers'
@@ -52,17 +53,29 @@ describe('POST /registration/complete', () => {
       expect(response.status).toBe(201)
     })
 
-    test('device_idが返ること', () => {
-      expect(body).toStrictEqual({ device_id: expect.any(String) })
+    test('device_idと新しいaccess_tokenが返ること', () => {
+      expect(body).toStrictEqual({
+        device_id: expect.any(String),
+        access_token: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/u),
+      })
+      expect(body.access_token).not.toBe(token)
     })
 
-    test('device_idに対応するデバイスが存在すること', async () => {
+    test('レスポンスがキャッシュされないこと', () => {
+      expect(response.headers.get('Cache-Control')).toBe('no-store')
+    })
+
+    test('device_idに対応するデバイスのハッシュがaccess_tokenと一致すること', async () => {
       const devices = await db
         .select()
         .from(devicesTable)
         .where(eq(devicesTable.id, body.device_id))
 
       expect(devices).toHaveLength(1)
+      expect(devices.at(0)?.access_token_hash).toBe(
+        hashDeviceAccessToken(body.access_token),
+      )
+      expect(devices.at(0)?.access_token_hash).not.toBe(body.access_token)
     })
 
     test('対象の登録がconsumedになっていること', async () => {
