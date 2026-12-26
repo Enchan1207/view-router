@@ -86,6 +86,16 @@ describe('POST /registration/complete', () => {
 
       expect(registrations.at(0)?.state).toBe('consumed')
     })
+
+    test('同じ登録トークンを再利用してもデバイスやトークンを追加しないこと', async () => {
+      const deviceCount = await db.$count(devicesTable)
+
+      const replay = await client.index.$post({ query: { token } })
+
+      expect(replay.status).toBe(404)
+      expect(await replay.json()).toStrictEqual({ message: 'Not Found' })
+      expect(await db.$count(devicesTable)).toBe(deviceCount)
+    })
   })
 
   describe('異常系: 登録待ち', () => {
@@ -182,6 +192,7 @@ describe('POST /registration/complete', () => {
   describe('異常系: 完了処理が競合する', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
     let response: Awaited<ReturnType<typeof client.index.$post>>
+    let deviceCountBefore: number
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -193,6 +204,8 @@ describe('POST /registration/complete', () => {
         created_at: toDate(registration.createdAt),
         updated_at: toDate(registration.updatedAt),
       })
+
+      deviceCountBefore = await db.$count(devicesTable)
 
       const findDeviceRegistration =
         registrationRepository.findDeviceRegistrationByTokenHash(db)
@@ -219,6 +232,11 @@ describe('POST /registration/complete', () => {
 
     test('409が返ること', () => {
       expect(response.status).toBe(409)
+    })
+
+    test('トークンを払い出さず、デバイスも生成しないこと', async () => {
+      expect(await response.json()).toStrictEqual({ message: 'Conflict' })
+      expect(await db.$count(devicesTable)).toBe(deviceCountBefore)
     })
   })
 })
