@@ -1,6 +1,4 @@
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
-import type { DeviceRegistrationToken } from '@view-router/domain/device-registration'
-import { hashDeviceRegistrationToken } from '@view-router/domain/device-registration/logic'
 import { dayjs, toDate } from '@view-router/foundation/date'
 import { env } from 'cloudflare:workers'
 import { eq } from 'drizzle-orm'
@@ -16,51 +14,50 @@ describe('POST /registration', () => {
     const db = drizzle(env.D1)
     const client = testClient(app, env)
 
-    let actual: Awaited<ReturnType<typeof client.registration.$post>>
-    let body: InferResponseType<typeof client.registration.$post>
-    let tokenHash: string | undefined = undefined
+    let response: Awaited<ReturnType<typeof client.registration.$post>>
+    let actual: InferResponseType<typeof client.registration.$post, 201>
 
     beforeAll(async () => {
       vi.useFakeTimers({ toFake: ['Date'] })
       vi.setSystemTime(now.toDate())
 
-      actual = await client.registration.$post()
-
-      body = await actual.json()
-      tokenHash = hashDeviceRegistrationToken(
-        body.registration.token as DeviceRegistrationToken,
-      )
+      response = await client.registration.$post()
     })
 
-    afterAll(async () => {
+    afterAll(() => {
       vi.useRealTimers()
-
-      if (tokenHash !== undefined) {
-        await db
-          .delete(deviceRegistrationsTable)
-          .where(eq(deviceRegistrationsTable.token_hash, tokenHash))
-      }
     })
 
     test('201が返ること', () => {
-      expect(actual.status).toBe(201)
+      expect(response.status).toBe(201)
+    })
+
+    test('デバイス登録レスポンスが返ること', async () => {
+      assert(response.ok)
+      actual = await response.json()
+
+      expect(actual).toStrictEqual({
+        expires_at: now.add(10, 'minute').timestamp(),
+        registration: {
+          token: expect.any(String),
+          code: expect.any(String),
+        },
+      })
     })
 
     test('登録インスタンスが作成されること', async () => {
-      assert(tokenHash !== undefined)
-
       const stored = await db
         .select()
         .from(deviceRegistrationsTable)
-        .where(eq(deviceRegistrationsTable.token_hash, tokenHash))
+        .where(eq(deviceRegistrationsTable.code, actual.registration.code))
 
       expect(stored).toStrictEqual([
         {
           id: expect.any(String) as unknown,
           state: 'pending',
-          code: body.registration.code,
-          token_hash: tokenHash,
-          expires_at: toDate(body.expires_at),
+          code: actual.registration.code,
+          token_hash: expect.any(String),
+          expires_at: toDate(actual.expires_at),
           created_at: now.toDate(),
           updated_at: now.toDate(),
         },

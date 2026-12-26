@@ -140,6 +140,9 @@ export default defineConfig({
       files: ['**/*.test.ts'],
       rules: {
         'init-declarations': 'off',
+
+        /** expect.any(...) がこのルールに引っ掛かる */
+        'typescript/no-unsafe-assignment': 'off',
       },
     },
     {
