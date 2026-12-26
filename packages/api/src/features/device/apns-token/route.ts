@@ -47,10 +47,9 @@ const app = new Hono()
         Result.unwrap(),
       )
     } catch (error: unknown) {
-      // DB例外にはクエリのパラメータ（APNsトークン）が含まれる場合がある
       logger.error('APNsトークンの登録中に予期せぬエラーが発生しました', {
         device_id: device.id,
-        error: error instanceof Error ? error.name : 'UnknownError',
+        error,
       })
 
       return c.json({ message: 'Internal Server Error' }, 500)
