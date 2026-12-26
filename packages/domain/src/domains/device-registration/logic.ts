@@ -32,7 +32,7 @@ const generateDeviceRegistrationCode = () =>
 const generateDeviceRegistrationToken = () =>
   crypto.randomBytes(32).toString('base64url') as DeviceRegistrationToken
 
-const hashDeviceRegistrationToken = (token: DeviceRegistrationToken) =>
+export const hashDeviceRegistrationToken = (token: DeviceRegistrationToken) =>
   crypto
     .createHash('sha256')
     .update(token, 'utf8')
@@ -73,9 +73,7 @@ export const validateDeviceRegistration =
       return Result.fail(
         new DeviceRegistrationAlreadyConsumedError(
           'デバイス登録は消費済みです',
-          {
-            cause: { id: registration.id },
-          },
+          { id: registration.id },
         ),
       )
     }
@@ -83,7 +81,7 @@ export const validateDeviceRegistration =
     if (now >= registration.expiresAt) {
       return Result.fail(
         new DeviceRegistrationExpiredError('デバイス登録は期限切れです', {
-          cause: { id: registration.id },
+          id: registration.id,
         }),
       )
     }
