@@ -151,5 +151,21 @@ export default defineConfig({
         'no-console': 'off',
       },
     },
+    {
+      files: ['packages/api/src/**/*.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              {
+                name: '@hono/standard-validator',
+                message: 'use src/middlewares/validator instead',
+              },
+            ],
+          },
+        ],
+      },
+    },
   ],
 })
