@@ -1,18 +1,18 @@
-import { dayjs } from '@view-router/foundation/date'
 import type { Timestamp } from '@view-router/foundation/date'
+import { dayjs } from '@view-router/foundation/date'
+import { Result } from '@view-router/foundation/result'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
-import {
-  provisionDeviceRegistration,
-  validateDeviceRegistration,
-} from './logic'
-import { createDeviceRegistrationId } from '.'
 import type {
   DeviceRegistration,
   DeviceRegistrationCode,
   DeviceRegistrationTokenHash,
 } from '.'
-import { Result } from '@view-router/foundation/result'
+import { createDeviceRegistrationId } from '.'
+import {
+  provisionDeviceRegistration,
+  validateDeviceRegistration,
+} from './logic'
 
 describe('provisionDeviceRegistration', () => {
   const now = dayjs('2026-08-08T12:34:56')
