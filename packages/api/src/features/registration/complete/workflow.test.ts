@@ -1,5 +1,4 @@
-import type { Device } from '@view-router/domain/device'
-import { createDeviceId } from '@view-router/domain/device'
+import { hashDeviceAccessToken } from '@view-router/domain/device/logic'
 import { DeviceRegistrationExpiredError } from '@view-router/domain/device-registration/errors'
 import { provisionDeviceRegistration } from '@view-router/domain/device-registration/logic'
 import { dayjs } from '@view-router/foundation/date'
@@ -28,9 +27,21 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
     const [registration, token] = provisionDeviceRegistration(
       now.subtract(1, 'minute').timestamp(),
     )
-    const savedDevice: Device = {
-      id: createDeviceId(),
-      createdAt: now.timestamp(),
+    type Commit = Parameters<
+      typeof createCompleteDeviceRegistrationWorkflow
+    >[0]['commitDeviceRegistration']
+
+    let persistedInput: Parameters<Commit>[0] | undefined
+
+    const commitDeviceRegistration: Commit = (input) => {
+      persistedInput = input
+
+      return Promise.resolve(
+        Result.succeed([
+          { ...input.registration, state: 'consumed', updatedAt: input.now },
+          input.device,
+        ]),
+      )
     }
 
     const workflow = createCompleteDeviceRegistrationWorkflow({
@@ -40,13 +51,7 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
             ? { ...registration, state: 'approved' }
             : undefined,
         ),
-      commitDeviceRegistration: (input) =>
-        Promise.resolve(
-          Result.succeed([
-            { ...input.registration, state: 'consumed', updatedAt: input.now },
-            savedDevice,
-          ]),
-        ),
+      commitDeviceRegistration,
     })
 
     let actual: Awaited<ReturnType<typeof workflow>>
@@ -68,7 +73,26 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
 
     test('イベントオブジェクトからデバイスを取得できること', () => {
       assert(Result.isSuccess(actual))
-      expect(actual.value.device).toStrictEqual(savedDevice)
+      expect(actual.value.device).toStrictEqual({
+        id: expect.any(String),
+        accessTokenHash: hashDeviceAccessToken(actual.value.accessToken),
+        createdAt: now.timestamp(),
+      })
+    })
+
+    test('アクセストークンを登録トークンとは別に払い出すこと', () => {
+      assert(Result.isSuccess(actual))
+      expect(actual.value.accessToken).toMatch(/^[A-Za-z0-9_-]{43}$/u)
+      expect(actual.value.accessToken).not.toBe(token)
+    })
+
+    test('永続化処理にはアクセストークンの原文を渡さないこと', () => {
+      assert(Result.isSuccess(actual))
+      expect(persistedInput).toStrictEqual({
+        registration: { ...registration, state: 'approved' },
+        device: actual.value.device,
+        now: now.timestamp(),
+      })
     })
   })
 
