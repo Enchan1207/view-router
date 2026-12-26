@@ -1,0 +1,24 @@
+import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { devicesTable } from '@view-router/database/tables/devices'
+import type { Device } from '@view-router/domain/device'
+import { toDate } from '@view-router/foundation/date'
+import { eq } from 'drizzle-orm'
+
+export const saveAPNsToken =
+  (db: DrizzleDatabase) =>
+  async (device: Device): Promise<Device> => {
+    const updated = await db
+      .update(devicesTable)
+      .set({
+        apns_token: device.apnsToken,
+        updated_at: toDate(device.updatedAt),
+      })
+      .where(eq(devicesTable.id, device.id))
+      .returning({ id: devicesTable.id })
+
+    if (updated.length === 0) {
+      throw new Error('APNsトークンの更新対象デバイスが見つかりません')
+    }
+
+    return device
+  }
