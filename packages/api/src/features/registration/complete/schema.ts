@@ -1,7 +1,8 @@
+import { BearerAuthorizationHeaderValueSchema } from 'src/schemas/authorization'
 import * as v from 'valibot'
 
-export const CompleteDeviceRegistrationQuerySchema = v.object({
-  token: v.pipe(v.string(), v.nonEmpty()),
+export const CompleteDeviceRegistrationHeaderSchema = v.object({
+  authorization: BearerAuthorizationHeaderValueSchema,
 })
 
 const CompleteDeviceRegistrationResponseSchema = v.object({

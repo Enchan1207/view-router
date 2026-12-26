@@ -44,7 +44,9 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({ query: { token } })
+      response = await client.index.$post({
+        header: { authorization: `Bearer ${token}` },
+      })
       assert(response.ok)
       body = await response.json()
     })
@@ -87,7 +89,7 @@ describe('POST /registration/complete', () => {
       const deviceCount = await db.$count(devicesTable)
 
       const replay = await client.index.$post({
-        query: { token },
+        header: { authorization: `Bearer ${token}` },
       })
 
       expect(replay.status).toBe(404)
@@ -112,7 +114,9 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({ query: { token } })
+      response = await client.index.$post({
+        header: { authorization: `Bearer ${token}` },
+      })
     })
 
     test('409が返ること', () => {
@@ -125,7 +129,7 @@ describe('POST /registration/complete', () => {
 
     beforeAll(async () => {
       response = await client.index.$post({
-        query: { token: 'unknown-token' },
+        header: { authorization: 'Bearer unknown-token' },
       })
     })
 
@@ -149,7 +153,9 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({ query: { token } })
+      response = await client.index.$post({
+        header: { authorization: `Bearer ${token}` },
+      })
     })
 
     test('404が返ること', () => {
@@ -181,7 +187,9 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({ query: { token } })
+      response = await client.index.$post({
+        header: { authorization: `Bearer ${token}` },
+      })
     })
 
     test('404が返ること', () => {
@@ -225,7 +233,7 @@ describe('POST /registration/complete', () => {
 
       try {
         response = await client.index.$post({
-          query: { token },
+          header: { authorization: `Bearer ${token}` },
         })
       } finally {
         spy.mockRestore()

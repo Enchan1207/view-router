@@ -17,7 +17,7 @@ import {
 } from './errors'
 import { commitDeviceRegistration } from './repository'
 import type { CompleteDeviceRegistrationResponse } from './schema'
-import { CompleteDeviceRegistrationQuerySchema } from './schema'
+import { CompleteDeviceRegistrationHeaderSchema } from './schema'
 import type { CompleteDeviceRegistrationCommand } from './workflow'
 import { createCompleteDeviceRegistrationWorkflow } from './workflow'
 
@@ -26,11 +26,11 @@ const app = new Hono()
   .use(consoleLogger)
   .post(
     '/',
-    validator('query', CompleteDeviceRegistrationQuerySchema),
+    validator('header', CompleteDeviceRegistrationHeaderSchema),
     async (c) => {
       const db = c.get('db')
       const logger = c.get('logger')
-      const token = c.req.valid('query').token
+      const token = c.req.valid('header').authorization
 
       const workflow = createCompleteDeviceRegistrationWorkflow({
         findDeviceRegistration: findDeviceRegistrationByTokenHash(db),

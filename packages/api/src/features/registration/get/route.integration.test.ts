@@ -37,7 +37,9 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({ query: { token } })
+      response = await client.index.$get({
+        header: { authorization: `Bearer ${token}` },
+      })
     })
 
     test('200が返ること', () => {
@@ -69,7 +71,9 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({ query: { token } })
+      response = await client.index.$get({
+        header: { authorization: `Bearer ${token}` },
+      })
     })
 
     test('200が返ること', () => {
@@ -101,7 +105,9 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({ query: { token } })
+      response = await client.index.$get({
+        header: { authorization: `Bearer ${token}` },
+      })
     })
 
     test('404が返ること', () => {
@@ -113,7 +119,9 @@ describe('GET /registration', () => {
     let response: Awaited<ReturnType<typeof client.index.$get>>
 
     beforeAll(async () => {
-      response = await client.index.$get({ query: { token: 'unknown-token' } })
+      response = await client.index.$get({
+        header: { authorization: 'Bearer unknown-token' },
+      })
     })
 
     test('404が返ること', () => {
@@ -136,7 +144,9 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({ query: { token } })
+      response = await client.index.$get({
+        header: { authorization: `Bearer ${token}` },
+      })
     })
 
     test('404が返ること', () => {
