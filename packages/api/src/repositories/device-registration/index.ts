@@ -8,32 +8,37 @@ import type {
 } from '@view-router/domain/device-registration'
 import { dayjs } from '@view-router/foundation/date'
 import { eq } from 'drizzle-orm'
+import { toRepositoryUnexpectedError } from 'src/repositories/error'
 
 export const findDeviceRegistrationByTokenHash =
   (db: DrizzleDatabase) =>
   async (
     tokenHash: DeviceRegistrationTokenHash,
   ): Promise<DeviceRegistration | undefined> => {
-    const stored = await db
-      .select()
-      .from(deviceRegistrationsTable)
-      .where(eq(deviceRegistrationsTable.token_hash, tokenHash))
-      .limit(1)
-      .then((entries) => entries.at(0))
+    try {
+      const stored = await db
+        .select()
+        .from(deviceRegistrationsTable)
+        .where(eq(deviceRegistrationsTable.token_hash, tokenHash))
+        .limit(1)
+        .then((entries) => entries.at(0))
 
-    if (stored === undefined) {
-      return undefined
+      if (stored === undefined) {
+        return undefined
+      }
+
+      return {
+        id: stored.id as DeviceRegistrationId,
+
+        state: stored.state,
+        code: stored.code as DeviceRegistrationCode,
+        tokenHash: stored.token_hash as DeviceRegistrationTokenHash,
+        expiresAt: dayjs(stored.expires_at).timestamp(),
+
+        createdAt: dayjs(stored.created_at).timestamp(),
+        updatedAt: dayjs(stored.updated_at).timestamp(),
+      } satisfies DeviceRegistration
+    } catch (error: unknown) {
+      throw toRepositoryUnexpectedError(error)
     }
-
-    return {
-      id: stored.id as DeviceRegistrationId,
-
-      state: stored.state,
-      code: stored.code as DeviceRegistrationCode,
-      tokenHash: stored.token_hash as DeviceRegistrationTokenHash,
-      expiresAt: dayjs(stored.expires_at).timestamp(),
-
-      createdAt: dayjs(stored.created_at).timestamp(),
-      updatedAt: dayjs(stored.updated_at).timestamp(),
-    } satisfies DeviceRegistration
   }

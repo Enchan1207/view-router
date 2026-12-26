@@ -15,6 +15,13 @@
       "when": 1798273291065,
       "tag": "0001_device_access_token",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798279747146,
+      "tag": "0002_apns_token",
+      "breakpoints": true
     }
   ]
 }

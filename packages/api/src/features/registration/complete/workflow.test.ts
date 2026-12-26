@@ -76,7 +76,9 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
       expect(actual.value.device).toStrictEqual({
         id: expect.any(String),
         accessTokenHash: hashDeviceAccessToken(actual.value.accessToken),
+        apnsToken: null,
         createdAt: now.timestamp(),
+        updatedAt: now.timestamp(),
       })
     })
 
