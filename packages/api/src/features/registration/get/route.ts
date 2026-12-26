@@ -11,19 +11,19 @@ import { validator } from 'src/middlewares/validator'
 import { findDeviceRegistrationByTokenHash } from 'src/repositories/device-registration'
 import { match, P } from 'ts-pattern'
 
+import { DeviceRegistrationHeaderSchema } from '../schema'
 import { DeviceRegistrationNotFoundError } from './errors'
 import type { GetDeviceRegistrationResponse } from './schema'
-import { GetDeviceRegistrationQuerySchema } from './schema'
 import type { GetDeviceRegistrationCommand } from './workflow'
 import { createGetDeviceRegistrationWorkflow } from './workflow'
 
 const app = new Hono()
   .use(d1Database)
   .use(consoleLogger)
-  .get('/', validator('query', GetDeviceRegistrationQuerySchema), async (c) => {
+  .get('/', validator('header', DeviceRegistrationHeaderSchema), async (c) => {
     const db = c.get('db')
     const logger = c.get('logger')
-    const token = c.req.valid('query').token
+    const token = c.req.valid('header').token
 
     const workflow = createGetDeviceRegistrationWorkflow({
       findDeviceRegistration: findDeviceRegistrationByTokenHash(db),
