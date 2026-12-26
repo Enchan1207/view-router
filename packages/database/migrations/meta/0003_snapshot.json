@@ -60,16 +60,12 @@
       "indexes": {
         "device_registrations_code_unique": {
           "name": "device_registrations_code_unique",
-          "columns": [
-            "code"
-          ],
+          "columns": ["code"],
           "isUnique": true
         },
         "idx_registration_expires_at": {
           "name": "idx_registration_expires_at",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -125,9 +121,7 @@
       "indexes": {
         "devices_access_token_hash_unique": {
           "name": "devices_access_token_hash_unique",
-          "columns": [
-            "access_token_hash"
-          ],
+          "columns": ["access_token_hash"],
           "isUnique": true
         }
       },
@@ -178,10 +172,7 @@
       "indexes": {
         "transactions_used_at_id_idx": {
           "name": "transactions_used_at_id_idx",
-          "columns": [
-            "used_at",
-            "id"
-          ],
+          "columns": ["used_at", "id"],
           "isUnique": false
         }
       },
