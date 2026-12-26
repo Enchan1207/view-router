@@ -15,6 +15,7 @@ import {
   DeviceRegistrationCompletionConflictError,
   DeviceRegistrationNotFoundError,
 } from './errors'
+import { commitDeviceRegistration } from './repository'
 import type { CompleteDeviceRegistrationResponse } from './schema'
 import { CompleteDeviceRegistrationQuerySchema } from './schema'
 import type { CompleteDeviceRegistrationCommand } from './workflow'
@@ -33,6 +34,7 @@ const app = new Hono()
 
       const workflow = createCompleteDeviceRegistrationWorkflow({
         findDeviceRegistration: findDeviceRegistrationByTokenHash(db),
+        commitDeviceRegistration: commitDeviceRegistration(db),
       })
 
       const command: CompleteDeviceRegistrationCommand = {
