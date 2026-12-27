@@ -5,15 +5,16 @@ import type {
   TransactionCursor,
   TransactionId,
 } from '@view-router/domain/transaction'
-import { dayjs } from '@view-router/foundation/date'
+import type { Timestamp } from '@view-router/foundation/date'
+import { dayjs, toDate } from '@view-router/foundation/date'
 import { and, desc, eq, gte, lt, or } from 'drizzle-orm'
 import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 type TransactionQuery = {
-  from?: Date | undefined
-  until?: Date | undefined
+  from: Timestamp | undefined
+  until: Timestamp | undefined
   limit: number
-  cursor?: TransactionCursor | undefined
+  cursor: TransactionCursor | undefined
 }
 
 type Row = typeof transactionsTable.$inferSelect
@@ -34,15 +35,19 @@ export const listTransactions =
         cursor === undefined
           ? undefined
           : or(
-              lt(transactionsTable.used_at, new Date(cursor.usedAt)),
+              lt(transactionsTable.used_at, toDate(cursor.usedAt)),
               and(
-                eq(transactionsTable.used_at, new Date(cursor.usedAt)),
+                eq(transactionsTable.used_at, toDate(cursor.usedAt)),
                 lt(transactionsTable.id, cursor.id),
               ),
             )
       const conditions = and(
-        from === undefined ? undefined : gte(transactionsTable.used_at, from),
-        until === undefined ? undefined : lt(transactionsTable.used_at, until),
+        from === undefined
+          ? undefined
+          : gte(transactionsTable.used_at, toDate(from)),
+        until === undefined
+          ? undefined
+          : lt(transactionsTable.used_at, toDate(until)),
         cursorCondition,
       )
       const rows = await db

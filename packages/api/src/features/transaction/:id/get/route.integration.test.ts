@@ -27,7 +27,7 @@ describe('利用記録単件 API', () => {
     })
     await db.insert(transactionsTable).values({
       id,
-      used_at: new Date('2026-12-01T15:00:00Z'),
+      used_at: dayjs('2026-12-01T15:00:00Z').toDate(),
       amount: 100,
       merchant_name: '店舗',
       created_at: now.toDate(),

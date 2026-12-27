@@ -2,16 +2,7 @@ import { TransactionIdSchema } from '@view-router/domain/transaction'
 import { TimestampSchema } from '@view-router/foundation/date'
 import * as v from 'valibot'
 
-const DateSchema = v.pipe(
-  v.string(),
-  v.regex(/^\d{4}-\d{2}-\d{2}$/u),
-  v.check((value) => {
-    const date = new Date(`${value}T00:00:00Z`)
-    return (
-      !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value
-    )
-  }),
-)
+const DateSchema = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/u))
 
 const CursorValueSchema = v.object({
   usedAt: TimestampSchema,

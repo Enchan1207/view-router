@@ -1,14 +1,69 @@
-import { describe, expect, test, vi } from 'vitest'
+import { dayjs, InvalidDateError } from '@view-router/foundation/date'
+import { Result } from '@view-router/foundation/result'
+import { assert, beforeAll, describe, expect, test } from 'vitest'
 
+import { ValidationError } from './errors'
 import { createListTransactionsWorkflow } from './workflow'
 
-describe('利用記録一覧ワークフロー', () => {
-  test('開始日が終了日より後なら取得せずに拒否する', async () => {
-    const list = vi.fn()
-    const result = await createListTransactionsWorkflow({ list })({
-      input: { from: '2026-12-02', to: '2026-12-01', limit: 20 },
+type WorkflowResult = Awaited<
+  ReturnType<ReturnType<typeof createListTransactionsWorkflow>>
+>
+
+describe.each([
+  { from: '2026-12-02', to: '2026-12-01' },
+  { from: '2026-02-29', to: undefined },
+  { from: undefined, to: '2026-04-31' },
+])('不正な検索期間 $from / $to', (input) => {
+  let actual: WorkflowResult
+  let called = false
+  beforeAll(async () => {
+    actual = await createListTransactionsWorkflow({
+      list: () => {
+        called = true
+        return Promise.resolve([])
+      },
+    })({ input: { ...input, limit: 20 } })
+  })
+
+  test('ValidationErrorを返す', () => {
+    assert(Result.isFailure(actual))
+    expect(actual.error).toBeInstanceOf(ValidationError)
+  })
+
+  if (input.from !== '2026-12-02') {
+    test('日付変換の失敗原因を保持する', () => {
+      assert(Result.isFailure(actual))
+      expect(actual.error.cause).toBeInstanceOf(InvalidDateError)
     })
-    expect(result).toEqual({ ok: false, reason: 'invalid_range' })
-    expect(list).not.toHaveBeenCalled()
+  }
+
+  test('取得処理を呼び出さない', () => {
+    expect(called).toBe(false)
+  })
+})
+
+describe('JSTの日付による検索境界', () => {
+  type Query = Parameters<
+    Parameters<typeof createListTransactionsWorkflow>[0]['list']
+  >[0]
+  let actual: Query | undefined
+  const list = (query: Query) => {
+    actual = query
+    return Promise.resolve([])
+  }
+
+  beforeAll(async () => {
+    await createListTransactionsWorkflow({ list })({
+      input: { from: '2026-12-31', to: '2026-12-31', limit: 20 },
+    })
+  })
+
+  test('開始日の午前0時以上、終了日の翌日午前0時未満で取得する', () => {
+    expect(actual).toEqual({
+      from: dayjs('2026-12-30T15:00:00Z').timestamp(),
+      until: dayjs('2026-12-31T15:00:00Z').timestamp(),
+      limit: 21,
+      cursor: undefined,
+    })
   })
 })
