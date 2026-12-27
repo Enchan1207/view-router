@@ -96,23 +96,6 @@ describe('利用記録 API', () => {
     expect(secondBody.nextCursor).toBeNull()
   })
 
-  test('認証済み端末が単件を取得し、存在しない ID では 404', async () => {
-    const response = await client.transactions[':id'].$get(
-      { param: { id: firstId } },
-      { headers },
-    )
-    expect(response.status).toBe(200)
-    const body = await response.json()
-    expect(body).toMatchObject({ id: firstId, amount: 100 })
-    const missing = await client.transactions[':id'].$get(
-      { param: { id: createTransactionId() } },
-      { headers },
-    )
-    expect(missing.status).toBe(404)
-    const unauthorized = await client.transactions.$get({ query: {} })
-    expect(unauthorized.status).toBe(401)
-  })
-
   test('逆転した期間と不正なカーソルを拒否する', async () => {
     const invalidRange = await client.transactions.$get(
       { query: { from: '2026-12-03', to: '2026-12-02' } },
@@ -124,5 +107,7 @@ describe('利用記録 API', () => {
       { headers },
     )
     expect(invalidCursor.status).toBe(400)
+    const unauthorized = await client.transactions.$get({ query: {} })
+    expect(unauthorized.status).toBe(401)
   })
 })

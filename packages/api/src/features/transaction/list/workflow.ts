@@ -1,7 +1,6 @@
 import type {
   Transaction,
   TransactionCursor,
-  TransactionId,
 } from '@view-router/domain/transaction'
 
 export type ListTransactionsCommand = {
@@ -13,21 +12,17 @@ export type ListTransactionsCommand = {
   }
 }
 
-export type TransactionQuery = {
-  from?: Date | undefined
-  until?: Date | undefined
-  limit: number
-  cursor?: TransactionCursor | undefined
-}
-
 type Effects = {
-  list: (query: TransactionQuery) => Promise<Transaction[]>
-  find: (id: TransactionId) => Promise<Transaction | undefined>
+  list: (query: {
+    from?: Date | undefined
+    until?: Date | undefined
+    limit: number
+    cursor?: TransactionCursor | undefined
+  }) => Promise<Transaction[]>
 }
 
 export const createListTransactionsWorkflow =
-  (effects: Pick<Effects, 'list'>) =>
-  async (command: ListTransactionsCommand) => {
+  (effects: Effects) => async (command: ListTransactionsCommand) => {
     const { from, to, limit, cursor } = command.input
     if (from !== undefined && to !== undefined && from > to) {
       return { ok: false as const, reason: 'invalid_range' as const }
@@ -54,10 +49,3 @@ export const createListTransactionsWorkflow =
           : null,
     }
   }
-
-export type GetTransactionCommand = { input: { id: TransactionId } }
-
-export const createGetTransactionWorkflow =
-  (effects: Pick<Effects, 'find'>) =>
-  (command: GetTransactionCommand): Promise<Transaction | undefined> =>
-    effects.find(command.input.id)

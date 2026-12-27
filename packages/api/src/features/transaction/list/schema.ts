@@ -45,5 +45,3 @@ export const ListQuerySchema = v.object({
   ),
   cursor: v.optional(CursorSchema),
 })
-
-export const TransactionParamSchema = v.object({ id: TransactionIdSchema })
