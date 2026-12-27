@@ -19,8 +19,45 @@ struct APIClient {
         method: String,
         token: String? = nil,
         expectedStatus: Int,
-        response responseType: Response.Type
+        body: (any Encodable)? = nil,
+        response: Response.Type
     ) async throws -> Response {
+        let data = try await send(
+            path: path,
+            method: method,
+            token: token,
+            expectedStatus: expectedStatus,
+            body: body
+        )
+
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .millisecondsSince1970
+        return try decoder.decode(response, from: data)
+    }
+
+    func request(
+        path: String,
+        method: String,
+        token: String? = nil,
+        expectedStatus: Int,
+        body: (any Encodable)? = nil
+    ) async throws {
+        _ = try await send(
+            path: path,
+            method: method,
+            token: token,
+            expectedStatus: expectedStatus,
+            body: body
+        )
+    }
+
+    private func send(
+        path: String,
+        method: String,
+        token: String?,
+        expectedStatus: Int,
+        body: (any Encodable)?
+    ) async throws -> Data {
         var request = URLRequest(
             url: baseURL.appending(path: path),
             cachePolicy: .reloadIgnoringLocalCacheData,
@@ -32,6 +69,13 @@ struct APIClient {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 
+        if let body {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .millisecondsSince1970
+            request.httpBody = try encoder.encode(body)
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+
         let (data, response) = try await session.data(for: request)
 
         guard let response = response as? HTTPURLResponse else {
@@ -41,8 +85,6 @@ struct APIClient {
             throw APIError.httpStatus(response.statusCode)
         }
 
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .millisecondsSince1970
-        return try decoder.decode(responseType, from: data)
+        return data
     }
 }

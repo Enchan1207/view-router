@@ -35,4 +35,22 @@ struct APIDeviceStore: DeviceStore {
             apnsTokenRegistered: response.apnsTokenRegistered
         )
     }
+
+    func putAPNsToken(accessToken: String, apnsToken: String) async throws {
+        struct Body: Encodable {
+            let token: String
+        }
+
+        do {
+            try await api.request(
+                path: "device/apns-token",
+                method: "PUT",
+                token: accessToken,
+                expectedStatus: 204,
+                body: Body(token: apnsToken)
+            )
+        } catch APIError.httpStatus(401) {
+            throw DeviceStoreError.unauthorized
+        }
+    }
 }
