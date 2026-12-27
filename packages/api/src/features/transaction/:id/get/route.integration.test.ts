@@ -34,22 +34,56 @@ describe('利用記録単件 API', () => {
     })
   })
 
-  test('認証済み端末が単件を取得し、存在しない ID では 404', async () => {
-    const response = await client.transactions[':id'].$get(
-      { param: { id } },
-      { headers },
-    )
-    expect(response.status).toBe(200)
-    const body = await response.json()
-    expect(body).toMatchObject({ id, amount: 100 })
-    const missing = await client.transactions[':id'].$get(
-      { param: { id: createTransactionId() } },
-      { headers },
-    )
-    expect(missing.status).toBe(404)
-    const unauthorized = await client.transactions[':id'].$get({
-      param: { id },
+  describe('認証済み端末による取得', () => {
+    let status: number
+    let body: unknown
+
+    beforeAll(async () => {
+      const response = await client.transactions[':id'].$get(
+        { param: { id } },
+        { headers },
+      )
+      status = response.status
+      body = await response.json()
     })
-    expect(unauthorized.status).toBe(401)
+
+    test('200を返す', () => {
+      expect(status).toBe(200)
+    })
+
+    test('項目を返す', () => {
+      expect(body).toEqual({
+        id,
+        used_at: dayjs('2026-12-01T15:00:00Z').timestamp(),
+        amount: 100,
+        merchant_name: '店舗',
+        created_at: now.timestamp(),
+      })
+    })
+  })
+
+  describe('存在しないID', () => {
+    let status: number
+    beforeAll(async () => {
+      const response = await client.transactions[':id'].$get(
+        { param: { id: createTransactionId() } },
+        { headers },
+      )
+      status = response.status
+    })
+    test('404を返す', () => {
+      expect(status).toBe(404)
+    })
+  })
+
+  describe('未認証のリクエスト', () => {
+    let status: number
+    beforeAll(async () => {
+      const response = await client.transactions[':id'].$get({ param: { id } })
+      status = response.status
+    })
+    test('401を返す', () => {
+      expect(status).toBe(401)
+    })
   })
 })

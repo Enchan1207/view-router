@@ -64,6 +64,7 @@ describe('利用記録 API', () => {
   })
 
   describe('JSTの日付での絞り込みとページング', () => {
+    let firstItem: unknown
     let firstStatus: number
     let firstIds: string[]
     let secondIds: string[]
@@ -74,11 +75,13 @@ describe('利用記録 API', () => {
         { query: { from: '2026-12-02', to: '2026-12-02', limit: '1' } },
         { headers },
       )
+
       firstStatus = first.status
       const firstBody = await first.json()
-      if (!('items' in firstBody) || firstBody.nextCursor === null) {
+      if (!('items' in firstBody) || firstBody.next_cursor === null) {
         throw new Error('次ページのある利用記録一覧が必要です')
       }
+      firstItem = firstBody.items[0]
       firstIds = firstBody.items.map((item) => item.id)
       const second = await client.transactions.$get(
         {
@@ -86,7 +89,7 @@ describe('利用記録 API', () => {
             from: '2026-12-02',
             to: '2026-12-02',
             limit: '1',
-            cursor: firstBody.nextCursor,
+            cursor: firstBody.next_cursor,
           },
         },
         { headers },
@@ -96,18 +99,31 @@ describe('利用記録 API', () => {
         throw new Error('予期しないレスポンス')
       }
       secondIds = secondBody.items.map((item) => item.id)
-      nextCursor = secondBody.nextCursor
+      nextCursor = secondBody.next_cursor
     })
 
     test('200を返す', () => {
       expect(firstStatus).toBe(200)
     })
+
+    test('項目を返す', () => {
+      expect(firstItem).toEqual({
+        id: firstId,
+        used_at: dayjs('2026-12-01T15:00:00Z').timestamp(),
+        amount: 100,
+        merchant_name: '店舗',
+        created_at: now.timestamp(),
+      })
+    })
+
     test('開始日の午前0時の最新の記録を返す', () => {
       expect(firstIds).toEqual([firstId])
     })
+
     test('同時刻の記録をページをまたいで取得する', () => {
       expect(secondIds).toEqual([secondId])
     })
+
     test('最後のページには次のカーソルがない', () => {
       expect(nextCursor).toBeNull()
     })
@@ -121,10 +137,12 @@ describe('利用記録 API', () => {
     { cursor: 'invalid' },
   ])('不正なクエリ %j', (query) => {
     let status: number
+
     beforeAll(async () => {
       const response = await client.transactions.$get({ query }, { headers })
       status = response.status
     })
+
     test('400を返す', () => {
       expect(status).toBe(400)
     })
@@ -132,10 +150,12 @@ describe('利用記録 API', () => {
 
   describe('未認証のリクエスト', () => {
     let status: number
+
     beforeAll(async () => {
       const response = await client.transactions.$get({ query: {} })
       status = response.status
     })
+
     test('401を返す', () => {
       expect(status).toBe(401)
     })

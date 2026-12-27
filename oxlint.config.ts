@@ -309,5 +309,20 @@ export default defineConfig({
         ],
       },
     },
+    {
+      files: ['packages/**/src/features/**/schema.ts'],
+      rules: {
+        'view-router/allowed-imports': [
+          'error',
+          {
+            packages: [
+              'valibot',
+              '@view-router/domain/**',
+              '@view-router/foundation/**',
+            ],
+          },
+        ],
+      },
+    },
   ],
 })
