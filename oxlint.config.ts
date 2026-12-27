@@ -12,8 +12,8 @@ type RestrictedGlobalFilePath =
   | '**/scripts/**/*.ts'
   | '**/*.config.ts'
 
-const getRestrictedGlobals = (path: RestrictedGlobalFilePath) =>
-  match(path)
+const getRestrictedGlobals = (path: RestrictedGlobalFilePath) => {
+  const pathSpecific = match(path)
     .returnType<RestrictedGlobalEntry[]>()
     .with('default', () => [
       {
@@ -32,6 +32,16 @@ const getRestrictedGlobals = (path: RestrictedGlobalFilePath) =>
       // no restricted globals yet
     ])
     .exhaustive()
+
+  const common: RestrictedGlobalEntry[] = [
+    {
+      name: 'Date',
+      message: 'Date型を直接利用してはいけません',
+    },
+  ]
+
+  return [...pathSpecific, ...common]
+}
 
 export default defineConfig({
   categories: {
@@ -194,6 +204,19 @@ export default defineConfig({
       files: ['**/*.config.ts'],
       rules: {
         'no-console': 'off',
+        'no-restricted-globals': [
+          'error',
+          { globals: getRestrictedGlobals('**/*.config.ts') },
+        ],
+      },
+    },
+    {
+      files: ['**/scripts/**/*.ts'],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          { globals: getRestrictedGlobals('**/scripts/**/*.ts') },
+        ],
       },
     },
     {
@@ -213,20 +236,92 @@ export default defineConfig({
       },
     },
     {
-      files: ['**/scripts/**/*.ts'],
+      files: ['packages/**/src/features/**/workflow.ts'],
       rules: {
-        'no-restricted-globals': [
+        'view-router/allowed-imports': [
           'error',
-          { globals: getRestrictedGlobals('**/scripts/**/*.ts') },
+          {
+            packages: ['@view-router/domain/**', '@view-router/foundation/**'],
+            files: ['./errors.ts'],
+          },
+        ],
+        'view-router/max-exports': [
+          'error',
+          {
+            functions: 1,
+            types: 2,
+            others: 0,
+          },
         ],
       },
     },
     {
-      files: ['**/*.config.ts'],
+      files: [
+        'packages/**/src/features/**/repository.ts',
+        'packages/**/src/repositories/**/*.ts',
+      ],
       rules: {
-        'no-restricted-globals': [
+        'view-router/allowed-imports': [
           'error',
-          { globals: getRestrictedGlobals('**/*.config.ts') },
+          {
+            packages: [
+              '@view-router/database/**',
+              '@view-router/foundation/**',
+              '@view-router/domain/**',
+              'drizzle-orm',
+              'src/lib/**',
+            ],
+            files: [
+              './errors.ts',
+              'src/repositories/error.ts',
+              'src/repositories/*/errors.ts',
+            ],
+          },
+        ],
+        'view-router/max-exports': [
+          'error',
+          {
+            types: 0,
+            others: 0,
+          },
+        ],
+      },
+    },
+    {
+      files: ['packages/**/src/features/**/errors.ts'],
+      rules: {
+        'view-router/allowed-imports': [
+          'error',
+          {
+            packages: [
+              '@view-router/foundation/**',
+              '@view-router/domain/**',
+              'src/lib/**',
+            ],
+          },
+        ],
+        'view-router/max-exports': [
+          'error',
+          {
+            functions: 0,
+            types: 0,
+          },
+        ],
+      },
+    },
+    {
+      files: ['packages/**/src/features/**/schema.ts'],
+      rules: {
+        'view-router/allowed-imports': [
+          'error',
+          {
+            files: ['src/schemas/**/*.ts'],
+            packages: [
+              'valibot',
+              '@view-router/domain/**',
+              '@view-router/foundation/**',
+            ],
+          },
         ],
       },
     },

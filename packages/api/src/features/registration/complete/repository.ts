@@ -10,7 +10,7 @@ import type { Timestamp } from '@view-router/foundation/date'
 import { toDate } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { and, eq, gt, sql } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/repositories/error'
+import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 import { DeviceRegistrationCompletionConflictError } from './errors'
 

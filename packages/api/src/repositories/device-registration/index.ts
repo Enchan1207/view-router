@@ -8,7 +8,7 @@ import type {
 } from '@view-router/domain/device-registration'
 import { dayjs } from '@view-router/foundation/date'
 import { eq } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/repositories/error'
+import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 export const findDeviceRegistrationByTokenHash =
   (db: DrizzleDatabase) =>

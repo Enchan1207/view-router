@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 
 import type { ESTree } from '@oxlint/plugins'
@@ -38,7 +38,10 @@ export const createImportChecker = (
   filename: string,
   { packages = [], files = [] }: AllowedImportsOptions,
 ) => {
-  const directory = path.dirname(filename)
+  const physicalFilename = existsSync(filename)
+    ? realpathSync(filename)
+    : filename
+  const directory = path.dirname(physicalFilename)
   const packageRoot = findPackageRoot(directory)
 
   return (source: string): boolean => {
@@ -53,7 +56,10 @@ export const createImportChecker = (
       return false
     }
 
-    const { path: resolvedPath } = resolver.resolveFileSync(filename, source)
+    const { path: resolvedPath } = resolver.resolveFileSync(
+      physicalFilename,
+      source,
+    )
     if (resolvedPath === undefined) {
       return false
     }

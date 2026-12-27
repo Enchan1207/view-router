@@ -18,3 +18,13 @@ export const isCodedError = (error: unknown): error is CodedError => {
 
   return true
 }
+
+// oxlint-disable-next-line no-restricted-globals
+export abstract class FoundationError extends Error implements CodedError {
+  public abstract readonly code: `foundation.${string}`
+
+  public constructor(message?: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'FoundationError'
+  }
+}

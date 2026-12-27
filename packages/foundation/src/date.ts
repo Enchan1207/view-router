@@ -8,6 +8,9 @@ import timezone from 'dayjs/plugin/timezone.js'
 import utc from 'dayjs/plugin/utc.js'
 import * as v from 'valibot'
 
+import { FoundationError } from './error'
+import { Result } from './result'
+
 export const TimestampSchema = v.pipe(
   v.number(),
   v.integer(),
@@ -17,6 +20,15 @@ export const TimestampSchema = v.pipe(
 )
 
 export type Timestamp = v.InferOutput<typeof TimestampSchema>
+
+export class InvalidDateError extends FoundationError {
+  public readonly code = 'foundation.date.invalid_iso_date'
+
+  public constructor(message?: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'InvalidDateError'
+  }
+}
 
 declare module 'dayjs' {
   interface Dayjs {
@@ -44,6 +56,25 @@ export const fromTimestamp = (timestamp: Timestamp): dayjs.Dayjs =>
 
 export const toDate = (timestamp: Timestamp): Date =>
   fromTimestamp(timestamp).toDate()
+
+const IsoDateStringSchema = v.pipe(
+  v.string(),
+  v.regex(/^\d{4}-\d{2}-\d{2}$/u),
+  v.check((value) => {
+    const date = dayjs.utc(`${value}T00:00:00Z`)
+    return date.isValid() && date.format('YYYY-MM-DD') === value
+  }),
+)
+
+export const fromIsoDateString: (
+  value: string,
+  timeZone: string,
+) => Result.Result<dayjs.Dayjs, InvalidDateError> = Result.fn({
+  try: (value: string, timeZone: string) =>
+    dayjs.tz(v.parse(IsoDateStringSchema, value), timeZone),
+  catch: (error: unknown) =>
+    new InvalidDateError('日付を解釈できません', { cause: error }),
+})
 
 export { default as dayjs } from 'dayjs'
 

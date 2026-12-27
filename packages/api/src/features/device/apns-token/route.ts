@@ -34,7 +34,7 @@ const app = new Hono()
     }
 
     try {
-      return await Result.pipe(
+      const response = await Result.pipe(
         Result.succeed(command),
         Result.andThen(workflow),
         Result.inspect((event) => {
@@ -46,6 +46,8 @@ const app = new Hono()
         Result.assertSuccess,
         Result.unwrap(),
       )
+
+      return response
     } catch (error: unknown) {
       logger.error('APNsトークンの登録中に予期せぬエラーが発生しました', {
         device_id: device.id,

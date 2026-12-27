@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -35,6 +41,11 @@ describe('allowed-imports', () => {
       mkdirSync(path.dirname(target), { recursive: true })
       writeFileSync(target, content)
     }
+    symlinkSync(
+      path.join(root, 'src/features/first'),
+      path.join(root, 'linked'),
+      'dir',
+    )
   })
 
   afterAll(() => {
@@ -73,4 +84,24 @@ describe('allowed-imports', () => {
 
     expect(isAllowed('./errors')).toBe(false)
   })
+
+  test.each([
+    ['./errors', { files: ['./errors.ts'] }, true],
+    [
+      'src/features/first/errors',
+      { files: ['src/features/first/errors.ts'] },
+      true,
+    ],
+    ['src/features/second/errors', { files: ['./errors.ts'] }, false],
+  ])(
+    'シンボリックリンク経由でも %s の許可を判定できること',
+    (source, options, expected) => {
+      const isAllowed = createImportChecker(
+        path.join(root, 'linked/workflow.ts'),
+        options,
+      )
+
+      expect(isAllowed(source)).toBe(expected)
+    },
+  )
 })
