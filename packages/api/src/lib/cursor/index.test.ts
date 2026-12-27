@@ -1,6 +1,8 @@
+import { Result } from '@view-router/foundation/result'
 import * as v from 'valibot'
-import { describe, expect, test } from 'vitest'
+import { assert, describe, expect, test } from 'vitest'
 
+import { CursorDecodeError, CursorEncodeError } from './errors'
 import { createCursorCodec } from './index'
 
 describe('createCursorCodec', () => {
@@ -15,7 +17,9 @@ describe('createCursorCodec', () => {
   })
 
   test('既存のカーソル文字列をデコードする', () => {
-    expect(v.parse(codec.schema, btoa('{"id":"abc","usedAt":123}'))).toEqual({
+    const result = codec.decode(btoa('{"id":"abc","usedAt":123}'))
+    assert(Result.isSuccess(result))
+    expect(result.value).toEqual({
       id: 'abc',
       usedAt: 123,
     })
@@ -23,7 +27,10 @@ describe('createCursorCodec', () => {
 
   test('Unicodeを含むカーソルを往復変換できる', () => {
     const cursor = { id: '店舗🍵', usedAt: 123 }
-    expect(v.parse(codec.schema, codec.encode(cursor))).toEqual(cursor)
+    const encoded = codec.encode(cursor)
+    const result = codec.decode(encoded)
+    assert(Result.isSuccess(result))
+    expect(result.value).toEqual(cursor)
   })
 
   test('ページ終端のnullを維持する', () => {
@@ -34,7 +41,9 @@ describe('createCursorCodec', () => {
     const positiveCodec = createCursorCodec(
       v.object({ offset: v.pipe(v.number(), v.minValue(0)) }),
     )
-    expect(() => positiveCodec.encode({ offset: -1 })).toThrow(v.ValiError)
+    expect(() => positiveCodec.encode({ offset: -1 })).toThrow(
+      CursorEncodeError,
+    )
   })
 
   test.each([
@@ -44,13 +53,25 @@ describe('createCursorCodec', () => {
     btoa('{"id":"abc","usedAt":"123"}'),
     btoa('null'),
     btoa(String.fromCodePoint(255)),
-    123,
   ])('不正な入力 %j を拒否する', (input) => {
-    expect(v.safeParse(codec.schema, input).success).toBe(false)
+    const result = codec.decode(input)
+    assert(Result.isFailure(result))
+    expect(result.error).toBeInstanceOf(CursorDecodeError)
   })
+
+  test.each([undefined, null, '', 123, {}, []])(
+    '未指定または文字列以外の入力 %j はundefinedを返す',
+    (input) => {
+      const result = codec.decode(input)
+      assert(Result.isSuccess(result))
+      expect(result.value).toBeUndefined()
+    },
+  )
 
   test('nullableなschemaでも壊れたBase64を受理しない', () => {
     const nullableCodec = createCursorCodec(v.nullable(v.string()))
-    expect(v.safeParse(nullableCodec.schema, 'invalid!').success).toBe(false)
+    const result = nullableCodec.decode('invalid!')
+    assert(Result.isFailure(result))
+    expect(result.error).toBeInstanceOf(CursorDecodeError)
   })
 })

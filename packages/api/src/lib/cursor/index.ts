@@ -1,47 +1,68 @@
+import { Result } from '@view-router/foundation/result'
 import * as v from 'valibot'
+import { CursorEncodeError, CursorDecodeError } from './errors'
 
-/** JSONとBase64を使い、同じschemaでカーソルの入出力を検証する */
 export const createCursorCodec = <Schema extends v.GenericSchema>(
-  valueSchema: Schema,
+  schema: Schema,
 ) => {
-  const schema = v.pipe(
-    v.string(),
-    v.rawTransform(({ dataset, addIssue, NEVER }): unknown => {
-      try {
-        const bytes = Uint8Array.from(
-          atob(dataset.value),
-          (char) => char.codePointAt(0) ?? 0,
-        )
-        const json = new TextDecoder('utf-8', {
-          fatal: true,
-          ignoreBOM: true,
-        }).decode(bytes)
-        return JSON.parse(json) as unknown
-      } catch {
-        addIssue({ message: 'カーソルが不正です' })
-        return NEVER
+  const decode = (
+    input: unknown,
+  ): Result.Result<v.InferOutput<Schema> | undefined, CursorDecodeError> => {
+    try {
+      if (typeof input !== 'string' || input.length === 0) {
+        return Result.succeed(undefined)
       }
-    }),
-    valueSchema,
-  )
 
-  function encode(cursor: null): null
-  function encode(cursor: v.InferInput<Schema>): string
-  function encode(cursor: v.InferInput<Schema> | null): string | null
-  function encode(cursor: v.InferInput<Schema> | null): string | null {
+      const bytes = Uint8Array.from(
+        atob(input),
+        (char) => char.codePointAt(0) ?? 0,
+      )
+      const json = new TextDecoder('utf-8', {
+        fatal: true,
+        ignoreBOM: true,
+      }).decode(bytes)
+
+      const value: unknown = JSON.parse(json)
+
+      return Result.succeed(v.parse(schema, value))
+    } catch (error: unknown) {
+      const wrapped =
+        error instanceof CursorDecodeError
+          ? error
+          : new CursorDecodeError('カーソルをデコードできません', {
+              cause: error,
+            })
+
+      return Result.fail(wrapped)
+    }
+  }
+
+  const encode = (cursor: v.InferInput<Schema> | null): string | null => {
     if (cursor === null) {
       return null
     }
-    const value = v.parse(valueSchema, cursor)
-    const json: unknown = JSON.stringify(value)
-    if (typeof json !== 'string') {
-      throw new TypeError('カーソルをJSONに変換できません')
+
+    try {
+      const value = v.parse(schema, cursor)
+      const json = JSON.stringify(value)
+
+      const bytes = new TextEncoder().encode(json)
+      const encoded = btoa(
+        Array.from(bytes, (byte) => String.fromCodePoint(byte)).join(''),
+      )
+
+      return encoded
+    } catch (error: unknown) {
+      const wrapped =
+        error instanceof CursorEncodeError
+          ? error
+          : new CursorEncodeError('カーソルをエンコードできません', {
+              cause: error,
+            })
+
+      throw wrapped
     }
-    const bytes = new TextEncoder().encode(json)
-    return btoa(
-      Array.from(bytes, (byte) => String.fromCodePoint(byte)).join(''),
-    )
   }
 
-  return { encode, schema }
+  return { encode, decode }
 }
