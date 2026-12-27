@@ -1,13 +1,13 @@
 import { Hono } from 'hono'
 import deviceRoute from 'src/features/device/route'
-import registrationRoute from 'src/features/registration/route'
-import transactionRoute from 'src/features/transaction/route'
+import registrationsRoute from 'src/features/registrations/route'
+import transactionsRoute from 'src/features/transactions/route'
 import { cacheControl } from 'src/middlewares/cache'
 
 const app = new Hono()
   .use(cacheControl)
-  .route('/registration', registrationRoute)
+  .route('/registrations', registrationsRoute)
   .route('/device', deviceRoute)
-  .route('/transactions', transactionRoute)
+  .route('/transactions', transactionsRoute)
 
 export default app
