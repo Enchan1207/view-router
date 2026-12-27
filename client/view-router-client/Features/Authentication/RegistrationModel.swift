@@ -75,6 +75,14 @@ final class RegistrationModel {
     guard case .waiting(let registration) = state else { return }
 
     while !Task.isCancelled, pollingToken == registration.token {
+      // 照会できない間だけ、ローカルの有効期限で登録を打ち切る。
+      if pollingUnavailable, registration.expiresAt <= Date.now {
+        pollingUnavailable = false
+        state = .invalid
+        logger.notice("Device registration expired while polling unavailable")
+        return
+      }
+
       do {
         let status = try await registrationStore.get(token: registration.token)
         try Task.checkCancellation()
@@ -108,8 +116,13 @@ final class RegistrationModel {
         pollingUnavailable = true
       }
 
+      let delay = pollingUnavailable
+        ? min(3, registration.expiresAt.timeIntervalSinceNow)
+        : 3
+      guard delay > 0 else { continue }
+
       do {
-        try await Task.sleep(for: .seconds(3))
+        try await Task.sleep(for: .seconds(delay))
       } catch {
         return
       }
