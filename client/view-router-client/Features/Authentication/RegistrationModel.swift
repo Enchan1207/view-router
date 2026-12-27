@@ -42,7 +42,7 @@ final class RegistrationModel {
 
   func cancel() {
     switch state {
-    case .waiting, .completionFailed:
+    case .waiting, .failed:
       pollingUnavailable = false
       state = .idle
     default:
@@ -50,16 +50,16 @@ final class RegistrationModel {
     }
   }
 
-  func retryCompletion() {
-    guard case .completionFailed(let registration) = state else { return }
-    // 完了リクエストの再送前に、登録がまだ有効か照会し直す。
-    state = .waiting(registration)
-  }
-
-  func retryStorage() async {
-    guard case .storageFailed(let credentials) = state else { return }
+  func retry() async {
+    guard case .failed(let recovery) = state else { return }
     state = .completing
-    await establish(credentials)
+
+    switch recovery {
+    case .completeRegistration(let registration):
+      await complete(registration)
+    case .saveCredentials(let credentials):
+      await establish(credentials)
+    }
   }
 
   func poll() async {
@@ -106,7 +106,7 @@ final class RegistrationModel {
     } catch RegistrationStoreError.invalidRegistration {
       state = .invalid
     } catch {
-      state = .completionFailed(registration)
+      state = .failed(.completeRegistration(registration))
     }
   }
 
@@ -115,7 +115,7 @@ final class RegistrationModel {
       try await establishSession(credentials)
     } catch {
       // 完了APIを再実行せず、受領済みトークンの保存だけを再試行できるようにする。
-      state = .storageFailed(credentials)
+      state = .failed(.saveCredentials(credentials))
     }
   }
 }

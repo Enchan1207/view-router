@@ -89,7 +89,7 @@ struct APIRegistrationStore: RegistrationStore {
         deviceId: response.deviceId,
         accessToken: response.accessToken
       )
-    case .failure(let error) where error.statusCode == 404:
+    case .failure(let error) where error.statusCode == 404 || error.statusCode == 409:
       throw RegistrationStoreError.invalidRegistration
     case .failure(let error):
       throw error

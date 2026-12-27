@@ -1,3 +1,8 @@
+enum RegistrationRecovery {
+  case completeRegistration(PendingRegistration)
+  case saveCredentials(DeviceCredentials)
+}
+
 enum RegistrationState {
   case idle
   case starting
@@ -5,6 +10,5 @@ enum RegistrationState {
   case completing
   case invalid
   case startFailed
-  case completionFailed(PendingRegistration)
-  case storageFailed(DeviceCredentials)
+  case failed(RegistrationRecovery)
 }

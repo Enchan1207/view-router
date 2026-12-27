@@ -50,7 +50,7 @@ struct RegistrationView: View {
       ProgressView("デバイス登録を完了しています")
 
     case .invalid:
-      Text("登録リクエストが無効になりました。新しい登録を開始してください。")
+      Text("登録を続けられませんでした。もう一度登録してください。")
         .foregroundStyle(.secondary)
       startButton
 
@@ -59,26 +59,18 @@ struct RegistrationView: View {
         .foregroundStyle(.secondary)
       startButton
 
-    case .completionFailed:
-      Text("登録完了を確認できませんでした。登録状態を再確認してください。")
+    case .failed:
+      Text("登録を完了できませんでした。")
         .foregroundStyle(.secondary)
-      Button("再確認") {
-        model.retryCompletion()
+      Button("再試行") {
+        Task {
+          await model.retry()
+        }
       }
       .buttonStyle(.borderedProminent)
       Button("キャンセル", role: .cancel) {
         model.cancel()
       }
-
-    case .storageFailed:
-      Text("認証情報を保存できませんでした。端末のロック状態などを確認して再試行してください。")
-        .foregroundStyle(.secondary)
-      Button("再試行") {
-        Task {
-          await model.retryStorage()
-        }
-      }
-      .buttonStyle(.borderedProminent)
     }
   }
 
