@@ -45,6 +45,20 @@ export const fromTimestamp = (timestamp: Timestamp): dayjs.Dayjs =>
 export const toDate = (timestamp: Timestamp): Date =>
   fromTimestamp(timestamp).toDate()
 
+const IsoDateStringSchema = v.pipe(
+  v.string(),
+  v.regex(/^\d{4}-\d{2}-\d{2}$/u),
+  v.check((value) => {
+    const date = dayjs.utc(`${value}T00:00:00Z`)
+    return date.isValid() && date.format('YYYY-MM-DD') === value
+  }),
+)
+
+export const fromIsoDateString = (
+  value: string,
+  timeZone: string,
+): dayjs.Dayjs => dayjs.tz(v.parse(IsoDateStringSchema, value), timeZone)
+
 export { default as dayjs } from 'dayjs'
 
 // alias
