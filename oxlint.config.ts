@@ -226,13 +226,20 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/**/src/**/workflow.ts'],
+      files: ['packages/**/src/features/**/workflow.ts'],
       rules: {
         'view-router/allowed-imports': [
           'error',
           {
             packages: ['@view-router/domain/**', '@view-router/foundation/**'],
             files: ['./errors.ts'],
+          },
+        ],
+        'view-router/max-exports': [
+          'error',
+          {
+            functions: 1,
+            types: 2,
           },
         ],
       },
