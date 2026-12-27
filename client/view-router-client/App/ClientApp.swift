@@ -6,6 +6,7 @@ import SwiftUI
 struct ClientApp: App {
   private let registrationStore: any RegistrationStore
   private let registrationLogger: Logger
+  private let transactionStore: any TransactionStore
   @State private var session: SessionModel
 
   init() {
@@ -23,6 +24,7 @@ struct ClientApp: App {
     let deviceStore = APIDeviceStore(api: api)
 
     registrationStore = APIRegistrationStore(api: api)
+    transactionStore = APITransactionStore(api: api)
     registrationLogger = Logger(subsystem: subsystem, category: "registration")
     _session = State(
       initialValue: SessionModel(
@@ -36,7 +38,8 @@ struct ClientApp: App {
     WindowGroup {
       RootView(
         registrationStore: registrationStore,
-        registrationLogger: registrationLogger
+        registrationLogger: registrationLogger,
+        transactionStore: transactionStore
       )
       .environment(session)
     }

@@ -5,6 +5,7 @@ struct RootView: View {
   @Environment(SessionModel.self) private var session
   let registrationStore: any RegistrationStore
   let registrationLogger: Logger
+  let transactionStore: any TransactionStore
 
   var body: some View {
     ZStack {
@@ -20,22 +21,8 @@ struct RootView: View {
             logger: registrationLogger
           ))
 
-      case .registered(let device):
-        // 利用履歴画面を実装するまでの仮画面。
-        VStack(spacing: 16) {
-          Image(systemName: "checkmark.circle")
-            .font(.largeTitle)
-            .foregroundStyle(.green)
-
-          Text("デバイス登録完了")
-            .font(.title2.bold())
-
-          Text(device.id)
-            .font(.footnote.monospaced())
-            .foregroundStyle(.secondary)
-            .textSelection(.enabled)
-        }
-        .padding()
+      case .registered:
+        TransactionListView(model: TransactionListModel(store: transactionStore))
 
       case .unavailable:
         ContentUnavailableView {
