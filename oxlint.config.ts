@@ -61,7 +61,7 @@ export default defineConfig({
     typeAware: true,
     typeCheck: true,
   },
-  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import'],
+  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import', 'vitest'],
   jsPlugins: [
     {
       name: 'simple-import-sort',
@@ -193,6 +193,28 @@ export default defineConfig({
 
         /** 1test-1expect */
         'vitest/max-expects': ['error', { max: 1 }],
+
+        /** testを使う */
+        'vitest/consistent-test-it': ['error', { fn: 'test' }],
+
+        /** テストケース名を制約する必要はない */
+        'vitest/prefer-describe-function-title': 'off',
+
+        /** フックを禁止する必要はない */
+        'vitest/no-hooks': 'off',
+
+        /** importは明示しておきたい */
+        'vitest/no-importing-vitest-globals': 'off',
+
+        /** タイムアウトを設ける必要はない */
+        'vitest/require-test-timeout': 'off',
+
+        /** アサーション数を明示する必要はない */
+        'vitest/prefer-expect-assertions': 'off',
+
+        /** toBeTruthy, Falsyを使わない */
+        'vitest/prefer-to-be-truthy': 'off',
+        'vitest/prefer-to-be-falsy': 'off',
 
         'no-restricted-globals': [
           'error',
