@@ -4,6 +4,8 @@ import SwiftUI
 
 @main
 struct ClientApp: App {
+  @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+  private let deviceStore: any DeviceStore
   private let registrationStore: any RegistrationStore
   private let registrationLogger: Logger
   private let transactionStore: any TransactionStore
@@ -22,6 +24,7 @@ struct ClientApp: App {
       logger: Logger(subsystem: subsystem, category: "api")
     )
     let deviceStore = APIDeviceStore(api: api)
+    self.deviceStore = deviceStore
 
     registrationStore = APIRegistrationStore(api: api)
     transactionStore = APITransactionStore(api: api)
@@ -39,7 +42,9 @@ struct ClientApp: App {
       RootView(
         registrationStore: registrationStore,
         registrationLogger: registrationLogger,
-        transactionStore: transactionStore
+        transactionStore: transactionStore,
+        deviceStore: deviceStore,
+        pushNotificationService: appDelegate.pushNotificationService
       )
       .environment(session)
     }
