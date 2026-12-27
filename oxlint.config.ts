@@ -194,6 +194,19 @@ export default defineConfig({
       files: ['**/*.config.ts'],
       rules: {
         'no-console': 'off',
+        'no-restricted-globals': [
+          'error',
+          { globals: getRestrictedGlobals('**/*.config.ts') },
+        ],
+      },
+    },
+    {
+      files: ['**/scripts/**/*.ts'],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          { globals: getRestrictedGlobals('**/scripts/**/*.ts') },
+        ],
       },
     },
     {
@@ -213,20 +226,54 @@ export default defineConfig({
       },
     },
     {
-      files: ['**/scripts/**/*.ts'],
+      files: ['packages/**/src/**/workflow.ts'],
       rules: {
-        'no-restricted-globals': [
+        'view-router/allowed-imports': [
           'error',
-          { globals: getRestrictedGlobals('**/scripts/**/*.ts') },
+          {
+            packages: ['@view-router/domain/**', '@view-router/foundation/**'],
+            files: ['./errors.ts'],
+          },
         ],
       },
     },
     {
-      files: ['**/*.config.ts'],
+      files: [
+        'packages/**/src/features/**/repository.ts',
+        'packages/**/src/repositories/**/*.ts',
+      ],
       rules: {
-        'no-restricted-globals': [
+        'view-router/allowed-imports': [
           'error',
-          { globals: getRestrictedGlobals('**/*.config.ts') },
+          {
+            packages: [
+              '@view-router/database/**',
+              '@view-router/foundation/**',
+              '@view-router/domain/**',
+              'drizzle-orm',
+              'src/lib/**',
+            ],
+            files: [
+              './errors.ts',
+              'src/repositories/error.ts',
+              'src/repositories/*/errors.ts',
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['packages/**/src/features/**/errors.ts'],
+      rules: {
+        'view-router/allowed-imports': [
+          'error',
+          {
+            packages: [
+              '@view-router/foundation/**',
+              '@view-router/domain/**',
+              'src/lib/**',
+            ],
+          },
         ],
       },
     },
