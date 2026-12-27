@@ -3,7 +3,7 @@ import Foundation
 struct APIDeviceStore: DeviceStore {
   let api: APIClient
 
-  func get(accessToken: String) async throws -> Device {
+  func get() async throws -> Device {
     struct Response: Decodable {
       let id: String
       let createdAt: Date
@@ -19,7 +19,7 @@ struct APIDeviceStore: DeviceStore {
     let result = try await api.request(
       path: "device",
       method: .get,
-      token: accessToken,
+      authorization: .device,
       response: Response.self
     )
 
@@ -37,7 +37,7 @@ struct APIDeviceStore: DeviceStore {
     }
   }
 
-  func putAPNsToken(accessToken: String, apnsToken: String) async throws {
+  func putAPNsToken(apnsToken: String) async throws {
     struct Body: Encodable {
       let token: String
     }
@@ -45,7 +45,7 @@ struct APIDeviceStore: DeviceStore {
     let result = try await api.request(
       path: "device/apns-token",
       method: .put,
-      token: accessToken,
+      authorization: .device,
       body: Body(token: apnsToken)
     )
 

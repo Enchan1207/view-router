@@ -11,13 +11,14 @@ struct ClientApp: App {
   init() {
     let baseURL = URL(string: "https://api.view-router.enchan.me")!
     let subsystem = Bundle.main.bundleIdentifier ?? "me.enchan.view-router-client"
-    let api = APIClient(
-      baseURL: baseURL,
-      logger: Logger(subsystem: subsystem, category: "api")
-    )
     let credentialStore = KeychainCredentialStore(
       service: baseURL.absoluteString,
       logger: Logger(subsystem: subsystem, category: "credential")
+    )
+    let api = APIClient(
+      baseURL: baseURL,
+      credentialStore: credentialStore,
+      logger: Logger(subsystem: subsystem, category: "api")
     )
     let deviceStore = APIDeviceStore(api: api)
 

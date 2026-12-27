@@ -18,15 +18,23 @@ struct HTTPError: Error {
 enum APIError: Error {
   case invalidResponse
   case invalidQuery
+  case missingDeviceCredentials
 }
 
 struct APIClient {
   private let baseURL: URL
   private let session: URLSession
+  private let credentialStore: any CredentialStore
   private let logger: Logger
 
-  init(baseURL: URL, logger: Logger, session: URLSession = .shared) {
+  init(
+    baseURL: URL,
+    credentialStore: any CredentialStore,
+    logger: Logger,
+    session: URLSession = .shared
+  ) {
     self.baseURL = baseURL
+    self.credentialStore = credentialStore
     self.session = session
     self.logger = logger
   }
@@ -34,7 +42,7 @@ struct APIClient {
   func request<Response: Decodable>(
     path: String,
     method: HTTPMethod,
-    token: String? = nil,
+    authorization: APIAuthorization,
     query: (any Encodable)? = nil,
     body: (any Encodable)? = nil,
     response: Response.Type
@@ -42,7 +50,7 @@ struct APIClient {
     let result = try await send(
       path: path,
       method: method,
-      token: token,
+      authorization: authorization,
       query: query,
       body: body
     )
@@ -68,14 +76,14 @@ struct APIClient {
   func request(
     path: String,
     method: HTTPMethod,
-    token: String? = nil,
+    authorization: APIAuthorization,
     query: (any Encodable)? = nil,
     body: (any Encodable)? = nil
   ) async throws -> Result<Void, HTTPError> {
     let result = try await send(
       path: path,
       method: method,
-      token: token,
+      authorization: authorization,
       query: query,
       body: body
     )
@@ -86,7 +94,7 @@ struct APIClient {
   private func send(
     path: String,
     method: HTTPMethod,
-    token: String?,
+    authorization: APIAuthorization,
     query: (any Encodable)?,
     body: (any Encodable)?
   ) async throws -> Result<Data, HTTPError> {
@@ -102,7 +110,7 @@ struct APIClient {
       request.httpMethod = method.rawValue
       request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-      if let token {
+      if let token = try await resolveAccessToken(authorization) {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
       }
 
@@ -141,6 +149,20 @@ struct APIClient {
         )
       }
       throw error
+    }
+  }
+
+  private func resolveAccessToken(_ authorization: APIAuthorization) async throws -> String? {
+    switch authorization {
+    case .none:
+      return nil
+    case .bearer(let token):
+      return token
+    case .device:
+      guard let token = try await credentialStore.load() else {
+        throw APIError.missingDeviceCredentials
+      }
+      return token
     }
   }
 

@@ -22,6 +22,7 @@ struct APIRegistrationStore: RegistrationStore {
     let result = try await api.request(
       path: "registrations",
       method: .post,
+      authorization: .none,
       response: Response.self
     )
     let response = try result.get()
@@ -46,7 +47,7 @@ struct APIRegistrationStore: RegistrationStore {
     let result = try await api.request(
       path: "registrations",
       method: .get,
-      token: token,
+      authorization: .bearer(token),
       response: Response.self
     )
 
@@ -79,7 +80,7 @@ struct APIRegistrationStore: RegistrationStore {
     let result = try await api.request(
       path: "registrations/complete",
       method: .post,
-      token: token,
+      authorization: .bearer(token),
       response: Response.self
     )
 

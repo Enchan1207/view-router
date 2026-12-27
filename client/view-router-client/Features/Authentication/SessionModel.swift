@@ -30,14 +30,14 @@ final class SessionModel {
     logger.debug("Restoring device session")
 
     do {
-      guard let accessToken = try await credentialStore.load() else {
+      guard try await credentialStore.load() != nil else {
         state = .unregistered
         logger.debug("No saved device credentials")
         return
       }
 
       do {
-        let device = try await deviceStore.get(accessToken: accessToken)
+        let device = try await deviceStore.get()
         state = .registered(device)
         logger.notice("Device session restored")
       } catch DeviceStoreError.unauthorized {

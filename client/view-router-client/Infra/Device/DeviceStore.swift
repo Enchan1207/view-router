@@ -4,6 +4,6 @@ enum DeviceStoreError: Error {
 
 @MainActor
 protocol DeviceStore {
-  func get(accessToken: String) async throws -> Device
-  func putAPNsToken(accessToken: String, apnsToken: String) async throws
+  func get() async throws -> Device
+  func putAPNsToken(apnsToken: String) async throws
 }
