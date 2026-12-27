@@ -7,10 +7,17 @@ nonisolated struct KeychainError: Error {
   let status: OSStatus
 }
 
-nonisolated struct KeychainCredentialStore: CredentialStore {
+nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sendable {
+  private enum Cache {
+    case unloaded
+    case loaded(String?)
+  }
+
   let service: String
   private let logger: Logger
   private let queue = DispatchQueue(label: "me.enchan.view-router-client.keychain")
+  // キャッシュへのアクセスはすべて専用の直列キューで行う。
+  private var cache: Cache = .unloaded
 
   init(service: String, logger: Logger) {
     self.service = service
@@ -27,6 +34,10 @@ nonisolated struct KeychainCredentialStore: CredentialStore {
 
   func load() async throws -> String? {
     try await run { [self] in
+      if case .loaded(let token) = cache {
+        return token
+      }
+
       var query = self.query
       query[kSecReturnData as String] = true
       query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -35,6 +46,7 @@ nonisolated struct KeychainCredentialStore: CredentialStore {
 
       let status = SecItemCopyMatching(query as CFDictionary, &result)
       if status == errSecItemNotFound {
+        cache = .loaded(nil)
         return nil
       }
 
@@ -51,12 +63,18 @@ nonisolated struct KeychainCredentialStore: CredentialStore {
         throw KeychainError(status: errSecDecode)
       }
 
+      cache = .loaded(token)
       return token
     }
   }
 
   func save(accessToken: String) async throws {
     try await run { [self] in
+      guard !accessToken.isEmpty else {
+        logger.error("Keychain save failed: status=\(errSecParam, privacy: .public)")
+        throw KeychainError(status: errSecParam)
+      }
+
       let attributes: [String: Any] = [
         kSecValueData as String: Data(accessToken.utf8),
         kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
@@ -73,6 +91,8 @@ nonisolated struct KeychainCredentialStore: CredentialStore {
         logger.error("Keychain save failed: status=\(status, privacy: .public)")
         throw KeychainError(status: status)
       }
+
+      cache = .loaded(accessToken)
     }
   }
 
@@ -84,6 +104,8 @@ nonisolated struct KeychainCredentialStore: CredentialStore {
         logger.error("Keychain delete failed: status=\(status, privacy: .public)")
         throw KeychainError(status: status)
       }
+
+      cache = .loaded(nil)
     }
   }
 
