@@ -1,5 +1,5 @@
-import Observation
 import OSLog
+import Observation
 
 @MainActor
 @Observable
