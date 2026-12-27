@@ -6,6 +6,8 @@ struct RootView: View {
   let registrationStore: any RegistrationStore
   let registrationLogger: Logger
   let transactionStore: any TransactionStore
+  let deviceStore: any DeviceStore
+  let pushNotificationService: PushNotificationService
 
   var body: some View {
     ZStack {
@@ -23,6 +25,9 @@ struct RootView: View {
 
       case .registered:
         TransactionListView(model: TransactionListModel(store: transactionStore))
+          .task {
+            await pushNotificationService.register(deviceStore: deviceStore)
+          }
 
       case .unavailable:
         ContentUnavailableView {
