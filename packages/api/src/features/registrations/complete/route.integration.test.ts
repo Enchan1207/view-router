@@ -8,12 +8,11 @@ import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
 import type { InferResponseType } from 'hono'
 import { testClient } from 'hono/testing'
+import app from 'src/index'
 import * as registrationRepository from 'src/repositories/device-registration'
 import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest'
 
-import app from './route'
-
-describe('POST /registration/complete', () => {
+describe('POST /registrations/complete', () => {
   const now = dayjs('2026-08-08T12:34:56')
   const db = drizzle(env.D1)
   const client = testClient(app, env)
@@ -30,8 +29,10 @@ describe('POST /registration/complete', () => {
   describe('正常系: 承認済み', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
 
-    let response: Awaited<ReturnType<typeof client.index.$post>>
-    let body: InferResponseType<typeof client.index.$post, 201>
+    let response: Awaited<
+      ReturnType<typeof client.registrations.complete.$post>
+    >
+    let body: InferResponseType<typeof client.registrations.complete.$post, 201>
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -44,7 +45,7 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({
+      response = await client.registrations.complete.$post({
         header: { authorization: `Bearer ${token}` },
       })
       assert(response.ok)
@@ -88,7 +89,7 @@ describe('POST /registration/complete', () => {
     test('同じ登録トークンを再利用してもデバイスやトークンを追加しないこと', async () => {
       const deviceCount = await db.$count(devicesTable)
 
-      const replay = await client.index.$post({
+      const replay = await client.registrations.complete.$post({
         header: { authorization: `Bearer ${token}` },
       })
 
@@ -101,7 +102,9 @@ describe('POST /registration/complete', () => {
   describe('異常系: 登録待ち', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
 
-    let response: Awaited<ReturnType<typeof client.index.$post>>
+    let response: Awaited<
+      ReturnType<typeof client.registrations.complete.$post>
+    >
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -114,7 +117,7 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({
+      response = await client.registrations.complete.$post({
         header: { authorization: `Bearer ${token}` },
       })
     })
@@ -125,10 +128,12 @@ describe('POST /registration/complete', () => {
   })
 
   describe('異常系: 存在しない', () => {
-    let response: Awaited<ReturnType<typeof client.index.$post>>
+    let response: Awaited<
+      ReturnType<typeof client.registrations.complete.$post>
+    >
 
     beforeAll(async () => {
-      response = await client.index.$post({
+      response = await client.registrations.complete.$post({
         header: { authorization: 'Bearer unknown-token' },
       })
     })
@@ -140,7 +145,9 @@ describe('POST /registration/complete', () => {
 
   describe('異常系: 消費済み', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
-    let response: Awaited<ReturnType<typeof client.index.$post>>
+    let response: Awaited<
+      ReturnType<typeof client.registrations.complete.$post>
+    >
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -153,7 +160,7 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({
+      response = await client.registrations.complete.$post({
         header: { authorization: `Bearer ${token}` },
       })
     })
@@ -174,7 +181,9 @@ describe('POST /registration/complete', () => {
     },
   ])('異常系: $name', ({ expiresAt }) => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
-    let response: Awaited<ReturnType<typeof client.index.$post>>
+    let response: Awaited<
+      ReturnType<typeof client.registrations.complete.$post>
+    >
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -187,7 +196,7 @@ describe('POST /registration/complete', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$post({
+      response = await client.registrations.complete.$post({
         header: { authorization: `Bearer ${token}` },
       })
     })
@@ -199,7 +208,9 @@ describe('POST /registration/complete', () => {
 
   describe('異常系: 完了処理が競合する', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
-    let response: Awaited<ReturnType<typeof client.index.$post>>
+    let response: Awaited<
+      ReturnType<typeof client.registrations.complete.$post>
+    >
     let deviceCountBefore: number
 
     beforeAll(async () => {
@@ -232,7 +243,7 @@ describe('POST /registration/complete', () => {
         })
 
       try {
-        response = await client.index.$post({
+        response = await client.registrations.complete.$post({
           header: { authorization: `Bearer ${token}` },
         })
       } finally {

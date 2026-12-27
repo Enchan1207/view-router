@@ -5,24 +5,23 @@ import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
 import type { InferResponseType } from 'hono'
 import { testClient } from 'hono/testing'
+import app from 'src/index'
 import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest'
 
-import app from './route'
-
-describe('POST /registration', () => {
+describe('POST /registrations', () => {
   describe('正常系', () => {
     const now = dayjs('2026-08-08T12:34:56')
     const db = drizzle(env.D1)
     const client = testClient(app, env)
 
-    let response: Awaited<ReturnType<typeof client.index.$post>>
-    let actual: InferResponseType<typeof client.index.$post, 201>
+    let response: Awaited<ReturnType<typeof client.registrations.$post>>
+    let actual: InferResponseType<typeof client.registrations.$post, 201>
 
     beforeAll(async () => {
       vi.useFakeTimers({ toFake: ['Date'] })
       vi.setSystemTime(now.toDate())
 
-      response = await client.index.$post()
+      response = await client.registrations.$post()
     })
 
     afterAll(() => {

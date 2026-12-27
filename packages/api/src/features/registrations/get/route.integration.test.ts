@@ -4,11 +4,10 @@ import { dayjs, toDate } from '@view-router/foundation/date'
 import { env } from 'cloudflare:workers'
 import { drizzle } from 'drizzle-orm/d1'
 import { testClient } from 'hono/testing'
+import app from 'src/index'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
-import app from './route'
-
-describe('GET /registration', () => {
+describe('GET /registrations', () => {
   const now = dayjs('2026-08-08T12:34:56')
   const db = drizzle(env.D1)
   const client = testClient(app, env)
@@ -24,7 +23,7 @@ describe('GET /registration', () => {
 
   describe('正常系: 登録待ち', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
-    let response: Awaited<ReturnType<typeof client.index.$get>>
+    let response: Awaited<ReturnType<typeof client.registrations.$get>>
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -37,7 +36,7 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({
+      response = await client.registrations.$get({
         header: { authorization: `Bearer ${token}` },
       })
     })
@@ -58,7 +57,7 @@ describe('GET /registration', () => {
 
   describe('正常系: 承認済み', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
-    let response: Awaited<ReturnType<typeof client.index.$get>>
+    let response: Awaited<ReturnType<typeof client.registrations.$get>>
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -71,7 +70,7 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({
+      response = await client.registrations.$get({
         header: { authorization: `Bearer ${token}` },
       })
     })
@@ -92,7 +91,7 @@ describe('GET /registration', () => {
 
   describe('異常系: 消費済み', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
-    let response: Awaited<ReturnType<typeof client.index.$get>>
+    let response: Awaited<ReturnType<typeof client.registrations.$get>>
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -105,7 +104,7 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({
+      response = await client.registrations.$get({
         header: { authorization: `Bearer ${token}` },
       })
     })
@@ -116,10 +115,10 @@ describe('GET /registration', () => {
   })
 
   describe('異常系: 存在しない', () => {
-    let response: Awaited<ReturnType<typeof client.index.$get>>
+    let response: Awaited<ReturnType<typeof client.registrations.$get>>
 
     beforeAll(async () => {
-      response = await client.index.$get({
+      response = await client.registrations.$get({
         header: { authorization: 'Bearer unknown-token' },
       })
     })
@@ -131,7 +130,7 @@ describe('GET /registration', () => {
 
   describe('異常系: 期限切れ', () => {
     const [registration, token] = provisionDeviceRegistration(now.timestamp())
-    let response: Awaited<ReturnType<typeof client.index.$get>>
+    let response: Awaited<ReturnType<typeof client.registrations.$get>>
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -144,7 +143,7 @@ describe('GET /registration', () => {
         updated_at: toDate(registration.updatedAt),
       })
 
-      response = await client.index.$get({
+      response = await client.registrations.$get({
         header: { authorization: `Bearer ${token}` },
       })
     })
