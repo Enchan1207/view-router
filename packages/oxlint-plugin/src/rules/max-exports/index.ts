@@ -87,7 +87,9 @@ const classify = (
 export default defineRule({
   meta: {
     type: 'problem',
-    docs: { description: '種類ごとにexport数の上限を制限する' },
+    docs: {
+      description: '種類ごとにexport数の上限を制限する（未指定は無制限）',
+    },
     schema: [
       {
         type: 'object',
@@ -105,8 +107,7 @@ export default defineRule({
     },
   },
   create(context) {
-    const options = (context.options[0] ?? {}) as ExportLimits
-    const limits = { functions: 0, types: 0, others: 0, ...options }
+    const limits = (context.options[0] ?? {}) as ExportLimits
 
     const locals = new Map<string, ESTree.Node>()
     const exports = new Map<string, { kind: ExportKind; node: ESTree.Node }>()
@@ -189,11 +190,12 @@ export default defineRule({
         const counts = { functions: 0, types: 0, others: 0 }
         for (const { kind, node } of exports.values()) {
           counts[kind] += 1
-          if (counts[kind] > limits[kind]) {
+          const limit = limits[kind]
+          if (limit !== undefined && counts[kind] > limit) {
             context.report({
               node,
               messageId: 'exceeded',
-              data: { kind, limit: limits[kind] },
+              data: { kind, limit },
             })
           }
         }

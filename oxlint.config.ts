@@ -250,6 +250,7 @@ export default defineConfig({
           {
             functions: 1,
             types: 2,
+            others: 0,
           },
         ],
       },
@@ -277,6 +278,13 @@ export default defineConfig({
             ],
           },
         ],
+        'view-router/max-exports': [
+          'error',
+          {
+            types: 0,
+            others: 0,
+          },
+        ],
       },
     },
     {
@@ -290,6 +298,13 @@ export default defineConfig({
               '@view-router/domain/**',
               'src/lib/**',
             ],
+          },
+        ],
+        'view-router/max-exports': [
+          'error',
+          {
+            functions: 0,
+            types: 0,
           },
         ],
       },

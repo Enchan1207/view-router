@@ -105,6 +105,18 @@ const cases = [
   ['export-assignment', 'const value = 1; export = value', 1],
 ] as const
 
+const optionCases = [
+  ['options-omitted', undefined, 0],
+  ['empty-options', {}, 0],
+  ['functions-unlimited', { types: 1, others: 1 }, 2],
+  ['types-unlimited', { functions: 1, others: 1 }, 2],
+  ['others-unlimited', { functions: 1, types: 1 }, 2],
+  ['functions-forbidden', { functions: 0 }, 2],
+  ['types-forbidden', { types: 0 }, 2],
+  ['others-forbidden', { others: 0 }, 2],
+  ['all-forbidden', { functions: 0, types: 0, others: 0 }, 6],
+] as const
+
 describe('max-exports', () => {
   let directory: string
   let diagnostics: { code: string; filename: string }[]
@@ -123,26 +135,42 @@ describe('max-exports', () => {
           },
         ],
         rules: {
-          'view-router/max-exports': ['error', { functions: 1, types: 2 }],
+          'view-router/max-exports': [
+            'error',
+            { functions: 1, types: 2, others: 0 },
+          ],
         },
         overrides: [
           {
-            files: ['forbidden.ts'],
+            files: ['unlimited-reexport.ts'],
             rules: { 'view-router/max-exports': 'error' },
           },
           {
             files: ['constants-allowed.ts'],
             rules: { 'view-router/max-exports': ['error', { others: 1 }] },
           },
+          ...optionCases.map(([name, options]) => ({
+            files: [`${name}.ts`],
+            rules: {
+              'view-router/max-exports':
+                options === undefined ? 'error' : ['error', options],
+            },
+          })),
         ],
       }),
     )
     for (const [name, source] of cases) {
       writeFileSync(path.join(directory, `${name}.ts`), source)
     }
+    for (const [name] of optionCases) {
+      writeFileSync(
+        path.join(directory, `${name}.ts`),
+        'export function first() {}; export const second = () => {}; export type Input = {}; export interface Output {}; export const value = 1; export class Value {}',
+      )
+    }
     writeFileSync(
-      path.join(directory, 'forbidden.ts'),
-      'export function create() {}; export type Input = {}; export const value = 1',
+      path.join(directory, 'unlimited-reexport.ts'),
+      'export { create } from "./other"; export type { Input } from "./other"; export * from "./other"',
     )
     writeFileSync(
       path.join(directory, 'constants-allowed.ts'),
@@ -184,10 +212,22 @@ describe('max-exports', () => {
     ).toEqual(Array.from({ length: count }, () => 'view-router(max-exports)'))
   })
 
-  test('設定を省略するとすべてのexportを禁止すること', () => {
+  test.each(optionCases)(
+    '%s の未指定と明示的な上限を検証すること',
+    (name, _options, count) => {
+      expect(
+        diagnostics.filter(
+          (diagnostic) => path.basename(diagnostic.filename) === `${name}.ts`,
+        ),
+      ).toHaveLength(count)
+    },
+  )
+
+  test('上限が未指定でも再exportは禁止すること', () => {
     expect(
       diagnostics.filter(
-        (diagnostic) => path.basename(diagnostic.filename) === 'forbidden.ts',
+        (diagnostic) =>
+          path.basename(diagnostic.filename) === 'unlimited-reexport.ts',
       ),
     ).toHaveLength(3)
   })
