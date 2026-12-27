@@ -36,9 +36,8 @@ final class SessionModel {
       let device = try await deviceStore.get()
       session.update(.registered(device), ifRevision: revision)
       logger.notice("Device session restored")
-    } catch DeviceStoreError.unauthorized {
-      // DeviceAPIClient が認証情報の削除と状態更新を行う。
     } catch {
+      guard session.revision == revision else { return }
       session.update(.unavailable, ifRevision: revision)
       logger.notice("Device session unavailable")
     }

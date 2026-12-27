@@ -1,7 +1,6 @@
 import OSLog
 import Observation
 
-// 認証情報とアプリ全体の認証状態を管理する。通信は行わない。
 @MainActor
 @Observable
 final class DeviceSession {

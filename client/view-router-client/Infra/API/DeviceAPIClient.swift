@@ -1,4 +1,3 @@
-// デバイス認証付きリクエストの認証情報と失効処理をまとめる。
 enum DeviceAPIError: Error {
   case missingCredentials
 }
