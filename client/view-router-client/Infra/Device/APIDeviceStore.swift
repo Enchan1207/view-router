@@ -1,7 +1,7 @@
 import Foundation
 
 struct APIDeviceStore: DeviceStore {
-  let api: APIClient
+  let api: DeviceAPIClient
 
   func get() async throws -> Device {
     struct Response: Decodable {
@@ -19,7 +19,6 @@ struct APIDeviceStore: DeviceStore {
     let result = try await api.request(
       path: "device",
       method: .get,
-      authorization: .device,
       response: Response.self
     )
 
@@ -45,7 +44,6 @@ struct APIDeviceStore: DeviceStore {
     let result = try await api.request(
       path: "device/apns-token",
       method: .put,
-      authorization: .device,
       body: Body(token: apnsToken)
     )
 

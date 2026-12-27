@@ -1,7 +1,7 @@
 import Foundation
 
 struct APITransactionStore: TransactionStore {
-  let api: APIClient
+  let api: DeviceAPIClient
 
   func list(cursor: String?) async throws -> TransactionPage {
     struct Query: Encodable {
@@ -32,7 +32,6 @@ struct APITransactionStore: TransactionStore {
     let result = try await api.request(
       path: "transactions",
       method: .get,
-      authorization: .device,
       query: Query(cursor: cursor),
       response: Response.self
     )

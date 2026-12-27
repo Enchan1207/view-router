@@ -4,19 +4,15 @@ import Observation
 @MainActor
 @Observable
 final class SessionModel {
-  private(set) var state: SessionState = .checking
+  var state: SessionState { session.state }
 
-  private let credentialStore: any CredentialStore
+  private let session: DeviceSession
   private let deviceStore: any DeviceStore
   private let logger: Logger
   private var isRestoring = false
 
-  init(
-    credentialStore: any CredentialStore,
-    deviceStore: any DeviceStore,
-    logger: Logger
-  ) {
-    self.credentialStore = credentialStore
+  init(session: DeviceSession, deviceStore: any DeviceStore, logger: Logger) {
+    self.session = session
     self.deviceStore = deviceStore
     self.logger = logger
   }
@@ -26,34 +22,30 @@ final class SessionModel {
     isRestoring = true
     defer { isRestoring = false }
 
-    state = .checking
+    let revision = session.revision
+    session.update(.checking, ifRevision: revision)
     logger.debug("Restoring device session")
 
     do {
-      guard try await credentialStore.load() != nil else {
-        state = .unregistered
+      guard try await session.load() != nil else {
+        session.update(.unregistered, ifRevision: revision)
         logger.debug("No saved device credentials")
         return
       }
 
-      do {
-        let device = try await deviceStore.get()
-        state = .registered(device)
-        logger.notice("Device session restored")
-      } catch DeviceStoreError.unauthorized {
-        // 認証が拒否された場合に限り、保存済みのトークンを破棄する
-        logger.notice("Device authentication rejected; removing credentials")
-        try await credentialStore.delete()
-        state = .unregistered
-      }
+      let device = try await deviceStore.get()
+      session.update(.registered(device), ifRevision: revision)
+      logger.notice("Device session restored")
+    } catch DeviceStoreError.unauthorized {
+      // DeviceAPIClient が認証情報の削除と状態更新を行う。
     } catch {
-      state = .unavailable
+      session.update(.unavailable, ifRevision: revision)
       logger.notice("Device session unavailable")
     }
   }
 
   func establish(credentials: DeviceCredentials) async throws {
-    try await credentialStore.save(accessToken: credentials.accessToken)
+    try await session.save(credentials)
     logger.notice("Device credentials saved")
     await restore()
   }
