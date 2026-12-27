@@ -1,12 +1,30 @@
-name: CI
+name: CI / pnpm workspace
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.json'
+      - 'oxlint.config.ts'
+      - 'oxfmt.config.ts'
+      - '.github/workflows/ci-pnpm-workspace.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.json'
+      - 'oxlint.config.ts'
+      - 'oxfmt.config.ts'
+      - '.github/workflows/ci-pnpm-workspace.yml'
 
 permissions:
   contents: read
@@ -22,16 +40,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-
       - uses: pnpm/action-setup@v4
-
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: pnpm
-
       - run: pnpm install --frozen-lockfile
-
       - parallel:
           - name: Lint
             run: pnpm -w lint
