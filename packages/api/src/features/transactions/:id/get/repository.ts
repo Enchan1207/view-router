@@ -34,7 +34,9 @@ export const getTransaction =
       const row = rows.at(0)
       if (row === undefined) {
         return Result.fail(
-          new TransactionNotFoundError('利用記録が見つかりません'),
+          new TransactionNotFoundError('利用記録が見つかりません', {
+            cause: { id },
+          }),
         )
       }
       return Result.succeed(toTransaction(row))

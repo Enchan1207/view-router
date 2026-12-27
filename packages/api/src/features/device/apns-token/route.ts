@@ -49,10 +49,7 @@ const app = new Hono()
 
       return response
     } catch (error: unknown) {
-      logger.error('APNsトークンの登録中に予期せぬエラーが発生しました', {
-        device_id: device.id,
-        error,
-      })
+      logger.error('APNsトークンの登録中に予期せぬエラーが発生しました', error)
 
       return c.json({ message: 'Internal Server Error' }, 500)
     }

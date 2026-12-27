@@ -56,9 +56,7 @@ const app = new Hono()
             })
           }),
           Result.inspectError((error) => {
-            logger.error('デバイス登録の完了時にエラーが発生しました', {
-              error,
-            })
+            logger.error('デバイス登録の完了時にエラーが発生しました', error)
           }),
           Result.map((event) =>
             c.json(
@@ -91,7 +89,7 @@ const app = new Hono()
       } catch (error: unknown) {
         logger.error(
           'デバイス登録の完了リクエスト中に予期せぬエラーが発生しました',
-          { error },
+          error,
         )
 
         return c.json({ message: 'Internal Server Error' }, 500)
