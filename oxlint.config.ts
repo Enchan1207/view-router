@@ -315,6 +315,7 @@ export default defineConfig({
         'view-router/allowed-imports': [
           'error',
           {
+            files: ['src/schemas/**/*.ts'],
             packages: [
               'valibot',
               '@view-router/domain/**',
