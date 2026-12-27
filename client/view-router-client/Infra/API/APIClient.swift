@@ -18,23 +18,19 @@ struct HTTPError: Error {
 enum APIError: Error {
   case invalidResponse
   case invalidQuery
-  case missingDeviceCredentials
 }
 
 struct APIClient {
   private let baseURL: URL
   private let session: URLSession
-  private let credentialStore: any CredentialStore
   private let logger: Logger
 
   init(
     baseURL: URL,
-    credentialStore: any CredentialStore,
     logger: Logger,
     session: URLSession = .shared
   ) {
     self.baseURL = baseURL
-    self.credentialStore = credentialStore
     self.session = session
     self.logger = logger
   }
@@ -110,7 +106,7 @@ struct APIClient {
       request.httpMethod = method.rawValue
       request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-      if let token = try await resolveAccessToken(authorization) {
+      if let token = resolveAccessToken(authorization) {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
       }
 
@@ -152,16 +148,11 @@ struct APIClient {
     }
   }
 
-  private func resolveAccessToken(_ authorization: APIAuthorization) async throws -> String? {
+  private func resolveAccessToken(_ authorization: APIAuthorization) -> String? {
     switch authorization {
     case .none:
       return nil
     case .bearer(let token):
-      return token
-    case .device:
-      guard let token = try await credentialStore.load() else {
-        throw APIError.missingDeviceCredentials
-      }
       return token
     }
   }

@@ -20,18 +20,22 @@ struct ClientApp: App {
     )
     let api = APIClient(
       baseURL: baseURL,
-      credentialStore: credentialStore,
       logger: Logger(subsystem: subsystem, category: "api")
     )
-    let deviceStore = APIDeviceStore(api: api)
+    let deviceSession = DeviceSession(
+      credentialStore: credentialStore,
+      logger: Logger(subsystem: subsystem, category: "session")
+    )
+    let deviceAPI = DeviceAPIClient(api: api, session: deviceSession)
+    let deviceStore = APIDeviceStore(api: deviceAPI)
     self.deviceStore = deviceStore
 
     registrationStore = APIRegistrationStore(api: api)
-    transactionStore = APITransactionStore(api: api)
+    transactionStore = APITransactionStore(api: deviceAPI)
     registrationLogger = Logger(subsystem: subsystem, category: "registration")
     _session = State(
       initialValue: SessionModel(
-        credentialStore: credentialStore,
+        session: deviceSession,
         deviceStore: deviceStore,
         logger: Logger(subsystem: subsystem, category: "session")
       ))
