@@ -57,6 +57,10 @@ export default defineConfig({
       name: 'simple-import-sort',
       specifier: 'eslint-plugin-simple-import-sort',
     },
+    {
+      name: 'view-router',
+      specifier: '@view-router/oxlint-plugin',
+    },
   ],
   ignorePatterns: ['**/worker-configuration.d.ts'],
   rules: {
