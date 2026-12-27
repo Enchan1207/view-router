@@ -12,8 +12,8 @@ type RestrictedGlobalFilePath =
   | '**/scripts/**/*.ts'
   | '**/*.config.ts'
 
-const getRestrictedGlobals = (path: RestrictedGlobalFilePath) =>
-  match(path)
+const getRestrictedGlobals = (path: RestrictedGlobalFilePath) => {
+  const pathSpecific = match(path)
     .returnType<RestrictedGlobalEntry[]>()
     .with('default', () => [
       {
@@ -32,6 +32,16 @@ const getRestrictedGlobals = (path: RestrictedGlobalFilePath) =>
       // no restricted globals yet
     ])
     .exhaustive()
+
+  const common: RestrictedGlobalEntry[] = [
+    {
+      name: 'Date',
+      message: 'Date型を直接利用してはいけません',
+    },
+  ]
+
+  return [...pathSpecific, ...common]
+}
 
 export default defineConfig({
   categories: {
