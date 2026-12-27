@@ -23,6 +23,11 @@ struct APIClient {
 
             let registration: Registration
             let expiresAt: Date
+
+            enum CodingKeys: String, CodingKey {
+                case registration
+                case expiresAt = "expires_at"
+            }
         }
 
         let response: Response = try await request(
@@ -40,7 +45,12 @@ struct APIClient {
 
     func getRegistration(token: String) async throws -> RegistrationStatus {
         struct Response: Decodable {
-            let state: RegistrationStatus
+            enum State: String, Decodable {
+                case pending
+                case approved
+            }
+
+            let state: State
         }
 
         let response: Response = try await request(
@@ -49,24 +59,62 @@ struct APIClient {
             token: token,
             expectedStatus: 200
         )
-        return response.state
+        switch response.state {
+        case .pending:
+            return .pending
+        case .approved:
+            return .approved
+        }
     }
 
     func completeRegistration(token: String) async throws -> DeviceCredentials {
-        try await request(
+        struct Response: Decodable {
+            let deviceId: String
+            let accessToken: String
+
+            enum CodingKeys: String, CodingKey {
+                case deviceId = "device_id"
+                case accessToken = "access_token"
+            }
+        }
+
+        let response: Response = try await request(
             path: "registrations/complete",
             method: "POST",
             token: token,
             expectedStatus: 201
         )
+
+        return DeviceCredentials(
+            deviceId: response.deviceId,
+            accessToken: response.accessToken
+        )
     }
 
     func getDevice(accessToken: String) async throws -> Device {
-        try await request(
+        struct Response: Decodable {
+            let id: String
+            let createdAt: Date
+            let apnsTokenRegistered: Bool
+
+            enum CodingKeys: String, CodingKey {
+                case id
+                case createdAt = "created_at"
+                case apnsTokenRegistered = "apns_token_registered"
+            }
+        }
+
+        let response: Response = try await request(
             path: "device",
             method: "GET",
             token: accessToken,
             expectedStatus: 200
+        )
+
+        return Device(
+            id: response.id,
+            createdAt: response.createdAt,
+            apnsTokenRegistered: response.apnsTokenRegistered
         )
     }
 
@@ -97,7 +145,6 @@ struct APIClient {
         }
 
         let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
         decoder.dateDecodingStrategy = .millisecondsSince1970
         return try decoder.decode(Response.self, from: data)
     }
