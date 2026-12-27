@@ -5,8 +5,11 @@ import type {
   TransactionId,
 } from '@view-router/domain/transaction'
 import { dayjs } from '@view-router/foundation/date'
+import { Result } from '@view-router/foundation/result'
 import { eq } from 'drizzle-orm'
 import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
+
+import { TransactionNotFoundError } from './errors'
 
 type Row = typeof transactionsTable.$inferSelect
 const toTransaction = (row: Row): Transaction => ({
@@ -17,9 +20,11 @@ const toTransaction = (row: Row): Transaction => ({
   createdAt: dayjs(row.created_at).timestamp(),
 })
 
-export const findTransaction =
+export const getTransaction =
   (db: DrizzleDatabase) =>
-  async (id: TransactionId): Promise<Transaction | undefined> => {
+  async (
+    id: TransactionId,
+  ): Result.ResultAsync<Transaction, TransactionNotFoundError> => {
     try {
       const rows = await db
         .select()
@@ -27,7 +32,12 @@ export const findTransaction =
         .where(eq(transactionsTable.id, id))
         .limit(1)
       const row = rows.at(0)
-      return row === undefined ? undefined : toTransaction(row)
+      if (row === undefined) {
+        return Result.fail(
+          new TransactionNotFoundError('利用記録が見つかりません'),
+        )
+      }
+      return Result.succeed(toTransaction(row))
     } catch (error: unknown) {
       throw toRepositoryUnexpectedError(error)
     }

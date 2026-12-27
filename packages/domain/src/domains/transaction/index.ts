@@ -16,8 +16,3 @@ export type Transaction = {
   merchantName: string
   createdAt: Timestamp
 }
-
-export type TransactionCursor = {
-  usedAt: Timestamp
-  id: TransactionId
-}

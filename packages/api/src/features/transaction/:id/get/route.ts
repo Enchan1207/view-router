@@ -6,7 +6,7 @@ import { validator } from 'src/middlewares/validator'
 import { match, P } from 'ts-pattern'
 
 import { TransactionNotFoundError } from './errors'
-import { findTransaction } from './repository'
+import { getTransaction } from './repository'
 import type { GetTransactionResponse } from './schema'
 import { TransactionParamSchema } from './schema'
 import type { GetTransactionCommand } from './workflow'
@@ -18,20 +18,22 @@ const app = new Hono()
   .get('/', validator('param', TransactionParamSchema), async (c) => {
     const db = c.get('db')
     const logger = c.get('logger')
+
     const workflow = createGetTransactionWorkflow({
-      find: findTransaction(db),
+      getTransaction: getTransaction(db),
     })
+
     const command: GetTransactionCommand = {
       input: c.req.valid('param'),
     }
 
     try {
-      return await Result.pipe(
+      const response = await Result.pipe(
         Result.succeed(command),
         Result.andThen(workflow),
-        Result.inspect((transaction) => {
+        Result.inspect((event) => {
           logger.info('利用記録を取得しました', {
-            id: transaction.id,
+            id: event.transaction.id,
           })
         }),
         Result.inspectError((error) => {
@@ -40,14 +42,14 @@ const app = new Hono()
             error,
           })
         }),
-        Result.map((transaction) =>
+        Result.map((event) =>
           c.json(
             {
-              id: transaction.id,
-              used_at: transaction.usedAt,
-              amount: transaction.amount,
-              merchant_name: transaction.merchantName,
-              created_at: transaction.createdAt,
+              id: event.transaction.id,
+              used_at: event.transaction.usedAt,
+              amount: event.transaction.amount,
+              merchant_name: event.transaction.merchantName,
+              created_at: event.transaction.createdAt,
             } satisfies GetTransactionResponse,
             200,
           ),
@@ -62,6 +64,8 @@ const app = new Hono()
         Result.assertSuccess,
         Result.unwrap(),
       )
+
+      return response
     } catch (error: unknown) {
       logger.error('利用記録の取得中に予期せぬエラーが発生しました', {
         error,

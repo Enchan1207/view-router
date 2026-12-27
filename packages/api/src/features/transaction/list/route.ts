@@ -1,5 +1,7 @@
 import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
+import { createCursorCodec } from 'src/lib/cursor'
+import { CursorDecodeError } from 'src/lib/cursor/errors'
 import { deviceAuth } from 'src/middlewares/device-auth'
 import { consoleLogger } from 'src/middlewares/logger'
 import { validator } from 'src/middlewares/validator'
@@ -8,9 +10,11 @@ import { match, P } from 'ts-pattern'
 import { ValidationError } from './errors'
 import { listTransactions } from './repository'
 import type { ListTransactionsResponse } from './schema'
-import { ListQuerySchema, transactionCursor } from './schema'
+import { ListQuerySchema, TransactionCursorSchema } from './schema'
 import type { ListTransactionsCommand } from './workflow'
 import { createListTransactionsWorkflow } from './workflow'
+
+const transactionCursor = createCursorCodec(TransactionCursorSchema)
 
 const app = new Hono()
   .use(consoleLogger)
@@ -24,18 +28,17 @@ const app = new Hono()
       list: listTransactions(db),
     })
 
-    const command: ListTransactionsCommand = {
-      input: {
-        from: query.from,
-        to: query.to,
-        limit: query.limit,
-        cursor: query.cursor,
-      },
-    }
-
     try {
-      return await Result.pipe(
-        Result.succeed(command),
+      const response = await Result.pipe(
+        transactionCursor.decode(query.cursor),
+        Result.map((cursor): ListTransactionsCommand => ({
+          input: {
+            from: query.from,
+            to: query.to,
+            limit: query.limit,
+            cursor,
+          },
+        })),
         Result.andThen(workflow),
         Result.inspect((event) => {
           logger.info('利用記録の一覧を取得しました', {
@@ -65,14 +68,18 @@ const app = new Hono()
         ),
         Result.orElse((error) =>
           match(error)
-            .with(P.instanceOf(ValidationError), () =>
-              Result.succeed(c.json({ message: 'Bad Request' }, 400)),
+            .with(
+              P.instanceOf(ValidationError),
+              P.instanceOf(CursorDecodeError),
+              () => Result.succeed(c.json({ message: 'Bad Request' }, 400)),
             )
             .exhaustive(),
         ),
         Result.assertSuccess,
         Result.unwrap(),
       )
+
+      return response
     } catch (error: unknown) {
       logger.error('利用記録の一覧取得中に予期せぬエラーが発生しました', {
         error,

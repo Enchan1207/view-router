@@ -2,7 +2,6 @@ import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
 import { transactionsTable } from '@view-router/database/tables/transactions'
 import type {
   Transaction,
-  TransactionCursor,
   TransactionId,
 } from '@view-router/domain/transaction'
 import type { Timestamp } from '@view-router/foundation/date'
@@ -14,10 +13,16 @@ type TransactionQuery = {
   from: Timestamp | undefined
   until: Timestamp | undefined
   limit: number
-  cursor: TransactionCursor | undefined
+  cursor:
+    | {
+        usedAt: Timestamp
+        id: TransactionId
+      }
+    | undefined
 }
 
 type Row = typeof transactionsTable.$inferSelect
+
 const toTransaction = (row: Row): Transaction => ({
   id: row.id as TransactionId,
   usedAt: dayjs(row.used_at).timestamp(),
@@ -31,6 +36,7 @@ export const listTransactions =
   async (query: TransactionQuery): Promise<Transaction[]> => {
     try {
       const { from, until, cursor, limit } = query
+
       const cursorCondition =
         cursor === undefined
           ? undefined
@@ -41,6 +47,7 @@ export const listTransactions =
                 lt(transactionsTable.id, cursor.id),
               ),
             )
+
       const conditions = and(
         from === undefined
           ? undefined
@@ -50,12 +57,14 @@ export const listTransactions =
           : lt(transactionsTable.used_at, toDate(until)),
         cursorCondition,
       )
+
       const rows = await db
         .select()
         .from(transactionsTable)
         .where(conditions)
         .orderBy(desc(transactionsTable.used_at), desc(transactionsTable.id))
         .limit(limit)
+
       return rows.map(toTransaction)
     } catch (error: unknown) {
       throw toRepositoryUnexpectedError(error)

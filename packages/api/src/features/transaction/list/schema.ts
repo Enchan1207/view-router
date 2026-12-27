@@ -4,21 +4,10 @@ import * as v from 'valibot'
 
 const DateSchema = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/u))
 
-const CursorValueSchema = v.object({
+export const TransactionCursorSchema = v.object({
   usedAt: TimestampSchema,
   id: TransactionIdSchema,
 })
-const CursorSchema = v.pipe(
-  v.string(),
-  v.transform((input) => {
-    try {
-      return JSON.parse(atob(input)) as unknown
-    } catch {
-      return null
-    }
-  }),
-  CursorValueSchema,
-)
 
 export const ListQuerySchema = v.object({
   from: v.optional(DateSchema),
@@ -34,5 +23,21 @@ export const ListQuerySchema = v.object({
     ),
     '20',
   ),
-  cursor: v.optional(CursorSchema),
+  cursor: v.optional(v.string()),
 })
+
+const ListTransactionsResponseSchema = v.object({
+  items: v.array(
+    v.object({
+      id: TransactionIdSchema,
+      used_at: TimestampSchema,
+      amount: v.number(),
+      merchant_name: v.string(),
+      created_at: TimestampSchema,
+    }),
+  ),
+  next_cursor: v.nullable(v.string()),
+})
+export type ListTransactionsResponse = v.InferOutput<
+  typeof ListTransactionsResponseSchema
+>

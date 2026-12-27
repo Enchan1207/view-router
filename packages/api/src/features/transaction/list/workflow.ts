@@ -1,12 +1,17 @@
 import type {
   Transaction,
-  TransactionCursor,
+  TransactionId,
 } from '@view-router/domain/transaction'
 import type { Timestamp } from '@view-router/foundation/date'
 import { fromIsoDateString } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 
 import { ValidationError } from './errors'
+
+type TransactionCursor = {
+  usedAt: Timestamp
+  id: TransactionId
+}
 
 export type ListTransactionsCommand = {
   input: {

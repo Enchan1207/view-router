@@ -135,6 +135,9 @@ describe('利用記録 API', () => {
     { to: '2026-04-31' },
     { from: 'invalid' },
     { cursor: 'invalid' },
+    { cursor: btoa('not json') },
+    { cursor: btoa('{}') },
+    { cursor: btoa('null') },
   ])('不正なクエリ %j', (query) => {
     let status: number
 
