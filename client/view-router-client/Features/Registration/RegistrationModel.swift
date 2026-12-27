@@ -7,20 +7,14 @@ final class RegistrationModel {
     private(set) var state: RegistrationState = .idle
     private(set) var pollingUnavailable = false
 
-    private let startRegistration: @MainActor () async throws -> PendingRegistration
-    private let getRegistration: @MainActor (String) async throws -> RegistrationStatus
-    private let completeRegistration: @MainActor (String) async throws -> DeviceCredentials
+    private let registrationStore: any RegistrationStore
     private let establishSession: @MainActor (DeviceCredentials) async throws -> Void
 
     init(
-        startRegistration: @escaping @MainActor () async throws -> PendingRegistration,
-        getRegistration: @escaping @MainActor (String) async throws -> RegistrationStatus,
-        completeRegistration: @escaping @MainActor (String) async throws -> DeviceCredentials,
+        registrationStore: any RegistrationStore,
         establishSession: @escaping @MainActor (DeviceCredentials) async throws -> Void
     ) {
-        self.startRegistration = startRegistration
-        self.getRegistration = getRegistration
-        self.completeRegistration = completeRegistration
+        self.registrationStore = registrationStore
         self.establishSession = establishSession
     }
 
@@ -40,7 +34,7 @@ final class RegistrationModel {
         pollingUnavailable = false
         state = .starting
         do {
-            state = .waiting(try await startRegistration())
+            state = .waiting(try await registrationStore.start())
         } catch {
             state = .startFailed
         }
@@ -73,7 +67,7 @@ final class RegistrationModel {
 
         while !Task.isCancelled, pollingToken == registration.token {
             do {
-                let status = try await getRegistration(registration.token)
+                let status = try await registrationStore.get(token: registration.token)
                 try Task.checkCancellation()
                 guard pollingToken == registration.token else { return }
                 pollingUnavailable = false
@@ -87,7 +81,7 @@ final class RegistrationModel {
                     }
                     return
                 }
-            } catch APIError.httpStatus(404) {
+            } catch RegistrationStoreError.invalidRegistration {
                 guard !Task.isCancelled, pollingToken == registration.token else { return }
                 pollingUnavailable = false
                 state = .invalid
@@ -107,9 +101,9 @@ final class RegistrationModel {
 
     private func complete(_ registration: PendingRegistration) async {
         do {
-            let credentials = try await completeRegistration(registration.token)
+            let credentials = try await registrationStore.complete(token: registration.token)
             await establish(credentials)
-        } catch APIError.httpStatus(404) {
+        } catch RegistrationStoreError.invalidRegistration {
             state = .invalid
         } catch {
             state = .completionFailed(registration)

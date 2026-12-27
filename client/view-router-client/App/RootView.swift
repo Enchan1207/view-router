@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(SessionModel.self) private var session
-    let api: APIClient
+    let registrationStore: any RegistrationStore
 
     var body: some View {
         ZStack {
@@ -12,9 +12,7 @@ struct RootView: View {
 
             case .unregistered:
                 RegistrationView(model: RegistrationModel(
-                    startRegistration: api.startRegistration,
-                    getRegistration: api.getRegistration,
-                    completeRegistration: api.completeRegistration,
+                    registrationStore: registrationStore,
                     establishSession: session.establish
                 ))
 

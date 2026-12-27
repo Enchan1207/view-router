@@ -5,22 +5,16 @@ import Observation
 final class SessionModel {
     private(set) var state: SessionState = .checking
 
-    private let getDevice: @MainActor (String) async throws -> Device
-    private let loadAccessToken: @MainActor () throws -> String?
-    private let saveAccessToken: @MainActor (String) throws -> Void
-    private let deleteAccessToken: @MainActor () throws -> Void
+    private let credentialStore: any CredentialStore
+    private let deviceStore: any DeviceStore
     private var isRestoring = false
 
     init(
-        getDevice: @escaping @MainActor (String) async throws -> Device,
-        loadAccessToken: @escaping @MainActor () throws -> String?,
-        saveAccessToken: @escaping @MainActor (String) throws -> Void,
-        deleteAccessToken: @escaping @MainActor () throws -> Void
+        credentialStore: any CredentialStore,
+        deviceStore: any DeviceStore
     ) {
-        self.getDevice = getDevice
-        self.loadAccessToken = loadAccessToken
-        self.saveAccessToken = saveAccessToken
-        self.deleteAccessToken = deleteAccessToken
+        self.credentialStore = credentialStore
+        self.deviceStore = deviceStore
     }
 
     func restore() async {
@@ -31,17 +25,17 @@ final class SessionModel {
         state = .checking
 
         do {
-            guard let accessToken = try loadAccessToken() else {
+            guard let accessToken = try credentialStore.load() else {
                 state = .unregistered
                 return
             }
 
             do {
-                let device = try await getDevice(accessToken)
+                let device = try await deviceStore.get(accessToken: accessToken)
                 state = .registered(device)
-            } catch APIError.httpStatus(401) {
+            } catch DeviceStoreError.unauthorized {
                 // 認証が拒否された場合に限り、保存済みのトークンを破棄する。
-                try deleteAccessToken()
+                try credentialStore.delete()
                 state = .unregistered
             }
         } catch {
@@ -51,7 +45,7 @@ final class SessionModel {
     }
 
     func establish(credentials: DeviceCredentials) async throws {
-        try saveAccessToken(credentials.accessToken)
+        try credentialStore.save(accessToken: credentials.accessToken)
         await restore()
     }
 }

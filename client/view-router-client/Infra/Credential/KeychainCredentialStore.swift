@@ -5,7 +5,7 @@ struct KeychainError: Error {
     let status: OSStatus
 }
 
-struct CredentialStore {
+struct KeychainCredentialStore: CredentialStore {
     let service: String
 
     private var query: [String: Any] {
