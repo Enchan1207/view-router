@@ -5,6 +5,7 @@ import type { ValidationTargets } from 'hono'
 
 export const validator = <
   Schema extends StandardSchemaV1,
+  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Target は sValidator の戻り値へ伝わり、c.req.valid() の型推論に必要
   Target extends keyof ValidationTargets,
 >(
   target: Target,
