@@ -5,5 +5,5 @@ export default defineConfig({
   singleQuote: true,
   printWidth: 80,
   trailingComma: 'all',
-  ignorePatterns: ['package.json', 'docs/*'],
+  ignorePatterns: ['package.json', 'docs/*', 'migrations/*'],
 })
