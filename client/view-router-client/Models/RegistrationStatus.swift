@@ -1,4 +1,4 @@
 enum RegistrationStatus: Equatable {
-    case pending
-    case approved
+  case pending
+  case approved
 }

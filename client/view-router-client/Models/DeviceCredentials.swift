@@ -1,4 +1,4 @@
 struct DeviceCredentials {
-    let deviceId: String
-    let accessToken: String
+  let deviceId: String
+  let accessToken: String
 }

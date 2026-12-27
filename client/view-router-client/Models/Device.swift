@@ -1,7 +1,7 @@
 import Foundation
 
 struct Device {
-    let id: String
-    let createdAt: Date
-    let apnsTokenRegistered: Bool
+  let id: String
+  let createdAt: Date
+  let apnsTokenRegistered: Bool
 }
