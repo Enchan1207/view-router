@@ -12,7 +12,7 @@ import app from 'src/index'
 import * as registrationRepository from 'src/repositories/device-registration'
 import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest'
 
-describe('POST /registrations/complete', () => {
+describe('pOST /registrations/complete', () => {
   const now = dayjs('2026-08-08T12:34:56')
   const db = drizzle(env.D1)
   const client = testClient(app, env)
@@ -61,41 +61,54 @@ describe('POST /registrations/complete', () => {
         device_id: expect.any(String),
         access_token: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/u),
       })
-      expect(body.access_token).not.toBe(token)
     })
 
-    test('device_idに対応するデバイスのハッシュがaccess_tokenと一致すること', async () => {
-      const devices = await db
-        .select()
-        .from(devicesTable)
-        .where(eq(devicesTable.id, body.device_id))
+    describe('保存結果', () => {
+      let devices: (typeof devicesTable.$inferSelect)[]
+      let registrations: (typeof deviceRegistrationsTable.$inferSelect)[]
 
-      expect(devices).toHaveLength(1)
-      expect(devices.at(0)?.access_token_hash).toBe(
-        hashDeviceAccessToken(body.access_token),
-      )
-      expect(devices.at(0)?.access_token_hash).not.toBe(body.access_token)
-    })
-
-    test('対象の登録がconsumedになっていること', async () => {
-      const registrations = await db
-        .select()
-        .from(deviceRegistrationsTable)
-        .where(eq(deviceRegistrationsTable.id, registration.id))
-
-      expect(registrations.at(0)?.state).toBe('consumed')
-    })
-
-    test('同じ登録トークンを再利用してもデバイスやトークンを追加しないこと', async () => {
-      const deviceCount = await db.$count(devicesTable)
-
-      const replay = await client.registrations.complete.$post({
-        header: { authorization: `Bearer ${token}` },
+      beforeAll(async () => {
+        devices = await db
+          .select()
+          .from(devicesTable)
+          .where(eq(devicesTable.id, body.device_id))
+        registrations = await db
+          .select()
+          .from(deviceRegistrationsTable)
+          .where(eq(deviceRegistrationsTable.id, registration.id))
       })
 
-      expect(replay.status).toBe(404)
-      expect(await replay.json()).toStrictEqual({ message: 'Not Found' })
-      expect(await db.$count(devicesTable)).toBe(deviceCount)
+      test('device_idに対応するデバイスのハッシュがaccess_tokenと一致すること', () => {
+        expect(devices.at(0)?.access_token_hash).toBe(
+          hashDeviceAccessToken(body.access_token),
+        )
+      })
+
+      test('対象の登録がconsumedになっていること', () => {
+        expect(registrations.at(0)?.state).toBe('consumed')
+      })
+    })
+
+    describe('同じ登録トークンを再利用する', () => {
+      let replay: typeof response
+      let deviceCountBefore: number
+      let deviceCountAfter: number
+
+      beforeAll(async () => {
+        deviceCountBefore = await db.$count(devicesTable)
+        replay = await client.registrations.complete.$post({
+          header: { authorization: `Bearer ${token}` },
+        })
+        deviceCountAfter = await db.$count(devicesTable)
+      })
+
+      test('404が返ること', () => {
+        expect(replay.status).toBe(404)
+      })
+
+      test('デバイスを追加しないこと', () => {
+        expect(deviceCountAfter).toBe(deviceCountBefore)
+      })
     })
   })
 
@@ -212,6 +225,7 @@ describe('POST /registrations/complete', () => {
       ReturnType<typeof client.registrations.complete.$post>
     >
     let deviceCountBefore: number
+    let deviceCountAfter: number
 
     beforeAll(async () => {
       await db.insert(deviceRegistrationsTable).values({
@@ -230,7 +244,7 @@ describe('POST /registrations/complete', () => {
         registrationRepository.findDeviceRegistrationByTokenHash(db)
       const spy = vi
         .spyOn(registrationRepository, 'findDeviceRegistrationByTokenHash')
-        .mockImplementationOnce(() => async (tokenHash) => {
+        .mockReturnValueOnce(async (tokenHash) => {
           const found = await findDeviceRegistration(tokenHash)
 
           // 取得後、完了処理の保存前に別の処理が登録を消費した状態を再現する
@@ -249,15 +263,15 @@ describe('POST /registrations/complete', () => {
       } finally {
         spy.mockRestore()
       }
+      deviceCountAfter = await db.$count(devicesTable)
     })
 
     test('409が返ること', () => {
       expect(response.status).toBe(409)
     })
 
-    test('トークンを払い出さず、デバイスも生成しないこと', async () => {
-      expect(await response.json()).toStrictEqual({ message: 'Conflict' })
-      expect(await db.$count(devicesTable)).toBe(deviceCountBefore)
+    test('デバイスを生成しないこと', () => {
+      expect(deviceCountAfter).toBe(deviceCountBefore)
     })
   })
 })

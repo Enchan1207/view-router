@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'vitest'
 
 import { Result } from './result'
 
-describe('Result.andThenPromise', () => {
+describe('result.andThenPromise', () => {
   describe('成功値を受け取る場合', () => {
     let actual: Result.Result<number, string> | undefined
 
@@ -52,7 +52,7 @@ describe('Result.andThenPromise', () => {
       }
     })
 
-    test('Resultの失敗値へ変換せず例外を伝播する', () => {
+    test('resultの失敗値へ変換せず例外を伝播する', () => {
       expect(actual).toBe(failure)
     })
   })
@@ -71,7 +71,7 @@ describe('Result.andThenPromise', () => {
       }
     })
 
-    test('Resultの失敗値へ変換せず拒否理由を伝播する', () => {
+    test('resultの失敗値へ変換せず拒否理由を伝播する', () => {
       expect(actual).toBe(failure)
     })
   })

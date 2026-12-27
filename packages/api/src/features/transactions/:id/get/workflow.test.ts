@@ -39,6 +39,7 @@ describe('createGetTransactionWorkflow', () => {
 
     test('取得した利用記録をイベントに含める', () => {
       assert(Result.isSuccess(actual))
+
       expect(actual.value).toStrictEqual({ transaction })
     })
   })
@@ -59,8 +60,9 @@ describe('createGetTransactionWorkflow', () => {
       })
     })
 
-    test('TransactionNotFoundErrorを返す', () => {
+    test('transactionNotFoundErrorを返す', () => {
       assert(Result.isFailure(actual))
+
       expect(actual.error).toBeInstanceOf(TransactionNotFoundError)
     })
   })

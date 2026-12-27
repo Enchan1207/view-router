@@ -5,13 +5,13 @@ import { describe, expect, test } from 'vitest'
 import { toRepositoryUnexpectedError } from './repository'
 
 describe('toRepositoryUnexpectedError', () => {
-  test('RepositoryUnexpectedErrorはそのまま返すこと', () => {
+  test('repositoryUnexpectedErrorはそのまま返すこと', () => {
     const error = new RepositoryUnexpectedError('更新対象が見つかりません')
 
     expect(toRepositoryUnexpectedError(error)).toBe(error)
   })
 
-  describe('DrizzleQueryError', () => {
+  describe('drizzleQueryError', () => {
     const query = 'update devices set apns_token = ? where id = ?'
     const error = new DrizzleQueryError(
       query,
@@ -20,7 +20,7 @@ describe('toRepositoryUnexpectedError', () => {
     )
     const actual = toRepositoryUnexpectedError(error)
 
-    test('RepositoryUnexpectedErrorに変換すること', () => {
+    test('repositoryUnexpectedErrorに変換すること', () => {
       expect(actual).toBeInstanceOf(RepositoryUnexpectedError)
     })
 

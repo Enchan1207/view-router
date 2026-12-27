@@ -209,7 +209,9 @@ describe('max-exports', () => {
           (diagnostic) => path.basename(diagnostic.filename) === `${name}.ts`,
         )
         .map((diagnostic) => diagnostic.code),
-    ).toEqual(Array.from({ length: count }, () => 'view-router(max-exports)'))
+    ).toStrictEqual(
+      Array.from({ length: count }, () => 'view-router(max-exports)'),
+    )
   })
 
   test.each(optionCases)(

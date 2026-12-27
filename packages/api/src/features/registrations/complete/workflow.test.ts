@@ -73,6 +73,7 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
 
     test('イベントオブジェクトからデバイスを取得できること', () => {
       assert(Result.isSuccess(actual))
+
       expect(actual.value.device).toStrictEqual({
         id: expect.any(String),
         accessTokenHash: hashDeviceAccessToken(actual.value.accessToken),
@@ -84,12 +85,13 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
 
     test('アクセストークンを登録トークンとは別に払い出すこと', () => {
       assert(Result.isSuccess(actual))
-      expect(actual.value.accessToken).toMatch(/^[A-Za-z0-9_-]{43}$/u)
+
       expect(actual.value.accessToken).not.toBe(token)
     })
 
     test('永続化処理にはアクセストークンの原文を渡さないこと', () => {
       assert(Result.isSuccess(actual))
+
       expect(persistedInput).toStrictEqual({
         registration: { ...registration, state: 'approved' },
         device: actual.value.device,
@@ -117,6 +119,7 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
 
     test('想定通りのエラーが報告されること', () => {
       assert(Result.isFailure(actual))
+
       expect(actual.error).toBeInstanceOf(DeviceRegistrationNotFoundError)
     })
   })
@@ -147,6 +150,7 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
 
     test('想定通りのエラーが報告されること', () => {
       assert(Result.isFailure(actual))
+
       expect(actual.error).toBeInstanceOf(DeviceRegistrationExpiredError)
     })
   })
@@ -179,6 +183,7 @@ describe('createCompleteDeviceRegistrationWorkflow', () => {
 
     test('保存処理のDeviceRegistrationCompletionConflictErrorを失敗として返すこと', () => {
       assert(Result.isFailure(actual))
+
       expect(actual.error).toBeInstanceOf(
         DeviceRegistrationCompletionConflictError,
       )
