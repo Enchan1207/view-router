@@ -2,7 +2,7 @@ import { DrizzleError, DrizzleQueryError } from 'drizzle-orm'
 import { RepositoryUnexpectedError } from 'src/lib/errors/repository'
 import { describe, expect, test } from 'vitest'
 
-import { toRepositoryUnexpectedError } from './error'
+import { toRepositoryUnexpectedError } from './repository'
 
 describe('toRepositoryUnexpectedError', () => {
   test('RepositoryUnexpectedErrorはそのまま返すこと', () => {

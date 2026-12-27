@@ -6,7 +6,7 @@ import type {
 } from '@view-router/domain/transaction'
 import { dayjs } from '@view-router/foundation/date'
 import { and, desc, eq, gte, lt, or } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/repositories/error'
+import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 import type { TransactionQuery } from './workflow'
 

@@ -3,8 +3,10 @@ import { devicesTable } from '@view-router/database/tables/devices'
 import type { Device } from '@view-router/domain/device'
 import { toDate } from '@view-router/foundation/date'
 import { eq } from 'drizzle-orm'
-import { RepositoryUnexpectedError } from 'src/lib/errors/repository'
-import { toRepositoryUnexpectedError } from 'src/repositories/error'
+import {
+  RepositoryUnexpectedError,
+  toRepositoryUnexpectedError,
+} from 'src/lib/errors/repository'
 
 export const saveAPNsToken =
   (db: DrizzleDatabase) =>
