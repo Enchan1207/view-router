@@ -5,8 +5,8 @@ struct RegistrationView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var model: RegistrationModel
 
-    init(api: APIClient, session: DeviceSession) {
-        _model = State(initialValue: RegistrationModel(api: api, session: session))
+    init(model: RegistrationModel) {
+        _model = State(initialValue: model)
     }
 
     var body: some View {

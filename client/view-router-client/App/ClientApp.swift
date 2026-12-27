@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct ClientApp: App {
     private let api: APIClient
-    @State private var session: DeviceSession
+    @State private var session: SessionModel
 
     init() {
         let baseURL = URL(string: "https://api.view-router.enchan.me")!
@@ -12,9 +12,11 @@ struct ClientApp: App {
         let credentialStore = CredentialStore(service: baseURL.absoluteString)
 
         self.api = api
-        _session = State(initialValue: DeviceSession(
-            api: api,
-            credentialStore: credentialStore
+        _session = State(initialValue: SessionModel(
+            getDevice: api.getDevice,
+            loadAccessToken: credentialStore.load,
+            saveAccessToken: credentialStore.save,
+            deleteAccessToken: credentialStore.delete
         ))
     }
 

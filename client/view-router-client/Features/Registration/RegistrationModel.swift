@@ -1,29 +1,27 @@
 import Foundation
 import Observation
 
-enum RegistrationState {
-    case idle
-    case starting
-    case waiting(PendingRegistration)
-    case completing
-    case invalid
-    case startFailed
-    case completionFailed(PendingRegistration)
-    case storageFailed(DeviceCredentials)
-}
-
 @MainActor
 @Observable
 final class RegistrationModel {
     private(set) var state: RegistrationState = .idle
     private(set) var pollingUnavailable = false
 
-    private let api: APIClient
-    private let session: DeviceSession
+    private let startRegistration: @MainActor () async throws -> PendingRegistration
+    private let getRegistration: @MainActor (String) async throws -> RegistrationStatus
+    private let completeRegistration: @MainActor (String) async throws -> DeviceCredentials
+    private let establishSession: @MainActor (DeviceCredentials) async throws -> Void
 
-    init(api: APIClient, session: DeviceSession) {
-        self.api = api
-        self.session = session
+    init(
+        startRegistration: @escaping @MainActor () async throws -> PendingRegistration,
+        getRegistration: @escaping @MainActor (String) async throws -> RegistrationStatus,
+        completeRegistration: @escaping @MainActor (String) async throws -> DeviceCredentials,
+        establishSession: @escaping @MainActor (DeviceCredentials) async throws -> Void
+    ) {
+        self.startRegistration = startRegistration
+        self.getRegistration = getRegistration
+        self.completeRegistration = completeRegistration
+        self.establishSession = establishSession
     }
 
     var pollingToken: String? {
@@ -42,7 +40,7 @@ final class RegistrationModel {
         pollingUnavailable = false
         state = .starting
         do {
-            state = .waiting(try await api.startRegistration())
+            state = .waiting(try await startRegistration())
         } catch {
             state = .startFailed
         }
@@ -75,7 +73,7 @@ final class RegistrationModel {
 
         while !Task.isCancelled, pollingToken == registration.token {
             do {
-                let status = try await api.getRegistration(token: registration.token)
+                let status = try await getRegistration(registration.token)
                 try Task.checkCancellation()
                 guard pollingToken == registration.token else { return }
                 pollingUnavailable = false
@@ -109,7 +107,7 @@ final class RegistrationModel {
 
     private func complete(_ registration: PendingRegistration) async {
         do {
-            let credentials = try await api.completeRegistration(token: registration.token)
+            let credentials = try await completeRegistration(registration.token)
             await establish(credentials)
         } catch APIError.httpStatus(404) {
             state = .invalid
@@ -120,7 +118,7 @@ final class RegistrationModel {
 
     private func establish(_ credentials: DeviceCredentials) async {
         do {
-            try await session.establish(credentials: credentials)
+            try await establishSession(credentials)
         } catch {
             // 完了APIを再実行せず、受領済みトークンの保存だけを再試行できるようにする。
             state = .storageFailed(credentials)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct RootView: View {
-    @Environment(DeviceSession.self) private var session
+    @Environment(SessionModel.self) private var session
     let api: APIClient
 
     var body: some View {
@@ -11,7 +11,12 @@ struct RootView: View {
                 ProgressView("端末登録を確認しています")
 
             case .unregistered:
-                RegistrationView(api: api, session: session)
+                RegistrationView(model: RegistrationModel(
+                    startRegistration: api.startRegistration,
+                    getRegistration: api.getRegistration,
+                    completeRegistration: api.completeRegistration,
+                    establishSession: session.establish
+                ))
 
             case .registered(let device):
                 // 利用履歴画面を実装するまでの仮画面。
