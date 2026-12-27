@@ -34,12 +34,11 @@ final class SessionModel {
         let device = try await deviceStore.get(accessToken: accessToken)
         state = .registered(device)
       } catch DeviceStoreError.unauthorized {
-        // 認証が拒否された場合に限り、保存済みのトークンを破棄する。
+        // 認証が拒否された場合に限り、保存済みのトークンを破棄する
         try credentialStore.delete()
         state = .unregistered
       }
     } catch {
-      // 通信障害やKeychainの一時的なエラーでは登録情報を保持する。
       state = .unavailable
     }
   }
