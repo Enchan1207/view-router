@@ -16,24 +16,25 @@ struct APIDeviceStore: DeviceStore {
             }
         }
 
-        let response: Response
-        do {
-            response = try await api.request(
-                path: "device",
-                method: "GET",
-                token: accessToken,
-                expectedStatus: 200,
-                response: Response.self
-            )
-        } catch APIError.httpStatus(401) {
-            throw DeviceStoreError.unauthorized
-        }
-
-        return Device(
-            id: response.id,
-            createdAt: response.createdAt,
-            apnsTokenRegistered: response.apnsTokenRegistered
+        let result = try await api.request(
+            path: "device",
+            method: .get,
+            token: accessToken,
+            response: Response.self
         )
+
+        switch result {
+        case .success(let response):
+            return Device(
+                id: response.id,
+                createdAt: response.createdAt,
+                apnsTokenRegistered: response.apnsTokenRegistered
+            )
+        case .failure(let error) where error.statusCode == 401:
+            throw DeviceStoreError.unauthorized
+        case .failure(let error):
+            throw error
+        }
     }
 
     func putAPNsToken(accessToken: String, apnsToken: String) async throws {
@@ -41,16 +42,20 @@ struct APIDeviceStore: DeviceStore {
             let token: String
         }
 
-        do {
-            try await api.request(
-                path: "device/apns-token",
-                method: "PUT",
-                token: accessToken,
-                expectedStatus: 204,
-                body: Body(token: apnsToken)
-            )
-        } catch APIError.httpStatus(401) {
+        let result = try await api.request(
+            path: "device/apns-token",
+            method: .put,
+            token: accessToken,
+            body: Body(token: apnsToken)
+        )
+
+        switch result {
+        case .success:
+            return
+        case .failure(let error) where error.statusCode == 401:
             throw DeviceStoreError.unauthorized
+        case .failure(let error):
+            throw error
         }
     }
 }

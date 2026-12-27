@@ -19,12 +19,12 @@ struct APIRegistrationStore: RegistrationStore {
             }
         }
 
-        let response: Response = try await api.request(
+        let result = try await api.request(
             path: "registrations",
-            method: "POST",
-            expectedStatus: 201,
+            method: .post,
             response: Response.self
         )
+        let response = try result.get()
 
         return PendingRegistration(
             token: response.registration.token,
@@ -43,24 +43,25 @@ struct APIRegistrationStore: RegistrationStore {
             let state: State
         }
 
-        let response: Response
-        do {
-            response = try await api.request(
-                path: "registrations",
-                method: "GET",
-                token: token,
-                expectedStatus: 200,
-                response: Response.self
-            )
-        } catch APIError.httpStatus(404) {
-            throw RegistrationStoreError.invalidRegistration
-        }
+        let result = try await api.request(
+            path: "registrations",
+            method: .get,
+            token: token,
+            response: Response.self
+        )
 
-        switch response.state {
-        case .pending:
-            return .pending
-        case .approved:
-            return .approved
+        switch result {
+        case .success(let response):
+            switch response.state {
+            case .pending:
+                return .pending
+            case .approved:
+                return .approved
+            }
+        case .failure(let error) where error.statusCode == 404:
+            throw RegistrationStoreError.invalidRegistration
+        case .failure(let error):
+            throw error
         }
     }
 
@@ -75,22 +76,23 @@ struct APIRegistrationStore: RegistrationStore {
             }
         }
 
-        let response: Response
-        do {
-            response = try await api.request(
-                path: "registrations/complete",
-                method: "POST",
-                token: token,
-                expectedStatus: 201,
-                response: Response.self
-            )
-        } catch APIError.httpStatus(404) {
-            throw RegistrationStoreError.invalidRegistration
-        }
-
-        return DeviceCredentials(
-            deviceId: response.deviceId,
-            accessToken: response.accessToken
+        let result = try await api.request(
+            path: "registrations/complete",
+            method: .post,
+            token: token,
+            response: Response.self
         )
+
+        switch result {
+        case .success(let response):
+            return DeviceCredentials(
+                deviceId: response.deviceId,
+                accessToken: response.accessToken
+            )
+        case .failure(let error) where error.statusCode == 404:
+            throw RegistrationStoreError.invalidRegistration
+        case .failure(let error):
+            throw error
+        }
     }
 }
