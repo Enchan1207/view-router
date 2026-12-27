@@ -1,14 +1,16 @@
+import Dispatch
 import Foundation
 import OSLog
 import Security
 
-struct KeychainError: Error {
+nonisolated struct KeychainError: Error {
   let status: OSStatus
 }
 
-struct KeychainCredentialStore: CredentialStore {
+nonisolated struct KeychainCredentialStore: CredentialStore {
   let service: String
   private let logger: Logger
+  private let queue = DispatchQueue(label: "me.enchan.view-router-client.keychain")
 
   init(service: String, logger: Logger) {
     self.service = service
@@ -23,59 +25,76 @@ struct KeychainCredentialStore: CredentialStore {
     ]
   }
 
-  func load() throws -> String? {
-    var query = self.query
-    query[kSecReturnData as String] = true
-    query[kSecMatchLimit as String] = kSecMatchLimitOne
+  func load() async throws -> String? {
+    try await run { [self] in
+      var query = self.query
+      query[kSecReturnData as String] = true
+      query[kSecMatchLimit as String] = kSecMatchLimitOne
 
-    var result: CFTypeRef?
+      var result: CFTypeRef?
 
-    let status = SecItemCopyMatching(query as CFDictionary, &result)
-    if status == errSecItemNotFound {
-      return nil
-    }
+      let status = SecItemCopyMatching(query as CFDictionary, &result)
+      if status == errSecItemNotFound {
+        return nil
+      }
 
-    guard status == errSecSuccess else {
-      logger.error("Keychain load failed: status=\(status, privacy: .public)")
-      throw KeychainError(status: status)
-    }
+      guard status == errSecSuccess else {
+        logger.error("Keychain load failed: status=\(status, privacy: .public)")
+        throw KeychainError(status: status)
+      }
 
-    guard let data = result as? Data,
-      let token = String(data: data, encoding: .utf8),
-      !token.isEmpty
-    else {
-      logger.error("Keychain credential decode failed: status=\(errSecDecode, privacy: .public)")
-      throw KeychainError(status: errSecDecode)
-    }
+      guard let data = result as? Data,
+        let token = String(data: data, encoding: .utf8),
+        !token.isEmpty
+      else {
+        logger.error("Keychain credential decode failed: status=\(errSecDecode, privacy: .public)")
+        throw KeychainError(status: errSecDecode)
+      }
 
-    return token
-  }
-
-  func save(accessToken: String) throws {
-    let attributes: [String: Any] = [
-      kSecValueData as String: Data(accessToken.utf8),
-      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-    ]
-
-    var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-
-    if status == errSecItemNotFound {
-      let item = query.merging(attributes) { _, new in new }
-      status = SecItemAdd(item as CFDictionary, nil)
-    }
-
-    guard status == errSecSuccess else {
-      logger.error("Keychain save failed: status=\(status, privacy: .public)")
-      throw KeychainError(status: status)
+      return token
     }
   }
 
-  func delete() throws {
-    let status = SecItemDelete(query as CFDictionary)
+  func save(accessToken: String) async throws {
+    try await run { [self] in
+      let attributes: [String: Any] = [
+        kSecValueData as String: Data(accessToken.utf8),
+        kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+      ]
 
-    guard status == errSecSuccess || status == errSecItemNotFound else {
-      logger.error("Keychain delete failed: status=\(status, privacy: .public)")
-      throw KeychainError(status: status)
+      var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+
+      if status == errSecItemNotFound {
+        let item = query.merging(attributes) { _, new in new }
+        status = SecItemAdd(item as CFDictionary, nil)
+      }
+
+      guard status == errSecSuccess else {
+        logger.error("Keychain save failed: status=\(status, privacy: .public)")
+        throw KeychainError(status: status)
+      }
+    }
+  }
+
+  func delete() async throws {
+    try await run { [self] in
+      let status = SecItemDelete(query as CFDictionary)
+
+      guard status == errSecSuccess || status == errSecItemNotFound else {
+        logger.error("Keychain delete failed: status=\(status, privacy: .public)")
+        throw KeychainError(status: status)
+      }
+    }
+  }
+
+  // Securityの同期APIは専用の直列キューで実行する。
+  private func run<Value: Sendable>(
+    _ operation: @escaping @Sendable () throws -> Value
+  ) async throws -> Value {
+    try await withCheckedThrowingContinuation { continuation in
+      queue.async {
+        continuation.resume(with: Result { try operation() })
+      }
     }
   }
 }

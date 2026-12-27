@@ -30,7 +30,7 @@ final class SessionModel {
     logger.debug("Restoring device session")
 
     do {
-      guard let accessToken = try credentialStore.load() else {
+      guard let accessToken = try await credentialStore.load() else {
         state = .unregistered
         logger.debug("No saved device credentials")
         return
@@ -43,7 +43,7 @@ final class SessionModel {
       } catch DeviceStoreError.unauthorized {
         // 認証が拒否された場合に限り、保存済みのトークンを破棄する
         logger.notice("Device authentication rejected; removing credentials")
-        try credentialStore.delete()
+        try await credentialStore.delete()
         state = .unregistered
       }
     } catch {
@@ -53,7 +53,7 @@ final class SessionModel {
   }
 
   func establish(credentials: DeviceCredentials) async throws {
-    try credentialStore.save(accessToken: credentials.accessToken)
+    try await credentialStore.save(accessToken: credentials.accessToken)
     logger.notice("Device credentials saved")
     await restore()
   }

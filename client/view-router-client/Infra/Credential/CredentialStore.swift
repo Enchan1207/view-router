@@ -1,6 +1,5 @@
-@MainActor
-protocol CredentialStore {
-  func load() throws -> String?
-  func save(accessToken: String) throws
-  func delete() throws
+nonisolated protocol CredentialStore: Sendable {
+  func load() async throws -> String?
+  func save(accessToken: String) async throws
+  func delete() async throws
 }
