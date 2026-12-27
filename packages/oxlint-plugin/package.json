@@ -1,0 +1,16 @@
+{
+    "name": "@view-router/oxlint-plugin",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "build": "tsc -b",
+        "test": "vitest"
+    },
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "dependencies": {
+        "@oxlint/plugins": "^1.96.0",
+        "oxc-resolver": "^11.25.1"
+    }
+}
