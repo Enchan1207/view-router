@@ -33,6 +33,7 @@ describe('createStartDeviceRegistrationWorkflow', () => {
       assert(Result.isSuccess(actual))
 
       const expiresAt = actual.value.registration.expiresAt
+
       expect(expiresAt).toBe(now.add(10, 'minute').timestamp())
     })
   })

@@ -52,7 +52,7 @@ describe('利用記録単件 API', () => {
     })
 
     test('項目を返す', () => {
-      expect(body).toEqual({
+      expect(body).toStrictEqual({
         id,
         used_at: dayjs('2026-12-01T15:00:00Z').timestamp(),
         amount: 100,
@@ -64,6 +64,7 @@ describe('利用記録単件 API', () => {
 
   describe('存在しないID', () => {
     let status: number
+
     beforeAll(async () => {
       const response = await client.transactions[':id'].$get(
         { param: { id: createTransactionId() } },
@@ -71,6 +72,7 @@ describe('利用記録単件 API', () => {
       )
       status = response.status
     })
+
     test('404を返す', () => {
       expect(status).toBe(404)
     })
@@ -78,10 +80,12 @@ describe('利用記録単件 API', () => {
 
   describe('未認証のリクエスト', () => {
     let status: number
+
     beforeAll(async () => {
       const response = await client.transactions[':id'].$get({ param: { id } })
       status = response.status
     })
+
     test('401を返す', () => {
       expect(status).toBe(401)
     })

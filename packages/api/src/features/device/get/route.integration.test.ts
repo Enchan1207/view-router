@@ -7,7 +7,7 @@ import { testClient } from 'hono/testing'
 import app from 'src/index'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-describe('GET /device', () => {
+describe('gET /device', () => {
   const db = drizzle(env.D1)
   const client = testClient(app, env)
   const now = dayjs('2026-12-26T00:00:00Z')
@@ -36,7 +36,10 @@ describe('GET /device', () => {
         { headers: { authorization: `Bearer ${token}` } },
       )
 
-      expect({ status: response.status, body: await response.json() }).toEqual({
+      expect({
+        status: response.status,
+        body: await response.json(),
+      }).toStrictEqual({
         status: 200,
         body: {
           id: device.id,
@@ -49,6 +52,7 @@ describe('GET /device', () => {
 
   test('未認証のリクエストは401を返すこと', async () => {
     const response = await client.device.$get()
+
     expect(response.status).toBe(401)
   })
 })

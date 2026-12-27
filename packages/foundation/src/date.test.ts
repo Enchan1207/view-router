@@ -12,24 +12,28 @@ describe('fromIsoDateString', () => {
     ])('%s の午前0時として解釈する', (timeZone, expected) => {
       const result = fromIsoDateString('2026-12-02', timeZone)
       assert(Result.isSuccess(result))
+
       expect(result.value.toISOString()).toBe(expected)
     })
 
     test('うるう年の2月29日を受け付ける', () => {
       const result = fromIsoDateString('2024-02-29', 'Asia/Tokyo')
       assert(Result.isSuccess(result))
+
       expect(result.value.toISOString()).toBe('2024-02-28T15:00:00.000Z')
     })
 
     test('夏時間のオフセットを反映する', () => {
       const result = fromIsoDateString('2026-07-01', 'America/New_York')
       assert(Result.isSuccess(result))
+
       expect(result.value.toISOString()).toBe('2026-07-01T04:00:00.000Z')
     })
 
     test('翌日の検索境界をTimestampで取得できる', () => {
       const result = fromIsoDateString('2026-12-31', 'Asia/Tokyo')
       assert(Result.isSuccess(result))
+
       expect(result.value.add(1, 'day').timestamp()).toBe(1798729200000)
     })
   })
@@ -50,12 +54,14 @@ describe('fromIsoDateString', () => {
     ])('%s を拒否する', (value) => {
       const result = fromIsoDateString(value, 'Asia/Tokyo')
       assert(Result.isFailure(result))
+
       expect(result.error).toBeInstanceOf(InvalidDateError)
     })
 
     test('不正なタイムゾーンを拒否する', () => {
       const result = fromIsoDateString('2026-12-02', 'Invalid/Zone')
       assert(Result.isFailure(result))
+
       expect(result.error).toBeInstanceOf(InvalidDateError)
     })
   })

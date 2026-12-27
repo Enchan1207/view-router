@@ -63,7 +63,7 @@ describe('利用記録 API', () => {
     ])
   })
 
-  describe('JSTの日付での絞り込みとページング', () => {
+  describe('jSTの日付での絞り込みとページング', () => {
     let firstItem: unknown
     let firstStatus: number
     let firstIds: string[]
@@ -107,7 +107,7 @@ describe('利用記録 API', () => {
     })
 
     test('項目を返す', () => {
-      expect(firstItem).toEqual({
+      expect(firstItem).toStrictEqual({
         id: firstId,
         used_at: dayjs('2026-12-01T15:00:00Z').timestamp(),
         amount: 100,
@@ -117,11 +117,11 @@ describe('利用記録 API', () => {
     })
 
     test('開始日の午前0時の最新の記録を返す', () => {
-      expect(firstIds).toEqual([firstId])
+      expect(firstIds).toStrictEqual([firstId])
     })
 
     test('同時刻の記録をページをまたいで取得する', () => {
-      expect(secondIds).toEqual([secondId])
+      expect(secondIds).toStrictEqual([secondId])
     })
 
     test('最後のページには次のカーソルがない', () => {

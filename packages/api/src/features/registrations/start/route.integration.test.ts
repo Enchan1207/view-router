@@ -8,7 +8,7 @@ import { testClient } from 'hono/testing'
 import app from 'src/index'
 import { afterAll, assert, beforeAll, describe, expect, test, vi } from 'vitest'
 
-describe('POST /registrations', () => {
+describe('pOST /registrations', () => {
   describe('正常系', () => {
     const now = dayjs('2026-08-08T12:34:56')
     const db = drizzle(env.D1)

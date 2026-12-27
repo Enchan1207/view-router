@@ -54,6 +54,7 @@ describe('createGetDeviceRegistrationWorkflow', () => {
 
     test('イベントオブジェクトからエンティティを取得できること', () => {
       assert(Result.isSuccess(actual))
+
       expect(actual.value.registration).toStrictEqual(registration)
     })
   })
@@ -78,6 +79,7 @@ describe('createGetDeviceRegistrationWorkflow', () => {
 
     test('想定通りのエラーが報告されること', () => {
       assert(Result.isFailure(actual))
+
       expect(actual.error).toBeInstanceOf(DeviceRegistrationNotFoundError)
     })
   })
@@ -113,6 +115,7 @@ describe('createGetDeviceRegistrationWorkflow', () => {
 
     test('想定通りのエラーが報告されること', () => {
       assert(Result.isFailure(actual))
+
       expect(actual.error).toBeInstanceOf(DeviceRegistrationExpiredError)
     })
   })

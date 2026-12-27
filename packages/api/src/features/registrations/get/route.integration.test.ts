@@ -7,7 +7,7 @@ import { testClient } from 'hono/testing'
 import app from 'src/index'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
-describe('GET /registrations', () => {
+describe('gET /registrations', () => {
   const now = dayjs('2026-08-08T12:34:56')
   const db = drizzle(env.D1)
   const client = testClient(app, env)
@@ -47,6 +47,7 @@ describe('GET /registrations', () => {
 
     test('デバイス登録レスポンスが返ること', async () => {
       const body = await response.json()
+
       expect(body).toStrictEqual({
         state: 'pending',
         code: registration.code,
@@ -81,6 +82,7 @@ describe('GET /registrations', () => {
 
     test('デバイス登録レスポンスが返ること', async () => {
       const body = await response.json()
+
       expect(body).toStrictEqual({
         state: 'approved',
         code: registration.code,

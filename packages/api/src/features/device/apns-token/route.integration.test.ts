@@ -8,7 +8,7 @@ import { testClient } from 'hono/testing'
 import app from 'src/index'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
-describe('PUT /device/apns-token', () => {
+describe('pUT /device/apns-token', () => {
   const now = dayjs('2026-08-08T12:34:56')
   const db = drizzle(env.D1)
   const client = testClient(app, env)
@@ -37,39 +37,59 @@ describe('PUT /device/apns-token', () => {
     vi.useRealTimers()
   })
 
-  test('認証済みデバイスのトークンを登録・再登録できること', async () => {
+  describe('正常系: トークンを登録・再登録する', () => {
     const put = client.device['apns-token'].$put
-    const first = await put({ json: { token: 'abcdef' } }, { headers })
-    expect(first.status).toBe(204)
-
-    const firstStored = await db
-      .select()
-      .from(devicesTable)
-      .where(eq(devicesTable.id, device.id))
-    expect(firstStored.at(0)?.apns_token).toBe('abcdef')
-
     const next = now.add(1, 'minute')
-    vi.setSystemTime(next.toDate())
-    const second = await put({ json: { token: '0123456789' } }, { headers })
-    expect(second.status).toBe(204)
+    let first: Awaited<ReturnType<typeof put>>
+    let second: Awaited<ReturnType<typeof put>>
+    let firstStored: (typeof devicesTable.$inferSelect)[]
+    let stored: (typeof devicesTable.$inferSelect)[]
+    let untouched: (typeof devicesTable.$inferSelect)[]
 
-    const stored = await db
-      .select()
-      .from(devicesTable)
-      .where(eq(devicesTable.id, device.id))
-    expect(stored.at(0)).toStrictEqual({
-      id: device.id,
-      access_token_hash: device.accessTokenHash,
-      apns_token: '0123456789',
-      created_at: toDate(device.createdAt),
-      updated_at: next.toDate(),
+    beforeAll(async () => {
+      first = await put({ json: { token: 'abcdef' } }, { headers })
+      firstStored = await db
+        .select()
+        .from(devicesTable)
+        .where(eq(devicesTable.id, device.id))
+
+      vi.setSystemTime(next.toDate())
+      second = await put({ json: { token: '0123456789' } }, { headers })
+      stored = await db
+        .select()
+        .from(devicesTable)
+        .where(eq(devicesTable.id, device.id))
+      untouched = await db
+        .select()
+        .from(devicesTable)
+        .where(eq(devicesTable.id, anotherDevice.id))
     })
 
-    const untouched = await db
-      .select()
-      .from(devicesTable)
-      .where(eq(devicesTable.id, anotherDevice.id))
-    expect(untouched.at(0)?.apns_token).toBeNull()
+    test('初回登録時に204を返すこと', () => {
+      expect(first.status).toBe(204)
+    })
+
+    test('初回のトークンを保存すること', () => {
+      expect(firstStored.at(0)?.apns_token).toBe('abcdef')
+    })
+
+    test('再登録時に204を返すこと', () => {
+      expect(second.status).toBe(204)
+    })
+
+    test('再登録したトークンと更新日時を保存すること', () => {
+      expect(stored.at(0)).toStrictEqual({
+        id: device.id,
+        access_token_hash: device.accessTokenHash,
+        apns_token: '0123456789',
+        created_at: toDate(device.createdAt),
+        updated_at: next.toDate(),
+      })
+    })
+
+    test('別のデバイスのトークンを変更しないこと', () => {
+      expect(untouched.at(0)?.apns_token).toBeNull()
+    })
   })
 
   test.each([{}, { authorization: 'Bearer unknown-token' }] as Record<
@@ -80,6 +100,7 @@ describe('PUT /device/apns-token', () => {
       { json: { token: 'abcdef' } },
       { headers: invalidHeaders },
     )
+
     expect(response.status).toBe(401)
   })
 
@@ -88,6 +109,7 @@ describe('PUT /device/apns-token', () => {
       { json: { token: 'not-hex' } },
       { headers },
     )
+
     expect(response.status).toBe(400)
   })
 })

@@ -19,18 +19,20 @@ describe('createCursorCodec', () => {
   test('既存のカーソル文字列をデコードする', () => {
     const result = codec.decode(btoa('{"id":"abc","usedAt":123}'))
     assert(Result.isSuccess(result))
-    expect(result.value).toEqual({
+
+    expect(result.value).toStrictEqual({
       id: 'abc',
       usedAt: 123,
     })
   })
 
-  test('Unicodeを含むカーソルを往復変換できる', () => {
+  test('unicodeを含むカーソルを往復変換できる', () => {
     const cursor = { id: '店舗🍵', usedAt: 123 }
     const encoded = codec.encode(cursor)
     const result = codec.decode(encoded)
     assert(Result.isSuccess(result))
-    expect(result.value).toEqual(cursor)
+
+    expect(result.value).toStrictEqual(cursor)
   })
 
   test('ページ終端のnullを維持する', () => {
@@ -41,6 +43,7 @@ describe('createCursorCodec', () => {
     const positiveCodec = createCursorCodec(
       v.object({ offset: v.pipe(v.number(), v.minValue(0)) }),
     )
+
     expect(() => positiveCodec.encode({ offset: -1 })).toThrow(
       CursorEncodeError,
     )
@@ -56,6 +59,7 @@ describe('createCursorCodec', () => {
   ])('不正な入力 %j を拒否する', (input) => {
     const result = codec.decode(input)
     assert(Result.isFailure(result))
+
     expect(result.error).toBeInstanceOf(CursorDecodeError)
   })
 
@@ -64,6 +68,7 @@ describe('createCursorCodec', () => {
     (input) => {
       const result = codec.decode(input)
       assert(Result.isSuccess(result))
+
       expect(result.value).toBeUndefined()
     },
   )
@@ -72,6 +77,7 @@ describe('createCursorCodec', () => {
     const nullableCodec = createCursorCodec(v.nullable(v.string()))
     const result = nullableCodec.decode('invalid!')
     assert(Result.isFailure(result))
+
     expect(result.error).toBeInstanceOf(CursorDecodeError)
   })
 })
