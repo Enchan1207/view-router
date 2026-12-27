@@ -9,7 +9,7 @@
         "wrangler": "wrangler",
         "predeploy": "pnpm -F api build",
         "deploy": "CLOUDFLARE_ENV=prod wrangler deploy",
-        "registration:approve": "node scripts/approve-registration.ts"
+        "registration:approve": "tsx --tsconfig ./tsconfig.node.json scripts/approve-registration.ts"
     },
     "dependencies": {
         "@hono/standard-validator": "^0.4.1",
