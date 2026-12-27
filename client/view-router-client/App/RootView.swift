@@ -1,8 +1,10 @@
+import OSLog
 import SwiftUI
 
 struct RootView: View {
   @Environment(SessionModel.self) private var session
   let registrationStore: any RegistrationStore
+  let registrationLogger: Logger
 
   var body: some View {
     ZStack {
@@ -14,7 +16,8 @@ struct RootView: View {
         RegistrationView(
           model: RegistrationModel(
             registrationStore: registrationStore,
-            establishSession: session.establish
+            establishSession: session.establish,
+            logger: registrationLogger
           ))
 
       case .registered(let device):

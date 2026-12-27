@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OSLog
 
 @MainActor
 @Observable
@@ -9,13 +10,16 @@ final class RegistrationModel {
 
   private let registrationStore: any RegistrationStore
   private let establishSession: @MainActor (DeviceCredentials) async throws -> Void
+  private let logger: Logger
 
   init(
     registrationStore: any RegistrationStore,
-    establishSession: @escaping @MainActor (DeviceCredentials) async throws -> Void
+    establishSession: @escaping @MainActor (DeviceCredentials) async throws -> Void,
+    logger: Logger
   ) {
     self.registrationStore = registrationStore
     self.establishSession = establishSession
+    self.logger = logger
   }
 
   var pollingToken: String? {
@@ -35,8 +39,10 @@ final class RegistrationModel {
     state = .starting
     do {
       state = .waiting(try await registrationStore.start())
+      logger.notice("Device registration started")
     } catch {
       state = .startFailed
+      logger.notice("Device registration could not be started")
     }
   }
 
@@ -45,6 +51,7 @@ final class RegistrationModel {
     case .waiting, .failed:
       pollingUnavailable = false
       state = .idle
+      logger.notice("Device registration cancelled")
     default:
       break
     }
@@ -56,8 +63,10 @@ final class RegistrationModel {
 
     switch recovery {
     case .completeRegistration(let registration):
+      logger.notice("Retrying device registration completion")
       await complete(registration)
     case .saveCredentials(let credentials):
+      logger.notice("Retrying device credential storage")
       await establish(credentials)
     }
   }
@@ -70,9 +79,13 @@ final class RegistrationModel {
         let status = try await registrationStore.get(token: registration.token)
         try Task.checkCancellation()
         guard pollingToken == registration.token else { return }
+        if pollingUnavailable {
+          logger.notice("Registration polling recovered")
+        }
         pollingUnavailable = false
 
         if status == .approved {
+          logger.notice("Device registration approved")
           state = .completing
           // 承認後の完了処理は画面のポーリングタスクから切り離す。
           // バックグラウンドへの遷移などで完了リクエストを中断しない。
@@ -85,9 +98,13 @@ final class RegistrationModel {
         guard !Task.isCancelled, pollingToken == registration.token else { return }
         pollingUnavailable = false
         state = .invalid
+        logger.notice("Device registration is no longer valid")
         return
       } catch {
         guard !Task.isCancelled, pollingToken == registration.token else { return }
+        if !pollingUnavailable {
+          logger.notice("Registration polling interrupted; retrying")
+        }
         pollingUnavailable = true
       }
 
@@ -102,11 +119,14 @@ final class RegistrationModel {
   private func complete(_ registration: PendingRegistration) async {
     do {
       let credentials = try await registrationStore.complete(token: registration.token)
+      logger.notice("Device registration credentials received")
       await establish(credentials)
     } catch RegistrationStoreError.invalidRegistration {
       state = .invalid
+      logger.notice("Device registration completion rejected; new registration required")
     } catch {
       state = .failed(.completeRegistration(registration))
+      logger.notice("Device registration completion failed; retry available")
     }
   }
 
@@ -116,6 +136,7 @@ final class RegistrationModel {
     } catch {
       // 完了APIを再実行せず、受領済みトークンの保存だけを再試行できるようにする。
       state = .failed(.saveCredentials(credentials))
+      logger.notice("Device credential storage failed; retry available")
     }
   }
 }

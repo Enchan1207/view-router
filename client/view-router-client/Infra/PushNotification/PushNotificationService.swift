@@ -20,16 +20,10 @@ final class PushNotificationService {
   }
 
   func didRegister(deviceToken: Data) {
-    let token =
-      deviceToken
-      .map { String(format: "%02x", $0) }
-      .joined()
-
     // TODO: routerの端末登録APIへ送信
-    print(token)
   }
 
   func didFailToRegister(error: Error) {
-    print("APNs registration failed: \(error)")
+    // TODO: 通知登録フローの失敗処理
   }
 }

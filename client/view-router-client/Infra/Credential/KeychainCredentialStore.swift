@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Security
 
 struct KeychainError: Error {
@@ -7,6 +8,12 @@ struct KeychainError: Error {
 
 struct KeychainCredentialStore: CredentialStore {
   let service: String
+  private let logger: Logger
+
+  init(service: String, logger: Logger) {
+    self.service = service
+    self.logger = logger
+  }
 
   private var query: [String: Any] {
     [
@@ -29,6 +36,7 @@ struct KeychainCredentialStore: CredentialStore {
     }
 
     guard status == errSecSuccess else {
+      logger.error("Keychain load failed: status=\(status, privacy: .public)")
       throw KeychainError(status: status)
     }
 
@@ -36,6 +44,7 @@ struct KeychainCredentialStore: CredentialStore {
       let token = String(data: data, encoding: .utf8),
       !token.isEmpty
     else {
+      logger.error("Keychain credential decode failed: status=\(errSecDecode, privacy: .public)")
       throw KeychainError(status: errSecDecode)
     }
 
@@ -56,6 +65,7 @@ struct KeychainCredentialStore: CredentialStore {
     }
 
     guard status == errSecSuccess else {
+      logger.error("Keychain save failed: status=\(status, privacy: .public)")
       throw KeychainError(status: status)
     }
   }
@@ -64,6 +74,7 @@ struct KeychainCredentialStore: CredentialStore {
     let status = SecItemDelete(query as CFDictionary)
 
     guard status == errSecSuccess || status == errSecItemNotFound else {
+      logger.error("Keychain delete failed: status=\(status, privacy: .public)")
       throw KeychainError(status: status)
     }
   }
