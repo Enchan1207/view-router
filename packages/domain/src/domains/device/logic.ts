@@ -7,6 +7,7 @@ import type {
   Device,
   DeviceAccessToken,
   DeviceAccessTokenHash,
+  SubscribedDevice,
 } from '.'
 import { createDeviceId } from '.'
 
@@ -35,7 +36,7 @@ export const createDevice = (now: Timestamp): [Device, DeviceAccessToken] => {
 
 export const registerAPNsToken =
   (now: Timestamp) =>
-  (device: Device, token: APNsToken): Device => ({
+  (device: Device, token: APNsToken): SubscribedDevice => ({
     ...device,
     apnsToken: token,
     updatedAt: now,

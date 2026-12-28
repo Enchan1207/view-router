@@ -6,23 +6,36 @@ import { dayjs } from '@view-router/foundation/date'
 import type { Logger } from '@view-router/foundation/logger'
 import { Result } from '@view-router/foundation/result'
 import { drizzle } from 'drizzle-orm/d1'
+import type { APNsClientConfig } from 'src/external/apns-client'
+import { createAPNsClient } from 'src/external/apns-client'
 import { ActionUnexpectedError } from 'src/lib/errors/action'
 import { parseEmail } from 'src/lib/mail-parser'
 import { EmailParseError } from 'src/lib/mail-parser/errors'
 import { match, P } from 'ts-pattern'
 
-import { saveTransaction } from './repository'
+import { sendPushNotification } from './infra'
+import { listAllSubscribedDevice, saveTransaction } from './repository'
 import type { HandleEmailCommand } from './workflow'
 import { createHandleEmailWorkflow } from './workflow'
 
+type Props = {
+  logger: Logger
+  db: D1Database
+  apnsConfig: APNsClientConfig
+}
+
 export const createEmailHandler =
-  ({ logger, db }: { logger: Logger; db: D1Database }) =>
+  ({ logger, db, apnsConfig }: Props) =>
   async (raw: ReadableStream<Uint8Array>): Promise<void> => {
     const now = dayjs()
 
+    const database = drizzle(db)
+    const sender = createAPNsClient(apnsConfig)
     const workflow = createHandleEmailWorkflow({
       parseMail: parseEmail,
-      saveTransaction: saveTransaction(drizzle(db)),
+      saveTransaction: saveTransaction(database),
+      listAllSubscribedDevice: listAllSubscribedDevice(database),
+      sendPushNotification: sendPushNotification(sender, logger),
     })
 
     const command: HandleEmailCommand = {

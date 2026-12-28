@@ -1,0 +1,18 @@
+import { LibError } from 'src/lib/errors/lib'
+
+export class APNsTokenExpiredError extends LibError {
+  public readonly code = 'lib.push_notification.token_expired'
+
+  public constructor(message?: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'APNsTokenExpiredError'
+  }
+}
+
+// oxlint-disable-next-line no-restricted-globals
+export class PushNotificationSenderUnexpectedError extends Error {
+  public constructor(message?: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'PushNotificationSenderUnexpectedError'
+  }
+}

@@ -29,3 +29,8 @@ export type Device = {
   createdAt: Timestamp
   updatedAt: Timestamp
 }
+
+/** APNsトークンを登録済みのデバイス */
+export type SubscribedDevice = Device & {
+  apnsToken: APNsToken
+}
