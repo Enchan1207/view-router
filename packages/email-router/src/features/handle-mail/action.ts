@@ -6,6 +6,7 @@ import { dayjs } from '@view-router/foundation/date'
 import type { Logger } from '@view-router/foundation/logger'
 import { Result } from '@view-router/foundation/result'
 import { drizzle } from 'drizzle-orm/d1'
+import type { APNsClientConfig } from 'src/external/apns-client'
 import { createAPNsClient } from 'src/external/apns-client'
 import { ActionUnexpectedError } from 'src/lib/errors/action'
 import { parseEmail } from 'src/lib/mail-parser'
@@ -17,23 +18,23 @@ import { listAllSubscribedDevice, saveTransaction } from './repository'
 import type { HandleEmailCommand } from './workflow'
 import { createHandleEmailWorkflow } from './workflow'
 
+type Props = {
+  logger: Logger
+  db: D1Database
+  apnsConfig: APNsClientConfig
+}
+
 export const createEmailHandler =
-  ({ logger, env }: { logger: Logger; env: Cloudflare.Env }) =>
+  ({ logger, db, apnsConfig }: Props) =>
   async (raw: ReadableStream<Uint8Array>): Promise<void> => {
     const now = dayjs()
 
-    const db = drizzle(env.D1)
-    const sender = createAPNsClient({
-      teamId: env.APNS_TEAM_ID,
-      keyId: env.APNS_KEY_ID,
-      privateKey: env.APNS_PRIVATE_KEY,
-      topic: env.APNS_TOPIC,
-      environment: env.APNS_ENVIRONMENT,
-    })
+    const database = drizzle(db)
+    const sender = createAPNsClient(apnsConfig)
     const workflow = createHandleEmailWorkflow({
       parseMail: parseEmail,
-      saveTransaction: saveTransaction(db),
-      listAllSubscribedDevice: listAllSubscribedDevice(db),
+      saveTransaction: saveTransaction(database),
+      listAllSubscribedDevice: listAllSubscribedDevice(database),
       sendPushNotification: sendPushNotification(sender, logger),
     })
 

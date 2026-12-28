@@ -22,6 +22,13 @@ import transactionNotificationEmail from './fixtures/transaction-notification.em
 describe('createEmailHandler', () => {
   const db = drizzle(env.D1)
   const now = dayjs.utc('2026-12-28T05:00:00Z').timestamp()
+  const apnsConfig = {
+    teamId: 'test-team',
+    keyId: 'test-key',
+    privateKey: '',
+    topic: 'test-topic',
+    environment: 'sandbox',
+  }
 
   beforeAll(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -39,7 +46,8 @@ describe('createEmailHandler', () => {
 
     beforeAll(async () => {
       const handleEmail = createEmailHandler({
-        env,
+        db: env.D1,
+        apnsConfig,
         logger: {
           debug: () => undefined,
           info: (...args) => {
@@ -160,7 +168,8 @@ describe('createEmailHandler', () => {
         .from(transactionsTable)
         .then((rows) => rows.length)
       const handleEmail = createEmailHandler({
-        env,
+        db: env.D1,
+        apnsConfig,
         logger: {
           debug: () => undefined,
           info: (...args) => {
@@ -204,7 +213,8 @@ describe('createEmailHandler', () => {
 
     beforeAll(async () => {
       const handleEmail = createEmailHandler({
-        env,
+        db: env.D1,
+        apnsConfig,
         logger: {
           debug: () => undefined,
           info: () => undefined,
