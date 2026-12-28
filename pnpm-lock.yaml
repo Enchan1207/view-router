@@ -286,6 +286,9 @@ importers:
 
   packages/email-router:
     dependencies:
+      '@view-router/foundation':
+        specifier: workspace:*
+        version: link:../foundation
       postal-mime:
         specifier: ^4.2.1
         version: 4.2.1
