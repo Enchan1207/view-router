@@ -60,7 +60,10 @@ struct APIClient {
       } catch {
         let errorType = String(reflecting: type(of: error))
         logger.error(
-          "HTTP response decode failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), error=\(errorType, privacy: .public)"
+          """
+          HTTP response decode failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), \
+          error=\(errorType, privacy: .public)
+          """
         )
         throw error
       }
@@ -124,7 +127,10 @@ struct APIClient {
       let elapsed = (DispatchTime.now().uptimeNanoseconds - startedAt.uptimeNanoseconds) / 1_000_000
       logger.log(
         level: response.statusCode >= 500 ? .error : .debug,
-        "HTTP response: \(method.rawValue, privacy: .public) \(path, privacy: .private), status=\(response.statusCode, privacy: .public), elapsed_ms=\(elapsed, privacy: .public)"
+        """
+        HTTP response: \(method.rawValue, privacy: .public) \(path, privacy: .private), \
+        status=\(response.statusCode, privacy: .public), elapsed_ms=\(elapsed, privacy: .public)
+        """
       )
 
       guard (200..<300).contains(response.statusCode) else {
@@ -141,7 +147,10 @@ struct APIClient {
         let errorType = String(reflecting: type(of: error))
         let code = (error as NSError).code
         logger.error(
-          "HTTP request failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), error=\(errorType, privacy: .public), code=\(code, privacy: .public)"
+          """
+          HTTP request failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), \
+          error=\(errorType, privacy: .public), code=\(code, privacy: .public)
+          """
         )
       }
       throw error
