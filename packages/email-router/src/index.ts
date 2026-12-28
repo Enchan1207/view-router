@@ -7,12 +7,11 @@ const logger = createConsoleLogger(
     : { lowestLevel: 'info', format: 'structured' },
 )
 
-const handleEmail = createEmailHandler(logger)
-
 // oxlint-disable-next-line import/no-anonymous-default-export -- it is Cloudflare Workers entrypoint
 export default {
   async email(message, env, _ctx): Promise<void> {
     try {
+      const handleEmail = createEmailHandler({ logger, db: env.D1 })
       await handleEmail(message.raw)
     } catch (error: unknown) {
       logger.error(

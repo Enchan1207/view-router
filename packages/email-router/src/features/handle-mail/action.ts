@@ -1,43 +1,64 @@
+import { TransactionExtractionError } from '@view-router/domain/email/errors'
+import { dayjs } from '@view-router/foundation/date'
 import type { Logger } from '@view-router/foundation/logger'
-import PostalMime from 'postal-mime'
-import { LibError } from 'src/lib/errors/lib'
+import { Result } from '@view-router/foundation/result'
+import { drizzle } from 'drizzle-orm/d1'
+import { ActionUnexpectedError } from 'src/lib/errors/action'
+import { parseEmail } from 'src/lib/mail-parser'
+import { EmailParseError } from 'src/lib/mail-parser/errors'
+import { match, P } from 'ts-pattern'
 
-class EmailParseError extends LibError {
-  public readonly code = 'lib.email.parse'
-
-  public constructor(message: string) {
-    super(message)
-    this.name = 'EmailParseError'
-  }
-}
+import { saveTransaction } from './repository'
+import type { HandleEmailCommand } from './workflow'
+import { createHandleEmailWorkflow } from './workflow'
 
 export const createEmailHandler =
-  (logger: Logger) =>
+  ({ logger, db }: { logger: Logger; db: D1Database }) =>
   async (raw: ReadableStream<Uint8Array>): Promise<void> => {
+    const now = dayjs()
+
+    const workflow = createHandleEmailWorkflow({
+      parseMail: parseEmail,
+      saveTransaction: saveTransaction(drizzle(db)),
+    })
+
+    const command: HandleEmailCommand = {
+      input: {
+        mailRaw: raw,
+      },
+      context: {
+        now: now.timestamp(),
+      },
+    }
+
     try {
-      const parsed = await PostalMime.parse(raw)
-
-      const from = parsed.from?.address
-      if (from === undefined) {
-        throw new EmailParseError('メールの送信元アドレスを取得できません')
-      }
-
-      const subject = parsed.subject
-      if (subject === undefined) {
-        throw new EmailParseError('メールの件名を取得できません')
-      }
-
-      const bodyText = parsed.text
-      if (bodyText === undefined || bodyText.length === 0) {
-        throw new EmailParseError('メールの本文を取得できません')
-      }
-
-      logger.info('メールを解析しました', {
-        from,
-        subject,
-        body: bodyText,
-      })
+      await Result.pipe(
+        Result.succeed(command),
+        Result.andThen(workflow),
+        Result.inspect((event) => {
+          logger.info('利用記録を保存しました', {
+            transaction: event.transaction,
+          })
+        }),
+        Result.inspectError((error) => {
+          logger.error('メールの処理中にエラーが発生しました', error)
+        }),
+        Result.orElse((error) =>
+          match(error)
+            .with(
+              P.instanceOf(EmailParseError),
+              P.instanceOf(TransactionExtractionError),
+              () => Result.succeed(undefined),
+            )
+            .exhaustive(),
+        ),
+        Result.assertSuccess,
+        Result.unwrap(),
+      )
     } catch (error: unknown) {
-      logger.error('メールの解析中にエラーが発生しました', error)
+      throw new ActionUnexpectedError(
+        'メールの処理中に予期せぬエラーが発生しました',
+        { cause: error },
+      )
     }
   }

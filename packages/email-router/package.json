@@ -11,6 +11,7 @@
         "deploy": "CLOUDFLARE_ENV=prod wrangler deploy"
     },
     "dependencies": {
+        "@view-router/database": "workspace:*",
         "@view-router/domain": "workspace:*",
         "@view-router/foundation": "workspace:*",
         "postal-mime": "^4.2.1"
