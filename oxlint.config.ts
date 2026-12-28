@@ -76,6 +76,10 @@ export default defineConfig({
   rules: {
     'simple-import-sort/imports': 'error',
     'simple-import-sort/exports': 'error',
+    'view-router/restricted-imports': [
+      'error',
+      { files: ['**/src/external/**'] },
+    ],
 
     'capitalized-comments': 'off',
     'no-warning-comments': 'off',
@@ -183,6 +187,16 @@ export default defineConfig({
     ],
   },
   overrides: [
+    {
+      files: [
+        'packages/**/src/features/**/action.ts',
+        'packages/**/src/features/**/route.ts',
+        'packages/**/src/external/**/*.ts',
+      ],
+      rules: {
+        'view-router/restricted-imports': 'off',
+      },
+    },
     {
       files: ['**/*.test.ts'],
       rules: {
