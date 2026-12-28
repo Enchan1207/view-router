@@ -3,7 +3,7 @@ import UserNotifications
 import ViewRouterCore
 import XCTest
 
-final class BuildTransactionNotificationTests: XCTestCase {
+final class TransactionNotificationBuilderTests: XCTestCase {
   private let transactionID = "TRANSACTION_01ARZ3NDEKTSV4RRFFQ69G5FAV"
 
   @MainActor
@@ -12,9 +12,9 @@ final class BuildTransactionNotificationTests: XCTestCase {
       id: transactionID, usedAt: Date(), amount: 1234, merchantName: "テスト店舗"
     )
     let store = StubTransactionStore(transaction: transaction)
-    let buildNotification = BuildTransactionNotification(store: store)
+    let notificationBuilder = TransactionNotificationBuilder(store: store)
     let original = originalContent()
-    let content = try await buildNotification.execute(content: original)
+    let content = try await notificationBuilder.build(content: original)
     XCTAssertEqual(store.requestedID, transactionID)
     XCTAssertEqual(content.title, "VIEWカードの利用がありました")
     XCTAssertEqual(content.body, "テスト店舗で1,234円の利用がありました")
@@ -26,10 +26,10 @@ final class BuildTransactionNotificationTests: XCTestCase {
   @MainActor
   func testInvalidPayloadReturnsOriginalWithoutFetching() async throws {
     let store = StubTransactionStore(transaction: nil)
-    let buildNotification = BuildTransactionNotification(store: store)
+    let notificationBuilder = TransactionNotificationBuilder(store: store)
     let original = originalContent()
     original.userInfo = [:]
-    let content = try await buildNotification.execute(content: original)
+    let content = try await notificationBuilder.build(content: original)
     XCTAssertTrue(content === original)
     XCTAssertNil(store.requestedID)
   }
@@ -46,10 +46,10 @@ final class BuildTransactionNotificationTests: XCTestCase {
   @MainActor
   func testFetchFailurePropagatesForFallback() async throws {
     let store = StubTransactionStore(transaction: nil)
-    let buildNotification = BuildTransactionNotification(store: store)
+    let notificationBuilder = TransactionNotificationBuilder(store: store)
     let original = originalContent()
     do {
-      _ = try await buildNotification.execute(content: original)
+      _ = try await notificationBuilder.build(content: original)
       XCTFail("Failed fetch must not produce enriched content")
     } catch {
       XCTAssertTrue(error is StubTransactionError)
@@ -62,9 +62,9 @@ final class BuildTransactionNotificationTests: XCTestCase {
       id: transactionID, usedAt: Date(), amount: 100, merchantName: "テスト店舗"
     )
     let store = StubTransactionStore(transaction: transaction)
-    let buildNotification = BuildTransactionNotification(store: store)
+    let notificationBuilder = TransactionNotificationBuilder(store: store)
     let original = originalContent()
-    let task = Task { @MainActor in try await buildNotification.execute(content: original) }
+    let task = Task { @MainActor in try await notificationBuilder.build(content: original) }
     task.cancel()
     do {
       _ = try await task.value

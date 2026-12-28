@@ -3,14 +3,14 @@ import UserNotifications
 import ViewRouterCore
 
 @MainActor
-struct BuildTransactionNotification {
+struct TransactionNotificationBuilder {
   private let store: any TransactionStore
 
   init(store: any TransactionStore) {
     self.store = store
   }
 
-  func execute(content original: UNNotificationContent) async throws -> UNNotificationContent {
+  func build(content original: UNNotificationContent) async throws -> UNNotificationContent {
     guard let payload = TransactionNotificationPayload(userInfo: original.userInfo),
       let content = original.mutableCopy() as? UNMutableNotificationContent
     else { return original }

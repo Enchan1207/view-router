@@ -26,8 +26,8 @@ final class NotificationService: UNNotificationServiceExtension {
       onUnauthorized: { _ in }
     )
     let transactionStore = APITransactionStore(api: deviceAPI)
-    let buildNotification = BuildTransactionNotification(store: transactionStore)
-    return try await buildNotification.execute(content: content)
+    let notificationBuilder = TransactionNotificationBuilder(store: transactionStore)
+    return try await notificationBuilder.build(content: content)
   }
 
   override func didReceive(
