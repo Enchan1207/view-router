@@ -11,7 +11,7 @@ const logger = createConsoleLogger(
 export default {
   async email(message, env, _ctx): Promise<void> {
     try {
-      const handleEmail = createEmailHandler({ logger, db: env.D1 })
+      const handleEmail = createEmailHandler({ logger, env })
       await handleEmail(message.raw)
     } catch (error: unknown) {
       logger.error(

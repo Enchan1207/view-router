@@ -39,7 +39,7 @@ describe('createEmailHandler', () => {
 
     beforeAll(async () => {
       const handleEmail = createEmailHandler({
-        db: env.D1,
+        env,
         logger: {
           debug: () => undefined,
           info: (...args) => {
@@ -160,7 +160,7 @@ describe('createEmailHandler', () => {
         .from(transactionsTable)
         .then((rows) => rows.length)
       const handleEmail = createEmailHandler({
-        db: env.D1,
+        env,
         logger: {
           debug: () => undefined,
           info: (...args) => {
@@ -204,7 +204,7 @@ describe('createEmailHandler', () => {
 
     beforeAll(async () => {
       const handleEmail = createEmailHandler({
-        db: env.D1,
+        env,
         logger: {
           debug: () => undefined,
           info: () => undefined,
