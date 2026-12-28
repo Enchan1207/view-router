@@ -32,9 +32,12 @@
 
 ## 責務と認証
 
-- `NotificationService`: OSとの接続、Taskの起動、実行期限の処理。
-- `NotificationDelivery`: スレッド間の完了競合を制御し、文面更新またはフォールバックを確定。
-- `Features/TransactionNotification`: ペイロードの検証、取引取得、通知文面の生成。
+- `NotificationService`: handlerとFeatureの依存を組み立て、OSの受信・期限コールバックをhandlerへ渡す。
+- `Handlers/NotificationHandler`: Task・期限・フォールバック・一度だけの完了を管理する。
+  取引IDや文面には依存せず、通知を更新する非同期処理を受け取る。
+- `Models/TransactionNotificationPayload`: 受信ペイロードの型と取引IDの検証。
+- `Features/BuildTransactionNotification`: ペイロードを解釈し、取引取得、通知文面の生成・適用を行う。
+  元の通知を変更せず、更新したコピーを返す。
 - `Infra/NotificationTransactionProvider`: CoreのKeychainとAPIを拡張向けに組み立てる。
 - `ViewRouterCore`: 認証情報の保存・読み出しと認証付きAPI通信、取引詳細取得。
 
