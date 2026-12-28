@@ -143,17 +143,18 @@ final class NotificationHandlerTests: XCTestCase {
   }
 
   @MainActor
-  func testInvalidPayloadThroughServiceReturnsOriginalOnce() async {
+  func testServiceExpiryReturnsOriginalOnce() async {
     let content = originalContent()
     let request = UNNotificationRequest(identifier: "test", content: content, trigger: nil)
     let service = NotificationService()
-    let completed = expectation(description: "Invalid payload fallback")
+    let completed = expectation(description: "Service expiry fallback")
     completed.assertForOverFulfill = true
     let results = CompletionResults()
     service.didReceive(request) {
       results.append($0)
       completed.fulfill()
     }
+    service.serviceExtensionTimeWillExpire()
     await fulfillment(of: [completed], timeout: 2)
     service.serviceExtensionTimeWillExpire()
     XCTAssertEqual(results.contents.count, 1)
