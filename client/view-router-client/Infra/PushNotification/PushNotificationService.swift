@@ -1,6 +1,7 @@
 import OSLog
 import UIKit
 import UserNotifications
+import ViewRouterCore
 
 @MainActor
 final class PushNotificationService {

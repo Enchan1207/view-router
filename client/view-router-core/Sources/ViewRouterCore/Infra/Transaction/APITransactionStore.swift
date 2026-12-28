@@ -1,9 +1,13 @@
 import Foundation
 
-struct APITransactionStore: TransactionStore {
-  let api: DeviceAPIClient
+public struct APITransactionStore: TransactionStore {
+  private let api: DeviceAPIClient
 
-  func list(cursor: String?) async throws -> TransactionPage {
+  public init(api: DeviceAPIClient) {
+    self.api = api
+  }
+
+  public func list(cursor: String?) async throws -> TransactionPage {
     struct Query: Encodable {
       let cursor: String?
     }

@@ -1,3 +1,5 @@
+import ViewRouterCore
+
 enum RegistrationRecovery {
   case completeRegistration(PendingRegistration)
   case saveCredentials(DeviceCredentials)
