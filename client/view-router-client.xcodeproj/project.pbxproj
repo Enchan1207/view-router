@@ -12,12 +12,12 @@
 		C08E00000000000000000004 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E00000000000000000005 /* ViewRouterCore */; };
 		C08E10000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E10000000000000000002 /* ViewRouterCore */; };
 		C08E20000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E20000000000000000002 /* ViewRouterCore */; };
-		C08E40000000000000000000 /* DeviceSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000000 /* DeviceSession.swift */; };
-		C08E40000000000000000001 /* SessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000001 /* SessionModel.swift */; };
-		C08E40000000000000000002 /* SessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000002 /* SessionState.swift */; };
-		C08E40000000000000000003 /* RegistrationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000003 /* RegistrationModel.swift */; };
-		C08E40000000000000000004 /* RegistrationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000004 /* RegistrationState.swift */; };
-		C08E40000000000000000005 /* TransactionListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000005 /* TransactionListModel.swift */; };
+		C08E40000000000000000000 /* view-router-client/Features/Authentication/DeviceSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000000 /* view-router-client/Features/Authentication/DeviceSession.swift */; };
+		C08E40000000000000000001 /* view-router-client/Features/Authentication/SessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000001 /* view-router-client/Features/Authentication/SessionModel.swift */; };
+		C08E40000000000000000002 /* view-router-client/Features/Authentication/SessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000002 /* view-router-client/Features/Authentication/SessionState.swift */; };
+		C08E40000000000000000003 /* view-router-client/Features/Authentication/RegistrationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000003 /* view-router-client/Features/Authentication/RegistrationModel.swift */; };
+		C08E40000000000000000004 /* view-router-client/Features/Authentication/RegistrationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000004 /* view-router-client/Features/Authentication/RegistrationState.swift */; };
+		C08E40000000000000000005 /* view-router-client/Features/Transaction/TransactionListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000005 /* view-router-client/Features/Transaction/TransactionListModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -49,12 +49,12 @@
 		9EED01F430C658C900BB7A44 /* view-router-client.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "view-router-client.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C08E10000000000000000003 /* view-router-notification-service-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = "view-router-notification-service-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C08E20000000000000000003 /* view-router-client-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = "view-router-client-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		C08E30000000000000000000 /* DeviceSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/DeviceSession.swift"; sourceTree = "<group>"; };
-		C08E30000000000000000001 /* SessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/SessionModel.swift"; sourceTree = "<group>"; };
-		C08E30000000000000000002 /* SessionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/SessionState.swift"; sourceTree = "<group>"; };
-		C08E30000000000000000003 /* RegistrationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/RegistrationModel.swift"; sourceTree = "<group>"; };
-		C08E30000000000000000004 /* RegistrationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/RegistrationState.swift"; sourceTree = "<group>"; };
-		C08E30000000000000000005 /* TransactionListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Transaction/TransactionListModel.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000000 /* view-router-client/Features/Authentication/DeviceSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/DeviceSession.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000001 /* view-router-client/Features/Authentication/SessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/SessionModel.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000002 /* view-router-client/Features/Authentication/SessionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/SessionState.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000003 /* view-router-client/Features/Authentication/RegistrationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/RegistrationModel.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000004 /* view-router-client/Features/Authentication/RegistrationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/RegistrationState.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000005 /* view-router-client/Features/Transaction/TransactionListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Transaction/TransactionListModel.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -165,12 +165,12 @@
 		C08E30000000000000000006 /* Client model sources */ = {
 			isa = PBXGroup;
 			children = (
-				C08E30000000000000000000 /* DeviceSession.swift */,
-				C08E30000000000000000001 /* SessionModel.swift */,
-				C08E30000000000000000002 /* SessionState.swift */,
-				C08E30000000000000000003 /* RegistrationModel.swift */,
-				C08E30000000000000000004 /* RegistrationState.swift */,
-				C08E30000000000000000005 /* TransactionListModel.swift */,
+				C08E30000000000000000000 /* view-router-client/Features/Authentication/DeviceSession.swift */,
+				C08E30000000000000000001 /* view-router-client/Features/Authentication/SessionModel.swift */,
+				C08E30000000000000000002 /* view-router-client/Features/Authentication/SessionState.swift */,
+				C08E30000000000000000003 /* view-router-client/Features/Authentication/RegistrationModel.swift */,
+				C08E30000000000000000004 /* view-router-client/Features/Authentication/RegistrationState.swift */,
+				C08E30000000000000000005 /* view-router-client/Features/Transaction/TransactionListModel.swift */,
 			);
 			name = "Client model sources";
 			sourceTree = "<group>";
@@ -381,12 +381,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C08E40000000000000000000 /* DeviceSession.swift in Sources */,
-				C08E40000000000000000001 /* SessionModel.swift in Sources */,
-				C08E40000000000000000002 /* SessionState.swift in Sources */,
-				C08E40000000000000000003 /* RegistrationModel.swift in Sources */,
-				C08E40000000000000000004 /* RegistrationState.swift in Sources */,
-				C08E40000000000000000005 /* TransactionListModel.swift in Sources */,
+				C08E40000000000000000000 /* view-router-client/Features/Authentication/DeviceSession.swift in Sources */,
+				C08E40000000000000000001 /* view-router-client/Features/Authentication/SessionModel.swift in Sources */,
+				C08E40000000000000000002 /* view-router-client/Features/Authentication/SessionState.swift in Sources */,
+				C08E40000000000000000003 /* view-router-client/Features/Authentication/RegistrationModel.swift in Sources */,
+				C08E40000000000000000004 /* view-router-client/Features/Authentication/RegistrationState.swift in Sources */,
+				C08E40000000000000000005 /* view-router-client/Features/Transaction/TransactionListModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -601,8 +601,8 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -638,8 +638,8 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -695,10 +695,10 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.client-tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -712,10 +712,10 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.client-tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
