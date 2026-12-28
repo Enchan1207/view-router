@@ -1,35 +1,47 @@
-//
-//  NotificationService.swift
-//  view-router-notification-service
-//
-//  Created by enchantcode on 2026/12/28.
-//
-
+import Foundation
+import OSLog
 import UserNotifications
 
-class NotificationService: UNNotificationServiceExtension {
+final class NotificationService: UNNotificationServiceExtension {
+  private let lock = NSLock()
+  private var delivery: NotificationDelivery?
 
-    var contentHandler: ((UNNotificationContent) -> Void)?
-    var bestAttemptContent: UNMutableNotificationContent?
+  override func didReceive(
+    _ request: UNNotificationRequest,
+    withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void
+  ) {
+    let delivery = NotificationDelivery(content: request.content, handler: contentHandler)
+    lock.lock()
+    let previous = self.delivery
+    self.delivery = delivery
+    lock.unlock()
+    previous?.finish()
 
-    override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
-        self.contentHandler = contentHandler
-        bestAttemptContent = (request.content.mutableCopy() as? UNMutableNotificationContent)
-        
-        if let bestAttemptContent = bestAttemptContent {
-            // Modify the notification content here...
-            bestAttemptContent.title = "\(bestAttemptContent.title) [modified]"
-            
-            contentHandler(bestAttemptContent)
-        }
+    guard let payload = TransactionNotificationPayload(userInfo: request.content.userInfo) else {
+      delivery.finish()
+      return
     }
-    
-    override func serviceExtensionTimeWillExpire() {
-        // Called just before the extension will be terminated by the system.
-        // Use this as an opportunity to deliver your "best attempt" at modified content, otherwise the original push payload will be used.
-        if let contentHandler = contentHandler, let bestAttemptContent =  bestAttemptContent {
-            contentHandler(bestAttemptContent)
-        }
+    let task = Task { @MainActor in
+      do {
+        try Task.checkCancellation()
+        let notification = TransactionNotification(provider: NotificationTransactionProvider())
+        let message = try await notification.message(for: payload)
+        delivery.finish(message: message)
+      } catch {
+        let logger = Logger(
+          subsystem: "me.enchan.view-router-client.notification-service", category: "notification"
+        )
+        logger.notice("Transaction notification enrichment failed; using original content")
+        delivery.finish()
+      }
     }
+    delivery.setTask(task)
+  }
 
+  override func serviceExtensionTimeWillExpire() {
+    lock.lock()
+    let delivery = self.delivery
+    lock.unlock()
+    delivery?.finish()
+  }
 }

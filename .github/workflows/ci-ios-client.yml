@@ -40,3 +40,10 @@ jobs:
           -scheme view-router-client
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
+      - name: Test notification service
+        run: >-
+          xcodebuild test
+          -project client/view-router-client.xcodeproj
+          -scheme NotificationServiceTests
+          -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+          CODE_SIGNING_ALLOWED=NO

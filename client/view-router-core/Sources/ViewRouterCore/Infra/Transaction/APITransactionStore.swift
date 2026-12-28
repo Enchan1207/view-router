@@ -7,23 +7,35 @@ public struct APITransactionStore: TransactionStore {
     self.api = api
   }
 
+  private struct Item: Decodable {
+    let id: String
+    let usedAt: Date
+    let amount: Int
+    let merchantName: String
+
+    enum CodingKeys: String, CodingKey {
+      case id, amount
+      case usedAt = "used_at"
+      case merchantName = "merchant_name"
+    }
+
+    var transaction: Transaction {
+      Transaction(id: id, usedAt: usedAt, amount: amount, merchantName: merchantName)
+    }
+  }
+
+  public func get(id: String) async throws -> Transaction {
+    let result = try await api.request(
+      path: "transactions/\(id)", method: .get, response: Item.self
+    )
+    return try result.get().transaction
+  }
+
   public func list(cursor: String?) async throws -> TransactionPage {
     struct Query: Encodable {
       let cursor: String?
     }
     struct Response: Decodable {
-      struct Item: Decodable {
-        let id: String
-        let usedAt: Date
-        let amount: Int
-        let merchantName: String
-
-        enum CodingKeys: String, CodingKey {
-          case id, amount
-          case usedAt = "used_at"
-          case merchantName = "merchant_name"
-        }
-      }
       let items: [Item]
       let nextCursor: String?
 
@@ -41,9 +53,7 @@ public struct APITransactionStore: TransactionStore {
     )
     let response = try result.get()
     return TransactionPage(
-      items: response.items.map {
-        Transaction(id: $0.id, usedAt: $0.usedAt, amount: $0.amount, merchantName: $0.merchantName)
-      },
+      items: response.items.map(\.transaction),
       nextCursor: response.nextCursor
     )
   }

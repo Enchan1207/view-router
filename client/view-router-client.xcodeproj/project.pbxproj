@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		9EAF1FC930E1F3020066DCBB /* view-router-notification-service.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9EAF1FC230E1F3020066DCBB /* view-router-notification-service.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C08E00000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E00000000000000000003 /* ViewRouterCore */; };
+		C08E00000000000000000004 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E00000000000000000005 /* ViewRouterCore */; };
+		C08E10000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E10000000000000000002 /* ViewRouterCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,6 +40,7 @@
 /* Begin PBXFileReference section */
 		9EAF1FC230E1F3020066DCBB /* view-router-notification-service.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "view-router-notification-service.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9EED01F430C658C900BB7A44 /* view-router-client.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "view-router-client.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C08E10000000000000000003 /* view-router-notification-service-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = "view-router-notification-service-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -74,6 +77,11 @@
 			path = "view-router-client";
 			sourceTree = "<group>";
 		};
+		C08E10000000000000000006 /* view-router-notification-service-tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "view-router-notification-service-tests";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,6 +89,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C08E00000000000000000004 /* ViewRouterCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -92,6 +101,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C08E10000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C08E10000000000000000001 /* ViewRouterCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -100,6 +117,7 @@
 			children = (
 				9EED01F630C658C900BB7A44 /* view-router-client */,
 				9EAF1FC330E1F3020066DCBB /* view-router-notification-service */,
+				C08E10000000000000000006 /* view-router-notification-service-tests */,
 				9EED01F530C658C900BB7A44 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -109,6 +127,7 @@
 			children = (
 				9EED01F430C658C900BB7A44 /* view-router-client.app */,
 				9EAF1FC230E1F3020066DCBB /* view-router-notification-service.appex */,
+				C08E10000000000000000003 /* view-router-notification-service-tests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -133,6 +152,7 @@
 			);
 			name = "view-router-notification-service";
 			packageProductDependencies = (
+				C08E00000000000000000005 /* ViewRouterCore */,
 			);
 			productName = "view-router-notification-service";
 			productReference = 9EAF1FC230E1F3020066DCBB /* view-router-notification-service.appex */;
@@ -163,6 +183,29 @@
 			productName = "view-router-client";
 			productReference = 9EED01F430C658C900BB7A44 /* view-router-client.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C08E10000000000000000005 /* view-router-notification-service-tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C08E10000000000000000008 /* Build configuration list for PBXNativeTarget "view-router-notification-service-tests" */;
+			buildPhases = (
+				C08E10000000000000000009 /* Sources */,
+				C08E10000000000000000007 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				9EAF1FC330E1F3020066DCBB /* view-router-notification-service */,
+				C08E10000000000000000006 /* view-router-notification-service-tests */,
+			);
+			name = "view-router-notification-service-tests";
+			packageProductDependencies = (
+				C08E10000000000000000002 /* ViewRouterCore */,
+			);
+			productName = "view-router-notification-service-tests";
+			productReference = C08E10000000000000000003 /* view-router-notification-service-tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -199,6 +242,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				C08E10000000000000000005 /* view-router-notification-service-tests */,
 				9EED01F330C658C900BB7A44 /* view-router-client */,
 				9EAF1FC130E1F3020066DCBB /* view-router-notification-service */,
 			);
@@ -260,6 +304,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C08E10000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -274,6 +325,8 @@
 		9EAF1FCB30E1F3020066DCBB /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "view-router-notification-service/view-router-notification-service.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9JTFXT4CWH;
@@ -281,12 +334,13 @@
 				INFOPLIST_FILE = "view-router-notification-service/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "view-router-notification-service";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.view-router-notification-service";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -302,6 +356,8 @@
 		9EAF1FCC30E1F3020066DCBB /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "view-router-notification-service/view-router-notification-service.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9JTFXT4CWH;
@@ -309,12 +365,13 @@
 				INFOPLIST_FILE = "view-router-notification-service/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "view-router-notification-service";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.view-router-notification-service";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -522,6 +579,34 @@
 			};
 			name = Release;
 		};
+		C08E1000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9JTFXT4CWH;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.notification-service-tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C08E1000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9JTFXT4CWH;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.notification-service-tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -552,6 +637,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C08E10000000000000000008 /* Build configuration list for PBXNativeTarget "view-router-notification-service-tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C08E1000000000000000000A /* Debug */,
+				C08E1000000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -563,6 +657,16 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		C08E00000000000000000003 /* ViewRouterCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */;
+			productName = ViewRouterCore;
+		};
+		C08E00000000000000000005 /* ViewRouterCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */;
+			productName = ViewRouterCore;
+		};
+		C08E10000000000000000002 /* ViewRouterCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */;
 			productName = ViewRouterCore;
