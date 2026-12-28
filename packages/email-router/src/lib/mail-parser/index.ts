@@ -13,7 +13,11 @@ export const parseEmail: MailParser = Result.fn({
   try: async (raw: ReadableStream<Uint8Array>) => {
     const parsed = await PostalMime.parse(raw)
 
-    verifyEmailAuthentication(parsed.headers)
+    const authentication = verifyEmailAuthentication(parsed.headers)
+
+    if (Result.isFailure(authentication)) {
+      throw authentication.error
+    }
 
     const from = parsed.from?.address
     if (from === undefined) {
