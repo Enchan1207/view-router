@@ -286,6 +286,18 @@ importers:
 
   packages/email-router:
     dependencies:
+      '@lacspace/mail-auth':
+        specifier: ^1.1.1
+        version: 1.1.1
+      '@view-router/database':
+        specifier: workspace:*
+        version: link:../database
+      '@view-router/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@view-router/foundation':
+        specifier: workspace:*
+        version: link:../foundation
       postal-mime:
         specifier: ^4.2.1
         version: 4.2.1
@@ -1127,6 +1139,10 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@lacspace/mail-auth@1.1.1':
+    resolution: {integrity: sha512-EBK6IlGfZIUr9v/Lpg6IWJVFcJabjPIlrYwHC2iyw2x2ZlmVR42hk2Z3PdeDjTDt+GG3a9gc7iGizSfPLy1FCw==}
+    engines: {node: '>=18'}
 
   '@libsql/client@0.18.0':
     resolution: {integrity: sha512-zMCCo58vv7w27j7+cnt/GW+X6/Rih6cHZ86PKi0AxCMOqMfrVgG9OZ5lW2bDMJhSeOjsv2szH2nJF3A9l36UmA==}
@@ -3397,6 +3413,8 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@lacspace/mail-auth@1.1.1': {}
 
   '@libsql/client@0.18.0':
     dependencies:
