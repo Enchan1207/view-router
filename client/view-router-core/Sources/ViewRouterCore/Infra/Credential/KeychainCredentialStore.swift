@@ -9,11 +9,13 @@ public nonisolated struct KeychainError: Error {
 
 public nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sendable {
   private let service: String
+  private let accessGroup: String
   private let logger: Logger
   private let queue = DispatchQueue(label: "me.enchan.view-router-client.keychain")
 
-  public init(service: String, logger: Logger) {
+  public init(service: String, accessGroup: String, logger: Logger) {
     self.service = service
+    self.accessGroup = accessGroup
     self.logger = logger
   }
 
@@ -21,6 +23,7 @@ public nonisolated final class KeychainCredentialStore: CredentialStore, @unchec
     [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: service,
+      kSecAttrAccessGroup as String: accessGroup,
       kSecAttrAccount as String: "device-access-token"
     ]
   }
@@ -64,7 +67,7 @@ public nonisolated final class KeychainCredentialStore: CredentialStore, @unchec
 
       let attributes: [String: Any] = [
         kSecValueData as String: Data(accessToken.utf8),
-        kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
       ]
 
       var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
