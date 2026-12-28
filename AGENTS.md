@@ -1,13 +1,33 @@
 # AGENTS.md
 
+このプロジェクトは以下の構造からなる:
+
+- Cloudflare Worker
+  - packages/email-router:
+    - Email Routing Rule により起動
+    - 取引履歴の情報をパースして保存する
+    - システムに登録されたデバイスへプッシュ通知を配信する
+  - packages/api:
+    - カスタムドメインにてインターネットへ公開
+    - クライアントアプリがシステムとやり取りするための基盤を提供する
+- iOS App
+  - client:
+    - SwiftUIアプリケーション
+    - apiを呼び出してデバイスの登録や取引履歴の参照などの機能をユーザへ提供する
+    - プッシュ通知を受け取るための枠であり、システムへアクセスするクライアントでもある
+
 ## Rules
 
-### Package dependencies
+### TypeScript project
+
+TSプロジェクトを操作する際は以下のルールに従う
+
+#### Package Dependencies
 
 - 常にpnpmを使う
 - 共通で利用するパッケージは workspace rootに配置する
 
-### Task
+#### Task
 
 実装タスクの終了後は以下の処理を行う
 
@@ -16,3 +36,13 @@
   - インテグレーションテストの実行にあたっては権限昇格後に実行する
 
 これらが正常終了することを確認し、問題があれば修正する
+
+### SwiftUI Application
+
+SwiftUIプロジェクトを操作する際は以下のルールに従う
+
+#### Task
+
+実装タスクの終了後は以下の処理を行う
+
+- 対象のファイルに対し `swift format` を利用してフォーマットをかける
