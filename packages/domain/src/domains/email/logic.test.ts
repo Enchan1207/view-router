@@ -8,9 +8,13 @@ import { createTransactionFromEmail } from './logic'
 describe('createTransactionFromEmail', () => {
   const now = dayjs.utc('2026-12-28T05:00:00Z').timestamp()
   const body = [
-    'ご利用日時：2026/12/28 12:34',
-    'ご利用金額：1,234円',
-    'ご利用先：テスト店舗',
+    'ご利用カード \u00A0：テストカード',
+    '',
+    '・ 利用者 \u3000\u3000：本人会員',
+    '・ 利用日時 \u3000：2026/12/28 12:34:56',
+    '・ 利用種別 \u3000：店舗',
+    '・ 利用金額 \u3000：1,234円',
+    '・ 利用加盟店 ：テスト店舗',
   ].join('\n')
 
   test.each(['\n', '\r\n'])(
@@ -25,7 +29,7 @@ describe('createTransactionFromEmail', () => {
 
       expect(actual.value).toStrictEqual({
         id: expect.any(String),
-        usedAt: dayjs.utc('2026-12-28T03:34:00Z').timestamp(),
+        usedAt: dayjs.utc('2026-12-28T03:34:56Z').timestamp(),
         amount: 1234,
         merchantName: 'テスト店舗',
         createdAt: now,
@@ -36,15 +40,15 @@ describe('createTransactionFromEmail', () => {
   test.each([
     {
       name: '利用日時がない',
-      body: body.replace('ご利用日時：2026/12/28 12:34\n', ''),
+      body: body.replace('・ 利用日時 \u3000：2026/12/28 12:34:56\n', ''),
     },
     {
       name: '利用金額がない',
-      body: body.replace('ご利用金額：1,234円\n', ''),
+      body: body.replace('・ 利用金額 \u3000：1,234円\n', ''),
     },
     {
       name: '利用先がない',
-      body: body.replace('ご利用先：テスト店舗', ''),
+      body: body.replace('・ 利用加盟店 ：テスト店舗', ''),
     },
     {
       name: '利用先が空白だけ',
@@ -53,6 +57,10 @@ describe('createTransactionFromEmail', () => {
     {
       name: '利用日時が存在しない日付',
       body: body.replace('2026/12/28', '2026/02/30'),
+    },
+    {
+      name: '利用日時の秒が不正',
+      body: body.replace('12:34:56', '12:34:60'),
     },
     {
       name: '利用金額が安全な整数の範囲外',

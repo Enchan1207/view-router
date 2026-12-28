@@ -7,10 +7,6 @@ import { createTransactionId } from '../transaction'
 import type { ParsedEmail } from '.'
 import { TransactionExtractionError } from './errors'
 
-// 仮の文面。実際の利用通知メールを確認して抽出規則を調整する。
-// ご利用日時：2026/12/28 12:34
-// ご利用金額：1,234円
-// ご利用先：テスト店舗
 export const createTransactionFromEmail =
   (now: Timestamp) =>
   (
@@ -18,16 +14,17 @@ export const createTransactionFromEmail =
   ): Result.Result<Transaction, TransactionExtractionError> => {
     const { body } = mail
     const usedAtText =
-      /^ご利用日時[\t ]*[:：][\t ]*(?<usedAt>\d{4}\/\d{2}\/\d{2} \d{2}:\d{2})[\t ]*\r?$/mu.exec(
+      /^[^\S\r\n]*・[^\S\r\n]*利用日時[^\S\r\n]*[:：][^\S\r\n]*(?<usedAt>\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2})[^\S\r\n]*\r?$/mu.exec(
         body,
       )?.groups?.['usedAt']
     const amountText =
-      /^ご利用金額[\t ]*[:：][\t ]*(?<amount>\d+(?:,\d{3})*)[\t ]*円[\t ]*\r?$/mu.exec(
+      /^[^\S\r\n]*・[^\S\r\n]*利用金額[^\S\r\n]*[:：][^\S\r\n]*(?<amount>\d+(?:,\d{3})*)[^\S\r\n]*円[^\S\r\n]*\r?$/mu.exec(
         body,
       )?.groups?.['amount']
-    const merchantName = /^ご利用先[\t ]*[:：][\t ]*(?<merchantName>.+)\r?$/mu
-      .exec(body)
-      ?.groups?.['merchantName']?.trim()
+    const merchantName =
+      /^[^\S\r\n]*・[^\S\r\n]*利用加盟店[^\S\r\n]*[:：][^\S\r\n]*(?<merchantName>.+)\r?$/mu
+        .exec(body)
+        ?.groups?.['merchantName']?.trim()
 
     if (
       usedAtText === undefined ||
@@ -43,7 +40,10 @@ export const createTransactionFromEmail =
     }
 
     const usedAt = dayjs.utc(usedAtText.replaceAll('/', '-').replace(' ', 'T'))
-    if (!usedAt.isValid() || usedAt.format('YYYY/MM/DD HH:mm') !== usedAtText) {
+    if (
+      !usedAt.isValid() ||
+      usedAt.format('YYYY/MM/DD HH:mm:ss') !== usedAtText
+    ) {
       return Result.fail(new TransactionExtractionError('利用日時が不正です'))
     }
 

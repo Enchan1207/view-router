@@ -24,9 +24,9 @@ describe('createHandleEmailWorkflow', () => {
             from: 'notice@example.com',
             subject: 'ご利用通知',
             body: [
-              'ご利用日時：2026/12/28 12:34',
-              'ご利用金額：1,234円',
-              'ご利用先：テスト店舗',
+              '・ 利用日時 \u3000：2026/12/28 12:34:56',
+              '・ 利用金額 \u3000：1,234円',
+              '・ 利用加盟店 ：テスト店舗',
             ].join('\n'),
           }),
         ),
@@ -38,7 +38,7 @@ describe('createHandleEmailWorkflow', () => {
 
     const expected = {
       id: expect.any(String),
-      usedAt: dayjs.utc('2026-12-28T03:34:00Z').timestamp(),
+      usedAt: dayjs.utc('2026-12-28T03:34:56Z').timestamp(),
       amount: 1234,
       merchantName: 'テスト店舗',
       createdAt: now,
