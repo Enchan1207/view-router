@@ -1,9 +1,13 @@
 import Foundation
 
-struct APIRegistrationStore: RegistrationStore {
-  let api: APIClient
+public struct APIRegistrationStore: RegistrationStore {
+  private let api: APIClient
 
-  func start() async throws -> PendingRegistration {
+  public init(api: APIClient) {
+    self.api = api
+  }
+
+  public func start() async throws -> PendingRegistration {
     struct Response: Decodable {
       struct Registration: Decodable {
         let token: String
@@ -34,7 +38,7 @@ struct APIRegistrationStore: RegistrationStore {
     )
   }
 
-  func get(token: String) async throws -> RegistrationStatus {
+  public func get(token: String) async throws -> RegistrationStatus {
     struct Response: Decodable {
       enum State: String, Decodable {
         case pending
@@ -66,7 +70,7 @@ struct APIRegistrationStore: RegistrationStore {
     }
   }
 
-  func complete(token: String) async throws -> DeviceCredentials {
+  public func complete(token: String) async throws -> DeviceCredentials {
     struct Response: Decodable {
       let deviceId: String
       let accessToken: String

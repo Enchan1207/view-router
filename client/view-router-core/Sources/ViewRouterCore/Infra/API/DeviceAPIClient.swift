@@ -1,14 +1,24 @@
-enum DeviceAPIError: Error {
+public enum DeviceAPIError: Error {
   case missingCredentials
 }
 
 @MainActor
-struct DeviceAPIClient {
-  let api: APIClient
-  let credential: @MainActor () async throws -> String
-  let onUnauthorized: @MainActor (String) async -> Void
+public struct DeviceAPIClient {
+  private let api: APIClient
+  private let credential: @MainActor () async throws -> String
+  private let onUnauthorized: @MainActor (String) async -> Void
 
-  func request<Response: Decodable>(
+  public init(
+    api: APIClient,
+    credential: @escaping @MainActor () async throws -> String,
+    onUnauthorized: @escaping @MainActor (String) async -> Void
+  ) {
+    self.api = api
+    self.credential = credential
+    self.onUnauthorized = onUnauthorized
+  }
+
+  public func request<Response: Decodable>(
     path: String,
     method: HTTPMethod,
     query: (any Encodable)? = nil,
@@ -26,7 +36,7 @@ struct DeviceAPIClient {
     return result
   }
 
-  func request(
+  public func request(
     path: String,
     method: HTTPMethod,
     query: (any Encodable)? = nil,

@@ -3,7 +3,7 @@ import Dispatch
 import Foundation
 import OSLog
 
-enum HTTPMethod: String {
+public enum HTTPMethod: String {
   case get = "GET"
   case post = "POST"
   case put = "PUT"
@@ -11,21 +11,21 @@ enum HTTPMethod: String {
   case delete = "DELETE"
 }
 
-struct HTTPError: Error {
-  let statusCode: Int
+public struct HTTPError: Error {
+  public let statusCode: Int
 }
 
-enum APIError: Error {
+public enum APIError: Error {
   case invalidResponse
   case invalidQuery
 }
 
-struct APIClient {
+public struct APIClient {
   private let baseURL: URL
   private let session: URLSession
   private let logger: Logger
 
-  init(
+  public init(
     baseURL: URL,
     logger: Logger,
     session: URLSession = .shared
@@ -35,7 +35,7 @@ struct APIClient {
     self.logger = logger
   }
 
-  func request<Response: Decodable>(
+  public func request<Response: Decodable>(
     path: String,
     method: HTTPMethod,
     authorization: APIAuthorization,
@@ -72,7 +72,7 @@ struct APIClient {
     }
   }
 
-  func request(
+  public func request(
     path: String,
     method: HTTPMethod,
     authorization: APIAuthorization,

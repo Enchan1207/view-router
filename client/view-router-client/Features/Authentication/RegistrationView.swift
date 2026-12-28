@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import ViewRouterCore
 
 struct RegistrationView: View {
   @Environment(\.scenePhase) private var scenePhase

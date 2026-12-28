@@ -3,16 +3,16 @@ import Foundation
 import OSLog
 import Security
 
-nonisolated struct KeychainError: Error {
-  let status: OSStatus
+public nonisolated struct KeychainError: Error {
+  public let status: OSStatus
 }
 
-nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sendable {
-  let service: String
+public nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sendable {
+  private let service: String
   private let logger: Logger
   private let queue = DispatchQueue(label: "me.enchan.view-router-client.keychain")
 
-  init(service: String, logger: Logger) {
+  public init(service: String, logger: Logger) {
     self.service = service
     self.logger = logger
   }
@@ -25,7 +25,7 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
     ]
   }
 
-  func load() async throws -> String? {
+  public func load() async throws -> String? {
     try await run { [self] in
       var query = self.query
       query[kSecReturnData as String] = true
@@ -55,7 +55,7 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
     }
   }
 
-  func save(accessToken: String) async throws {
+  public func save(accessToken: String) async throws {
     try await run { [self] in
       guard !accessToken.isEmpty else {
         logger.error("Keychain save failed: status=\(errSecParam, privacy: .public)")
@@ -81,7 +81,7 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
     }
   }
 
-  func delete() async throws {
+  public func delete() async throws {
     try await run { [self] in
       let status = SecItemDelete(query as CFDictionary)
 

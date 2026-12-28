@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SwiftUI
+import ViewRouterCore
 
 @main
 struct ClientApp: App {
