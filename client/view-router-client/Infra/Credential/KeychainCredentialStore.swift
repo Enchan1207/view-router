@@ -28,7 +28,7 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
     [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: service,
-      kSecAttrAccount as String: "device-access-token",
+      kSecAttrAccount as String: "device-access-token"
     ]
   }
 
@@ -77,7 +77,7 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
 
       let attributes: [String: Any] = [
         kSecValueData as String: Data(accessToken.utf8),
-        kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+        kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
       ]
 
       var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)

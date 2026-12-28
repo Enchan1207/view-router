@@ -68,6 +68,7 @@
 				9EED01F030C658C900BB7A44 /* Sources */,
 				9EED01F130C658C900BB7A44 /* Frameworks */,
 				9EED01F230C658C900BB7A44 /* Resources */,
+				9EAF1F7430E1E4640066DCBB /* Run Lint */,
 			);
 			buildRules = (
 			);
@@ -126,6 +127,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		9EAF1F7430E1E4640066DCBB /* Run Lint */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Run Lint";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/zsh;
+			shellScript = "export PATH=\"/opt/homebrew/bin:$PATH\"\n\nif command -v swiftlint >/dev/null 2>&1; then\n    if [ \"${CI:-}\" = \"true\" ]; then\n        swiftlint lint --strict\n    else\n        swiftlint lint\n    fi\nelse\n    if [ \"${CI:-}\" = \"true\" ]; then\n        echo \"error: SwiftLint is not installed\"\n        exit 1\n    fi\n    echo \"warning: SwiftLint is not installed\"\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9EED01F030C658C900BB7A44 /* Sources */ = {
@@ -269,6 +293,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9JTFXT4CWH;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "view-router-client/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "VIEW router";
@@ -305,6 +330,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9JTFXT4CWH;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "view-router-client/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "VIEW router";
