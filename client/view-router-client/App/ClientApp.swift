@@ -26,7 +26,11 @@ struct ClientApp: App {
       credentialStore: credentialStore,
       logger: Logger(subsystem: subsystem, category: "session")
     )
-    let deviceAPI = DeviceAPIClient(api: api, session: deviceSession)
+    let deviceAPI = DeviceAPIClient(
+      api: api,
+      credential: deviceSession.credential,
+      onUnauthorized: deviceSession.invalidate
+    )
     let deviceStore = APIDeviceStore(api: deviceAPI)
     self.deviceStore = deviceStore
 

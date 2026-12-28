@@ -8,16 +8,9 @@ nonisolated struct KeychainError: Error {
 }
 
 nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sendable {
-  private enum Cache {
-    case unloaded
-    case loaded(String?)
-  }
-
   let service: String
   private let logger: Logger
   private let queue = DispatchQueue(label: "me.enchan.view-router-client.keychain")
-  // キャッシュへのアクセスはすべて専用の直列キューで行う。
-  private var cache: Cache = .unloaded
 
   init(service: String, logger: Logger) {
     self.service = service
@@ -34,10 +27,6 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
 
   func load() async throws -> String? {
     try await run { [self] in
-      if case .loaded(let token) = cache {
-        return token
-      }
-
       var query = self.query
       query[kSecReturnData as String] = true
       query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -46,7 +35,6 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
 
       let status = SecItemCopyMatching(query as CFDictionary, &result)
       if status == errSecItemNotFound {
-        cache = .loaded(nil)
         return nil
       }
 
@@ -63,7 +51,6 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
         throw KeychainError(status: errSecDecode)
       }
 
-      cache = .loaded(token)
       return token
     }
   }
@@ -91,8 +78,6 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
         logger.error("Keychain save failed: status=\(status, privacy: .public)")
         throw KeychainError(status: status)
       }
-
-      cache = .loaded(accessToken)
     }
   }
 
@@ -104,8 +89,6 @@ nonisolated final class KeychainCredentialStore: CredentialStore, @unchecked Sen
         logger.error("Keychain delete failed: status=\(status, privacy: .public)")
         throw KeychainError(status: status)
       }
-
-      cache = .loaded(nil)
     }
   }
 
