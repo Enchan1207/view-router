@@ -5,13 +5,27 @@ import { Result } from '@view-router/foundation/result'
 import type { Transaction } from '../transaction'
 import { createTransactionId } from '../transaction'
 import type { ParsedEmail } from '.'
-import { TransactionExtractionError } from './errors'
+import {
+  EmailSenderNotAllowedError,
+  TransactionExtractionError,
+} from './errors'
+
+const allowedFrom = 'viewcard@mail.viewsnet.jp'
 
 export const createTransactionFromEmail =
   (now: Timestamp) =>
   (
     mail: ParsedEmail,
-  ): Result.Result<Transaction, TransactionExtractionError> => {
+  ): Result.Result<
+    Transaction,
+    EmailSenderNotAllowedError | TransactionExtractionError
+  > => {
+    if (mail.from !== allowedFrom) {
+      return Result.fail(
+        new EmailSenderNotAllowedError('許可されていない送信元です'),
+      )
+    }
+
     const { body } = mail
     const usedAtText =
       /^[^\S\r\n]*・[^\S\r\n]*利用日時[^\S\r\n]*[:：][^\S\r\n]*(?<usedAt>\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2})[^\S\r\n]*\r?$/mu.exec(

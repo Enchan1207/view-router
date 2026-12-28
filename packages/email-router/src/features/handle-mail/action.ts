@@ -1,4 +1,7 @@
-import { TransactionExtractionError } from '@view-router/domain/email/errors'
+import {
+  EmailSenderNotAllowedError,
+  TransactionExtractionError,
+} from '@view-router/domain/email/errors'
 import { dayjs } from '@view-router/foundation/date'
 import type { Logger } from '@view-router/foundation/logger'
 import { Result } from '@view-router/foundation/result'
@@ -47,6 +50,7 @@ export const createEmailHandler =
           match(error)
             .with(
               P.instanceOf(EmailParseError),
+              P.instanceOf(EmailSenderNotAllowedError),
               P.instanceOf(TransactionExtractionError),
               () => Result.succeed(undefined),
             )

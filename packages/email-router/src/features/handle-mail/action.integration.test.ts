@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 
 import { transactionsTable } from '@view-router/database/tables/transactions'
-import { TransactionExtractionError } from '@view-router/domain/email/errors'
+import {
+  EmailSenderNotAllowedError,
+  TransactionExtractionError,
+} from '@view-router/domain/email/errors'
 import { dayjs, toDate } from '@view-router/foundation/date'
 import { env } from 'cloudflare:workers'
 import { drizzle } from 'drizzle-orm/d1'
@@ -95,9 +98,17 @@ describe('createEmailHandler', () => {
 
   describe.each([
     {
+      name: '許可されていない送信元のメール',
+      fixture: transactionNotificationEmail.replace(
+        'viewcard@mail.viewsnet.jp',
+        'other@example.com',
+      ),
+      errorType: EmailSenderNotAllowedError,
+    },
+    {
       name: '取引情報のないメール',
       fixture: [
-        'From: friend@example.com',
+        'From: viewcard@mail.viewsnet.jp',
         'Subject: こんにちは',
         'Content-Type: text/plain; charset=utf-8',
         '',

@@ -21,7 +21,7 @@ describe('createHandleEmailWorkflow', () => {
       parseMail: () =>
         Promise.resolve(
           Result.succeed({
-            from: 'notice@example.com',
+            from: 'viewcard@mail.viewsnet.jp',
             subject: 'ご利用通知',
             body: [
               '・ 利用日時 \u3000：2026/12/28 12:34:56',
@@ -76,7 +76,7 @@ describe('createHandleEmailWorkflow', () => {
       parseMail: () =>
         Promise.resolve(
           Result.succeed({
-            from: 'friend@example.com',
+            from: 'viewcard@mail.viewsnet.jp',
             subject: 'こんにちは',
             body: 'これは取引通知ではありません',
           }),

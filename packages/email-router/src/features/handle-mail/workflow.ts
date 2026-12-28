@@ -1,5 +1,8 @@
 import type { ParsedEmail } from '@view-router/domain/email'
-import type { TransactionExtractionError } from '@view-router/domain/email/errors'
+import type {
+  EmailSenderNotAllowedError,
+  TransactionExtractionError,
+} from '@view-router/domain/email/errors'
 import { createTransactionFromEmail } from '@view-router/domain/email/logic'
 import type { Transaction } from '@view-router/domain/transaction'
 import type { Timestamp } from '@view-router/foundation/date'
@@ -64,7 +67,10 @@ const parseMail =
 
 const createTransaction = (
   command: MailParsed,
-): Result.Result<TransactionCreated, TransactionExtractionError> =>
+): Result.Result<
+  TransactionCreated,
+  EmailSenderNotAllowedError | TransactionExtractionError
+> =>
   Result.pipe(
     createTransactionFromEmail(command.context.now)(command.input.mail),
     Result.map((transaction) => ({
@@ -92,7 +98,7 @@ export const createHandleEmailWorkflow =
     command: HandleEmailCommand,
   ): Result.ResultAsync<
     EmailHandledEvent,
-    EmailParseError | TransactionExtractionError
+    EmailParseError | EmailSenderNotAllowedError | TransactionExtractionError
   > =>
     Result.pipe(
       Result.succeed(command),
