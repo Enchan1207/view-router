@@ -11,6 +11,13 @@
 		C08E00000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E00000000000000000003 /* ViewRouterCore */; };
 		C08E00000000000000000004 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E00000000000000000005 /* ViewRouterCore */; };
 		C08E10000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E10000000000000000002 /* ViewRouterCore */; };
+		C08E20000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E20000000000000000002 /* ViewRouterCore */; };
+		C08E40000000000000000000 /* DeviceSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000000 /* DeviceSession.swift */; };
+		C08E40000000000000000001 /* SessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000001 /* SessionModel.swift */; };
+		C08E40000000000000000002 /* SessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000002 /* SessionState.swift */; };
+		C08E40000000000000000003 /* RegistrationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000003 /* RegistrationModel.swift */; };
+		C08E40000000000000000004 /* RegistrationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000004 /* RegistrationState.swift */; };
+		C08E40000000000000000005 /* TransactionListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08E30000000000000000005 /* TransactionListModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +48,13 @@
 		9EAF1FC230E1F3020066DCBB /* view-router-notification-service.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "view-router-notification-service.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9EED01F430C658C900BB7A44 /* view-router-client.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "view-router-client.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C08E10000000000000000003 /* view-router-notification-service-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = "view-router-notification-service-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C08E20000000000000000003 /* view-router-client-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = "view-router-client-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C08E30000000000000000000 /* DeviceSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/DeviceSession.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000001 /* SessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/SessionModel.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000002 /* SessionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/SessionState.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000003 /* RegistrationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/RegistrationModel.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000004 /* RegistrationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Authentication/RegistrationState.swift"; sourceTree = "<group>"; };
+		C08E30000000000000000005 /* TransactionListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "view-router-client/Features/Transaction/TransactionListModel.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -82,6 +96,11 @@
 			path = "view-router-notification-service-tests";
 			sourceTree = "<group>";
 		};
+		C08E20000000000000000006 /* view-router-client-tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "view-router-client-tests";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -109,6 +128,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C08E20000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C08E20000000000000000001 /* ViewRouterCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -118,6 +145,8 @@
 				9EED01F630C658C900BB7A44 /* view-router-client */,
 				9EAF1FC330E1F3020066DCBB /* view-router-notification-service */,
 				C08E10000000000000000006 /* view-router-notification-service-tests */,
+				C08E20000000000000000006 /* view-router-client-tests */,
+				C08E30000000000000000006 /* Client model sources */,
 				9EED01F530C658C900BB7A44 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -128,8 +157,22 @@
 				9EED01F430C658C900BB7A44 /* view-router-client.app */,
 				9EAF1FC230E1F3020066DCBB /* view-router-notification-service.appex */,
 				C08E10000000000000000003 /* view-router-notification-service-tests.xctest */,
+				C08E20000000000000000003 /* view-router-client-tests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		C08E30000000000000000006 /* Client model sources */ = {
+			isa = PBXGroup;
+			children = (
+				C08E30000000000000000000 /* DeviceSession.swift */,
+				C08E30000000000000000001 /* SessionModel.swift */,
+				C08E30000000000000000002 /* SessionState.swift */,
+				C08E30000000000000000003 /* RegistrationModel.swift */,
+				C08E30000000000000000004 /* RegistrationState.swift */,
+				C08E30000000000000000005 /* TransactionListModel.swift */,
+			);
+			name = "Client model sources";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -207,6 +250,28 @@
 			productReference = C08E10000000000000000003 /* view-router-notification-service-tests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		C08E20000000000000000005 /* view-router-client-tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C08E20000000000000000008 /* Build configuration list for PBXNativeTarget "view-router-client-tests" */;
+			buildPhases = (
+				C08E20000000000000000009 /* Sources */,
+				C08E20000000000000000007 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C08E20000000000000000006 /* view-router-client-tests */,
+			);
+			name = "view-router-client-tests";
+			packageProductDependencies = (
+				C08E20000000000000000002 /* ViewRouterCore */,
+			);
+			productName = "view-router-client-tests";
+			productReference = C08E20000000000000000003 /* view-router-client-tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -243,6 +308,7 @@
 			projectRoot = "";
 			targets = (
 				C08E10000000000000000005 /* view-router-notification-service-tests */,
+				C08E20000000000000000005 /* view-router-client-tests */,
 				9EED01F330C658C900BB7A44 /* view-router-client */,
 				9EAF1FC130E1F3020066DCBB /* view-router-notification-service */,
 			);
@@ -308,6 +374,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C08E20000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C08E40000000000000000000 /* DeviceSession.swift in Sources */,
+				C08E40000000000000000001 /* SessionModel.swift in Sources */,
+				C08E40000000000000000002 /* SessionState.swift in Sources */,
+				C08E40000000000000000003 /* RegistrationModel.swift in Sources */,
+				C08E40000000000000000004 /* RegistrationState.swift in Sources */,
+				C08E40000000000000000005 /* TransactionListModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -607,6 +686,40 @@
 			};
 			name = Release;
 		};
+		C08E2000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9JTFXT4CWH;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.client-tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C08E2000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9JTFXT4CWH;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "me.enchan.view-router-client.client-tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -646,6 +759,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C08E20000000000000000008 /* Build configuration list for PBXNativeTarget "view-router-client-tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C08E2000000000000000000A /* Debug */,
+				C08E2000000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -667,6 +789,11 @@
 			productName = ViewRouterCore;
 		};
 		C08E10000000000000000002 /* ViewRouterCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */;
+			productName = ViewRouterCore;
+		};
+		C08E20000000000000000002 /* ViewRouterCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */;
 			productName = ViewRouterCore;
