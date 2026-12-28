@@ -11,6 +11,7 @@ import { EmailParseError } from 'src/lib/mail-parser/errors'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { createEmailHandler } from './action'
+import transactionNotificationEmail from './fixtures/transaction-notification.eml?raw'
 
 describe('createEmailHandler', () => {
   const db = drizzle(env.D1)
@@ -26,16 +27,6 @@ describe('createEmailHandler', () => {
   })
 
   describe('正常系: 利用通知メール', () => {
-    const fixture = [
-      'From: Card Service <notice@example.com>',
-      'Subject: ご利用通知',
-      'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=utf-8',
-      '',
-      'ご利用日時：2026/12/28 12:34',
-      'ご利用金額：1,234円',
-      'ご利用先：テスト店舗',
-    ].join('\r\n')
     const infoCalls: unknown[][] = []
     const errorCalls: unknown[][] = []
     let stored: (typeof transactionsTable.$inferSelect)[]
@@ -56,7 +47,9 @@ describe('createEmailHandler', () => {
       })
       const raw = new ReadableStream<Uint8Array>({
         start(controller) {
-          controller.enqueue(new TextEncoder().encode(fixture))
+          controller.enqueue(
+            new TextEncoder().encode(transactionNotificationEmail),
+          )
           controller.close()
         },
       })
@@ -68,9 +61,9 @@ describe('createEmailHandler', () => {
       expect(stored).toStrictEqual([
         {
           id: expect.any(String),
-          used_at: toDate(dayjs.utc('2026-12-28T03:34:00Z').timestamp()),
+          used_at: toDate(dayjs.utc('2026-12-28T03:34:56Z').timestamp()),
           amount: 1234,
-          merchant_name: 'テスト店舗',
+          merchant_name: '国内加盟店',
           created_at: toDate(now),
         },
       ])
@@ -87,9 +80,9 @@ describe('createEmailHandler', () => {
             {
               transaction: {
                 id: transaction.id,
-                usedAt: dayjs.utc('2026-12-28T03:34:00Z').timestamp(),
+                usedAt: dayjs.utc('2026-12-28T03:34:56Z').timestamp(),
                 amount: 1234,
-                merchantName: 'テスト店舗',
+                merchantName: '国内加盟店',
                 createdAt: now,
               },
             },
@@ -169,15 +162,6 @@ describe('createEmailHandler', () => {
   })
 
   describe('異常系: 保存先テーブルが利用できない', () => {
-    const fixture = [
-      'From: notice@example.com',
-      'Subject: ご利用通知',
-      'Content-Type: text/plain; charset=utf-8',
-      '',
-      'ご利用日時：2026/12/28 12:34',
-      'ご利用金額：1,234円',
-      'ご利用先：保存失敗店舗',
-    ].join('\r\n')
     let actual: unknown
 
     beforeAll(async () => {
@@ -192,7 +176,9 @@ describe('createEmailHandler', () => {
       })
       const raw = new ReadableStream<Uint8Array>({
         start(controller) {
-          controller.enqueue(new TextEncoder().encode(fixture))
+          controller.enqueue(
+            new TextEncoder().encode(transactionNotificationEmail),
+          )
           controller.close()
         },
       })

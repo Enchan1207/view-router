@@ -1,4 +1,5 @@
 /// <reference types="@cloudflare/vitest-plugin/types" />
+/// <reference types="vite/client" />
 
 import type { D1Migration } from 'cloudflare:test'
 
