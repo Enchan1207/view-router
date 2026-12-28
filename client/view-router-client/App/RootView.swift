@@ -1,5 +1,6 @@
 import OSLog
 import SwiftUI
+import ViewRouterCore
 
 struct RootView: View {
   @Environment(SessionModel.self) private var session

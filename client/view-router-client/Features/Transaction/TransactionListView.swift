@@ -1,4 +1,5 @@
 import SwiftUI
+import ViewRouterCore
 
 struct TransactionListView: View {
   @Environment(\.scenePhase) private var scenePhase
@@ -8,7 +9,7 @@ struct TransactionListView: View {
     _model = State(initialValue: model)
   }
 
-  private var sections: [(date: Date, items: [Transaction])] {
+  private var sections: [(date: Date, items: [ViewRouterCore.Transaction])] {
     let grouped = Dictionary(grouping: model.items) {
       Calendar.current.startOfDay(for: $0.usedAt)
     }

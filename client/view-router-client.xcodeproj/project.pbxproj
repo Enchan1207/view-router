@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		9EAF1FC930E1F3020066DCBB /* view-router-notification-service.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9EAF1FC230E1F3020066DCBB /* view-router-notification-service.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C08E00000000000000000001 /* ViewRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = C08E00000000000000000003 /* ViewRouterCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +88,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C08E00000000000000000001 /* ViewRouterCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -156,6 +158,7 @@
 			);
 			name = "view-router-client";
 			packageProductDependencies = (
+				C08E00000000000000000003 /* ViewRouterCore */,
 			);
 			productName = "view-router-client";
 			productReference = 9EED01F430C658C900BB7A44 /* view-router-client.app */;
@@ -188,6 +191,9 @@
 			);
 			mainGroup = 9EED01EB30C658C900BB7A44;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9EED01F530C658C900BB7A44 /* Products */;
 			projectDirPath = "";
@@ -461,7 +467,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -498,7 +504,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -547,6 +553,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "view-router-core";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C08E00000000000000000003 /* ViewRouterCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C08E00000000000000000002 /* XCLocalSwiftPackageReference "view-router-core" */;
+			productName = ViewRouterCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 9EED01EC30C658C900BB7A44 /* Project object */;
 }

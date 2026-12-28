@@ -29,6 +29,10 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     steps:
       - uses: actions/checkout@v6
+      - name: Install SwiftLint
+        run: |
+          brew install swiftlint
+          swiftlint version
       - name: Build for iOS Simulator
         run: >-
           xcodebuild build

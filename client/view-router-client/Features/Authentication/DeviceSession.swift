@@ -1,5 +1,6 @@
 import OSLog
 import Observation
+import ViewRouterCore
 
 @MainActor
 @Observable

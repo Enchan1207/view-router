@@ -3,7 +3,7 @@ import Dispatch
 import Foundation
 import OSLog
 
-enum HTTPMethod: String {
+public enum HTTPMethod: String {
   case get = "GET"
   case post = "POST"
   case put = "PUT"
@@ -11,21 +11,21 @@ enum HTTPMethod: String {
   case delete = "DELETE"
 }
 
-struct HTTPError: Error {
-  let statusCode: Int
+public struct HTTPError: Error {
+  public let statusCode: Int
 }
 
-enum APIError: Error {
+public enum APIError: Error {
   case invalidResponse
   case invalidQuery
 }
 
-struct APIClient {
+public struct APIClient {
   private let baseURL: URL
   private let session: URLSession
   private let logger: Logger
 
-  init(
+  public init(
     baseURL: URL,
     logger: Logger,
     session: URLSession = .shared
@@ -35,7 +35,7 @@ struct APIClient {
     self.logger = logger
   }
 
-  func request<Response: Decodable>(
+  public func request<Response: Decodable>(
     path: String,
     method: HTTPMethod,
     authorization: APIAuthorization,
@@ -60,7 +60,10 @@ struct APIClient {
       } catch {
         let errorType = String(reflecting: type(of: error))
         logger.error(
-          "HTTP response decode failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), error=\(errorType, privacy: .public)"
+          """
+          HTTP response decode failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), \
+          error=\(errorType, privacy: .public)
+          """
         )
         throw error
       }
@@ -69,7 +72,7 @@ struct APIClient {
     }
   }
 
-  func request(
+  public func request(
     path: String,
     method: HTTPMethod,
     authorization: APIAuthorization,
@@ -124,7 +127,10 @@ struct APIClient {
       let elapsed = (DispatchTime.now().uptimeNanoseconds - startedAt.uptimeNanoseconds) / 1_000_000
       logger.log(
         level: response.statusCode >= 500 ? .error : .debug,
-        "HTTP response: \(method.rawValue, privacy: .public) \(path, privacy: .private), status=\(response.statusCode, privacy: .public), elapsed_ms=\(elapsed, privacy: .public)"
+        """
+        HTTP response: \(method.rawValue, privacy: .public) \(path, privacy: .private), \
+        status=\(response.statusCode, privacy: .public), elapsed_ms=\(elapsed, privacy: .public)
+        """
       )
 
       guard (200..<300).contains(response.statusCode) else {
@@ -141,7 +147,10 @@ struct APIClient {
         let errorType = String(reflecting: type(of: error))
         let code = (error as NSError).code
         logger.error(
-          "HTTP request failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), error=\(errorType, privacy: .public), code=\(code, privacy: .public)"
+          """
+          HTTP request failed: \(method.rawValue, privacy: .public) \(path, privacy: .private), \
+          error=\(errorType, privacy: .public), code=\(code, privacy: .public)
+          """
         )
       }
       throw error

@@ -1,9 +1,13 @@
 import Foundation
 
-struct APIDeviceStore: DeviceStore {
-  let api: DeviceAPIClient
+public struct APIDeviceStore: DeviceStore {
+  private let api: DeviceAPIClient
 
-  func get() async throws -> Device {
+  public init(api: DeviceAPIClient) {
+    self.api = api
+  }
+
+  public func get() async throws -> Device {
     struct Response: Decodable {
       let id: String
       let createdAt: Date
@@ -36,7 +40,7 @@ struct APIDeviceStore: DeviceStore {
     }
   }
 
-  func putAPNsToken(apnsToken: String) async throws {
+  public func putAPNsToken(apnsToken: String) async throws {
     struct Body: Encodable {
       let token: String
     }
