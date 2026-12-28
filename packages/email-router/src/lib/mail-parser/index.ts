@@ -2,6 +2,7 @@ import type { ParsedEmail } from '@view-router/domain/email'
 import { Result } from '@view-router/foundation/result'
 import PostalMime from 'postal-mime'
 
+import { verifyEmailAuthentication } from './authentication'
 import { EmailParseError } from './errors'
 
 export type MailParser = (
@@ -11,6 +12,8 @@ export type MailParser = (
 export const parseEmail: MailParser = Result.fn({
   try: async (raw: ReadableStream<Uint8Array>) => {
     const parsed = await PostalMime.parse(raw)
+
+    verifyEmailAuthentication(parsed.headers)
 
     const from = parsed.from?.address
     if (from === undefined) {

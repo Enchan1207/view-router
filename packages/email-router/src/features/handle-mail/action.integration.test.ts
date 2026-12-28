@@ -10,7 +10,10 @@ import { env } from 'cloudflare:workers'
 import { drizzle } from 'drizzle-orm/d1'
 import { ActionUnexpectedError } from 'src/lib/errors/action'
 import { RepositoryUnexpectedError } from 'src/lib/errors/repository'
-import { EmailParseError } from 'src/lib/mail-parser/errors'
+import {
+  EmailAuthenticationError,
+  EmailParseError,
+} from 'src/lib/mail-parser/errors'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { createEmailHandler } from './action'
@@ -98,6 +101,29 @@ describe('createEmailHandler', () => {
 
   describe.each([
     {
+      name: '認証結果がないメール',
+      fixture: transactionNotificationEmail.replace(
+        /^Authentication-Results:[^\r\n]*\r?\n/u,
+        '',
+      ),
+      errorType: EmailAuthenticationError,
+    },
+    {
+      name: 'DMARC 認証に失敗したメール',
+      fixture: transactionNotificationEmail.replace('dmarc=pass', 'dmarc=fail'),
+      errorType: EmailAuthenticationError,
+    },
+    {
+      name: 'Cloudflare 以外の認証結果が先頭にあるメール',
+      fixture: `Authentication-Results: other.example; dmarc=pass\r\n${transactionNotificationEmail}`,
+      errorType: EmailAuthenticationError,
+    },
+    {
+      name: '先頭の認証失敗後に合格結果があるメール',
+      fixture: `Authentication-Results: mx.cloudflare.net; dmarc=fail\r\n${transactionNotificationEmail}`,
+      errorType: EmailAuthenticationError,
+    },
+    {
       name: '許可されていない送信元のメール',
       fixture: transactionNotificationEmail.replace(
         'viewcard@mail.viewsnet.jp',
@@ -108,6 +134,7 @@ describe('createEmailHandler', () => {
     {
       name: '取引情報のないメール',
       fixture: [
+        'Authentication-Results: mx.cloudflare.net; dmarc=pass',
         'From: viewcard@mail.viewsnet.jp',
         'Subject: こんにちは',
         'Content-Type: text/plain; charset=utf-8',
