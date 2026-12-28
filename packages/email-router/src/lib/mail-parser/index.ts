@@ -1,13 +1,8 @@
+import type { ParsedEmail } from '@view-router/domain/email'
 import { Result } from '@view-router/foundation/result'
 import PostalMime from 'postal-mime'
 
 import { EmailParseError } from './errors'
-
-export type ParsedEmail = {
-  from: string
-  subject: string
-  body: string
-}
 
 export type MailParser = (
   raw: ReadableStream<Uint8Array>,

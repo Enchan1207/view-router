@@ -264,7 +264,7 @@ export default defineConfig({
           'error',
           {
             packages: ['@view-router/domain/**', '@view-router/foundation/**'],
-            files: ['./errors.ts'],
+            files: ['./errors.ts', 'src/lib/**'],
           },
         ],
         'view-router/max-exports': [

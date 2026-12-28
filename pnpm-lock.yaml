@@ -286,6 +286,9 @@ importers:
 
   packages/email-router:
     dependencies:
+      '@view-router/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@view-router/foundation':
         specifier: workspace:*
         version: link:../foundation
