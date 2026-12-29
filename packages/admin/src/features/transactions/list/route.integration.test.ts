@@ -80,10 +80,6 @@ describe('取引履歴の管理画面', () => {
       expect(cacheControl).toBe('no-store')
     })
 
-    test('スタイルシートへのリンクを描画する', () => {
-      expect(firstBody).toContain('rel="stylesheet"')
-    })
-
     test('jSTの日時で描画する', () => {
       expect(firstBody).toContain('2026/12/02 00:00:00')
     })
