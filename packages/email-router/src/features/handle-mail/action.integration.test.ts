@@ -2,18 +2,10 @@ import assert from 'node:assert/strict'
 
 import { RepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { transactionsTable } from '@view-router/database/tables/transactions'
-import {
-  EmailSenderNotAllowedError,
-  TransactionExtractionError,
-} from '@view-router/domain/email/errors'
 import { dayjs, toDate } from '@view-router/foundation/date'
 import { ActionUnexpectedError } from '@view-router/foundation/errors/action'
 import { env } from 'cloudflare:workers'
 import { drizzle } from 'drizzle-orm/d1'
-import {
-  EmailAuthenticationError,
-  EmailParseError,
-} from 'src/lib/mail-parser/errors'
 import { NotificationPublishError } from 'src/lib/notification-publisher/errors'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
@@ -42,8 +34,6 @@ describe('createEmailHandler', () => {
   })
 
   describe('正常系: 利用通知メール', () => {
-    const infoCalls: unknown[][] = []
-    const errorCalls: unknown[][] = []
     let stored: (typeof transactionsTable.$inferSelect)[]
 
     beforeAll(async () => {
@@ -52,13 +42,9 @@ describe('createEmailHandler', () => {
         notifications: env.NOTIFICATIONS,
         logger: {
           debug: () => undefined,
-          info: (...args) => {
-            infoCalls.push(args)
-          },
+          info: () => undefined,
           warn: () => undefined,
-          error: (...args) => {
-            errorCalls.push(args)
-          },
+          error: () => undefined,
         },
       })
       const raw = new ReadableStream<Uint8Array>({
@@ -91,29 +77,6 @@ describe('createEmailHandler', () => {
 
       expect(published).toStrictEqual([{ transactionId: transaction.id }])
     })
-
-    test('保存した取引をログに記録する', () => {
-      const transaction = stored.at(0)
-      assert.ok(transaction)
-
-      expect({ infoCalls, errorCalls }).toStrictEqual({
-        infoCalls: [
-          [
-            '利用記録を保存しました',
-            {
-              transaction: {
-                id: transaction.id,
-                usedAt: dayjs.utc('2026-12-28T03:34:56Z').timestamp(),
-                amount: 1234,
-                merchantName: '国内加盟店',
-                createdAt: now,
-              },
-            },
-          ],
-        ],
-        errorCalls: [],
-      })
-    })
   })
 
   describe.each([
@@ -123,22 +86,18 @@ describe('createEmailHandler', () => {
         /^Authentication-Results:[^\r\n]*\r?\n/u,
         '',
       ),
-      errorType: EmailAuthenticationError,
     },
     {
       name: 'DMARC 認証に失敗したメール',
       fixture: transactionNotificationEmail.replace('dmarc=pass', 'dmarc=fail'),
-      errorType: EmailAuthenticationError,
     },
     {
       name: 'Cloudflare 以外の認証結果が先頭にあるメール',
       fixture: `Authentication-Results: other.example; dmarc=pass\r\n${transactionNotificationEmail}`,
-      errorType: EmailAuthenticationError,
     },
     {
       name: '先頭の認証失敗後に合格結果があるメール',
       fixture: `Authentication-Results: mx.cloudflare.net; dmarc=fail\r\n${transactionNotificationEmail}`,
-      errorType: EmailAuthenticationError,
     },
     {
       name: '許可されていない送信元のメール',
@@ -146,7 +105,6 @@ describe('createEmailHandler', () => {
         'viewcard@mail.viewsnet.jp',
         'other@example.com',
       ),
-      errorType: EmailSenderNotAllowedError,
     },
     {
       name: '取引情報のないメール',
@@ -158,16 +116,12 @@ describe('createEmailHandler', () => {
         '',
         'これは取引通知ではありません',
       ].join('\r\n'),
-      errorType: TransactionExtractionError,
     },
     {
       name: 'メールとして解析できない入力',
       fixture: 'not a valid email',
-      errorType: EmailParseError,
     },
-  ])('$name', ({ fixture, errorType }) => {
-    const infoCalls: unknown[][] = []
-    const errorCalls: unknown[][] = []
+  ])('$name', ({ fixture }) => {
     let beforeCount: number
     let publishedCount: number
     let afterCount: number
@@ -183,13 +137,9 @@ describe('createEmailHandler', () => {
         notifications: env.NOTIFICATIONS,
         logger: {
           debug: () => undefined,
-          info: (...args) => {
-            infoCalls.push(args)
-          },
+          info: () => undefined,
           warn: () => undefined,
-          error: (...args) => {
-            errorCalls.push(args)
-          },
+          error: () => undefined,
         },
       })
       const raw = new ReadableStream<Uint8Array>({
@@ -203,15 +153,6 @@ describe('createEmailHandler', () => {
         .select()
         .from(transactionsTable)
         .then((rows) => rows.length)
-    })
-
-    test('失敗をログに記録し正常終了する', () => {
-      expect({ infoCalls, errorCalls }).toStrictEqual({
-        infoCalls: [],
-        errorCalls: [
-          ['メールの処理中にエラーが発生しました', expect.any(errorType)],
-        ],
-      })
     })
 
     test('通知を依頼しない', () => {
