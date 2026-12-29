@@ -3,8 +3,8 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "dev": "CLOUDFLARE_ENV=local vite",
-        "build": "tsc -b && CLOUDFLARE_ENV=prod vite build",
+        "dev": "wrangler dev --env=local --persist-to ../database/.wrangler/state",
+        "build": "tsc -b && wrangler deploy --env=prod --dry-run --outdir dist",
         "test": "vitest",
         "wrangler": "wrangler",
         "predeploy": "pnpm -F admin build",
