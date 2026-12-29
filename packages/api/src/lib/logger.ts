@@ -26,12 +26,16 @@ export const createConsoleLogger = (config: {
 
       const payload = match(config.format)
         .with('structured', () => {
-          const serialized = serializeError(
-            { ...options, message },
-            { useToJSON: false },
-          )
+          try {
+            const serialized = serializeError(
+              { ...options, message },
+              { useToJSON: false },
+            )
 
-          return [serialized]
+            return [serialized]
+          } catch {
+            return options === undefined ? [message] : [message, options]
+          }
         })
         .with('text', () =>
           options === undefined ? [message] : [message, options],
