@@ -1,4 +1,4 @@
-import { WorkflowError } from 'src/lib/errors/workflow'
+import { WorkflowError } from '@view-router/foundation/errors/workflow'
 
 export class TransactionNotFoundError extends WorkflowError {
   public readonly code = 'workflow.transaction.not_found'

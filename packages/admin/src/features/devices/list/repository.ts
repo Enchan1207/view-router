@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import { devicesTable } from '@view-router/database/tables/devices'
 import type { DeviceId } from '@view-router/domain/device'
@@ -9,7 +10,6 @@ import type {
 import type { Timestamp } from '@view-router/foundation/date'
 import { dayjs } from '@view-router/foundation/date'
 import { desc, sql } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 type DeviceRow = {
   id: string

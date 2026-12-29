@@ -1,8 +1,8 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import type { PendingDeviceRegistration } from '@view-router/domain/device-registration'
 import { toDate } from '@view-router/foundation/date'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 export const saveDeviceRegistration =
   (db: DrizzleDatabase) =>

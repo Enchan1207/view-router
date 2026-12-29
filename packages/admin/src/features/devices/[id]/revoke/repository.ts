@@ -1,9 +1,9 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { devicesTable } from '@view-router/database/tables/devices'
 import type { DeviceId } from '@view-router/domain/device'
 import { Result } from '@view-router/foundation/result'
 import { eq } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 import { DeviceNotFoundError } from './errors'
 

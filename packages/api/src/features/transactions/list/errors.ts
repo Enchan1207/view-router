@@ -1,4 +1,4 @@
-import { WorkflowError } from 'src/lib/errors/workflow'
+import { WorkflowError } from '@view-router/foundation/errors/workflow'
 
 export class ValidationError extends WorkflowError {
   public readonly code = 'workflow.transaction.list.validation'

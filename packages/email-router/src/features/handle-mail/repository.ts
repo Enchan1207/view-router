@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { devicesTable } from '@view-router/database/tables/devices'
 import { transactionsTable } from '@view-router/database/tables/transactions'
 import type {
@@ -10,7 +11,6 @@ import type {
 import type { Transaction } from '@view-router/domain/transaction'
 import { dayjs, toDate } from '@view-router/foundation/date'
 import { isNotNull } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 export const listAllSubscribedDevice =
   (db: DrizzleDatabase) => async (): Promise<SubscribedDevice[]> => {

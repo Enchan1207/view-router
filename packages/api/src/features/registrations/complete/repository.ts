@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import { devicesTable } from '@view-router/database/tables/devices'
 import type { Device } from '@view-router/domain/device'
@@ -10,7 +11,6 @@ import type { Timestamp } from '@view-router/foundation/date'
 import { toDate } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { and, eq, gt, sql } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 import { DeviceRegistrationCompletionConflictError } from './errors'
 

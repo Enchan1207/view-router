@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { transactionsTable } from '@view-router/database/tables/transactions'
 import type {
   Transaction,
@@ -7,7 +8,6 @@ import type {
 import type { Timestamp } from '@view-router/foundation/date'
 import { dayjs, toDate } from '@view-router/foundation/date'
 import { and, desc, eq, gte, lt, or } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 type TransactionQuery = {
   from: Timestamp | undefined

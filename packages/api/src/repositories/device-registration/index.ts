@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import type {
   DeviceRegistration,
@@ -8,7 +9,6 @@ import type {
 } from '@view-router/domain/device-registration'
 import { dayjs } from '@view-router/foundation/date'
 import { eq } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 export const findDeviceRegistrationByTokenHash =
   (db: DrizzleDatabase) =>

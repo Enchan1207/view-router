@@ -1,4 +1,4 @@
-import { LibError } from 'src/lib/errors/lib'
+import { LibError } from '@view-router/foundation/errors/lib'
 
 export class EmailParseError extends LibError {
   public readonly code: `lib.email.${string}` = 'lib.email.parse'

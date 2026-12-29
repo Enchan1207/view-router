@@ -1,4 +1,4 @@
-import { LibError } from 'src/lib/errors/lib'
+import { LibError } from '@view-router/foundation/errors/lib'
 
 export class APNsTokenExpiredError extends LibError {
   public readonly code = 'lib.push_notification.token_expired'

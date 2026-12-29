@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { devicesTable } from '@view-router/database/tables/devices'
 import type {
   APNsToken,
@@ -8,7 +9,6 @@ import type {
 } from '@view-router/domain/device'
 import { dayjs } from '@view-router/foundation/date'
 import { eq } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 export const findDeviceByAccessTokenHash =
   (db: DrizzleDatabase) =>

@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { transactionsTable } from '@view-router/database/tables/transactions'
 import type {
   Transaction,
@@ -7,7 +8,6 @@ import type {
 import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { eq } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 import { TransactionNotFoundError } from './errors'
 

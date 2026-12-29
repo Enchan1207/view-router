@@ -1,9 +1,9 @@
 import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { toRepositoryUnexpectedError } from '@view-router/database/lib/errors'
 import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
 import type { Timestamp } from '@view-router/foundation/date'
 import { toDate } from '@view-router/foundation/date'
 import { lte } from 'drizzle-orm'
-import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
 export const deleteExpiredRegistrations =
   (db: DrizzleDatabase) =>
