@@ -83,6 +83,7 @@ export default defineConfig({
         },
       },
     ],
+    'view-router/no-literal-property-access-types': 'error',
     'simple-import-sort/imports': 'error',
     'simple-import-sort/exports': 'error',
     'view-router/restricted-imports': [
