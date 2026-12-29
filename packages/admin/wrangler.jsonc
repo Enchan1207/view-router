@@ -12,14 +12,6 @@
   "env": {
     "local": {
       "name": "view-router-admin-local",
-      "access": {
-        "dev": {
-          "aud": "view-router-admin-local",
-          "identity": {
-            "email": "admin@example.com",
-          },
-        },
-      },
       "d1_databases": [
         {
           "binding": "D1",
