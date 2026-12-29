@@ -4,7 +4,7 @@
 interface __BaseEnv_Env {
   D1: D1Database
   APNS_TEAM_ID: '9JTFXT4CWH'
-  APNS_KEY_ID: 'LAYD6ZUWN8'
+  APNS_KEY_ID: '784547JC9C'
   APNS_TOPIC: 'com.example.view-router'
   APNS_ENVIRONMENT: 'sandbox'
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "view-router-notifications",
-  "compatibility_date": "2026-11-30",
+  "compatibility_date": "2026-12-22",
   "compatibility_flags": ["nodejs_compat"],
   "main": "./src/index.ts",
   "preview_urls": false,
@@ -14,8 +14,8 @@
       "name": "view-router-notifications-local",
       "vars": {
         "APNS_TEAM_ID": "9JTFXT4CWH",
-        "APNS_KEY_ID": "LAYD6ZUWN8",
-        "APNS_TOPIC": "com.example.view-router",
+        "APNS_KEY_ID": "784547JC9C",
+        "APNS_TOPIC": "me.enchan.view-router-client",
         "APNS_ENVIRONMENT": "sandbox",
       },
       "queues": {
@@ -43,9 +43,9 @@
       "name": "view-router-notifications-prod",
       "vars": {
         "APNS_TEAM_ID": "9JTFXT4CWH",
-        "APNS_KEY_ID": "LAYD6ZUWN8",
-        "APNS_TOPIC": "com.example.view-router",
-        "APNS_ENVIRONMENT": "production",
+        "APNS_KEY_ID": "784547JC9C",
+        "APNS_TOPIC": "me.enchan.view-router-client",
+        "APNS_ENVIRONMENT": "sandbox",
       },
       "queues": {
         "consumers": [
