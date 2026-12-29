@@ -1,4 +1,5 @@
 import type { FC } from 'hono/jsx'
+import { LogoutButton } from 'src/components/layout/logout-button'
 
 export const Header: FC = () => (
   <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
@@ -14,6 +15,9 @@ export const Header: FC = () => (
           取引履歴
         </a>
       </nav>
+      <div class="ml-auto">
+        <LogoutButton />
+      </div>
     </div>
   </header>
 )
