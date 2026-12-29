@@ -1,4 +1,4 @@
-import { ChevronRight, ChevronsLeft, Search } from '@lucide/hono'
+import { ChevronRight, ChevronsLeft, Plus, Search } from '@lucide/hono'
 import type { Transaction } from '@view-router/domain/transaction'
 import type { FC } from 'hono/jsx'
 import { EmptyState } from 'src/components/ui/empty-state'
@@ -74,7 +74,7 @@ const TransactionFilterForm: FC<{
   <form
     method="get"
     action="/transactions"
-    class="mb-6 flex flex-wrap items-end gap-4"
+    class="flex flex-wrap items-end gap-4"
   >
     <label class="grid gap-1 text-sm font-medium">
       開始日
@@ -97,13 +97,89 @@ const TransactionFilterForm: FC<{
   </form>
 )
 
+const CreateTransactionDialog: FC = () => (
+  <>
+    <button
+      type="button"
+      class="btn btn-primary"
+      commandfor="create-transaction-dialog"
+      command="show-modal"
+    >
+      <Plus size={18} />
+      項目を追加
+    </button>
+    <dialog
+      id="create-transaction-dialog"
+      class="modal"
+      aria-labelledby="create-transaction-title"
+      aria-describedby="create-transaction-description"
+    >
+      <div class="modal-box">
+        <h2 id="create-transaction-title" class="text-lg font-semibold">
+          項目を追加
+        </h2>
+        <p
+          id="create-transaction-description"
+          class="mt-2 text-sm text-base-content/70"
+        >
+          履歴を保存し、登録済みデバイスへ通知します。
+        </p>
+        <form method="post" action="/transactions/create" class="mt-6">
+          <div class="grid gap-4">
+            <label class="grid gap-1 text-sm font-medium">
+              加盟店名
+              <input
+                type="text"
+                name="merchantName"
+                value="ダミー店舗"
+                required
+                class="input w-full"
+              />
+            </label>
+            <label class="grid gap-1 text-sm font-medium">
+              金額（円）
+              <input
+                type="number"
+                name="amount"
+                min="0"
+                max={Number.MAX_SAFE_INTEGER}
+                step="1"
+                inputmode="numeric"
+                required
+                autofocus
+                class="input w-full"
+              />
+            </label>
+          </div>
+          <div class="modal-action flex-wrap">
+            <button
+              type="button"
+              commandfor="create-transaction-dialog"
+              command="close"
+              class="btn btn-outline"
+            >
+              キャンセル
+            </button>
+            <button type="submit" class="btn btn-primary">
+              追加して通知
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  </>
+)
+
 export const TransactionListView: FC<Props> = (props) => (
   <>
-    <TransactionFilterForm
-      from={props.from}
-      to={props.to}
-      limit={props.limit}
-    />
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <TransactionFilterForm
+        from={props.from}
+        to={props.to}
+        limit={props.limit}
+      />
+      <CreateTransactionDialog />
+    </div>
     {props.items.length === 0 ? (
       <EmptyState />
     ) : (
