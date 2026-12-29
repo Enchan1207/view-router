@@ -28,7 +28,7 @@ pnpm -F email-router wrangler secret put <name> --env=prod
 pnpm -F admin dev
 ```
 
-ローカルではWranglerの `access.dev` によりAccessの認証済みコンテキストが模擬されます。D1には既存パッケージと共通の `packages/database/.wrangler/state` のローカルデータを使用します。
+ローカル開発ではAccessによる認証は行いません。D1には既存パッケージと共通の `packages/database/.wrangler/state` のローカルデータを使用します。
 
 ### 初回デプロイ
 

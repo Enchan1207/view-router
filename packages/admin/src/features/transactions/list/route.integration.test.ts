@@ -1,11 +1,10 @@
 import { transactionsTable } from '@view-router/database/tables/transactions'
 import { createTransactionId } from '@view-router/domain/transaction'
 import { dayjs } from '@view-router/foundation/date'
-import { createExecutionContext } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
 import { drizzle } from 'drizzle-orm/d1'
 import { testClient } from 'hono/testing'
-import worker, { app } from 'src/index'
+import app from 'src/index'
 import { beforeAll, describe, expect, test } from 'vitest'
 
 describe('取引履歴の管理画面', () => {
@@ -126,24 +125,6 @@ describe('取引履歴の管理画面', () => {
 
     test('400を返す', () => {
       expect(status).toBe(400)
-    })
-  })
-
-  describe('accessコンテキストがない場合', () => {
-    let status: number
-
-    beforeAll(async () => {
-      const request = new Request('https://admin.example.com/transactions')
-      const response = await worker.fetch(
-        request,
-        env,
-        createExecutionContext(),
-      )
-      status = response.status
-    })
-
-    test('403を返す', () => {
-      expect(status).toBe(403)
     })
   })
 })
