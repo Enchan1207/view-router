@@ -8,32 +8,52 @@ import type {
   DeviceRegistrationTokenHash,
 } from '@view-router/domain/device-registration'
 import { dayjs, toDate } from '@view-router/foundation/date'
+import { Result } from '@view-router/foundation/result'
 import { and, eq, gt } from 'drizzle-orm'
 import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
+import {
+  DeviceRegistrationApprovalConflictError,
+  DeviceRegistrationNotFoundError,
+} from './errors'
+
+type Row = typeof deviceRegistrationsTable.$inferSelect
+
+const toDeviceRegistration = (row: Row): DeviceRegistration => ({
+  id: row.id as DeviceRegistrationId,
+  state: row.state,
+  code: row.code as DeviceRegistrationCode,
+  tokenHash: row.token_hash as DeviceRegistrationTokenHash,
+  createdAt: dayjs(row.created_at).timestamp(),
+  updatedAt: dayjs(row.updated_at).timestamp(),
+  expiresAt: dayjs(row.expires_at).timestamp(),
+})
+
 export const findRegistration =
   (db: DrizzleDatabase) =>
-  async (id: DeviceRegistrationId): Promise<DeviceRegistration | undefined> => {
+  async (
+    id: DeviceRegistrationId,
+  ): Result.ResultAsync<
+    DeviceRegistration,
+    DeviceRegistrationNotFoundError
+  > => {
     try {
-      const [row] = await db
+      const rows = await db
         .select()
         .from(deviceRegistrationsTable)
         .where(eq(deviceRegistrationsTable.id, id))
         .limit(1)
+      const row = rows.at(0)
 
       if (row === undefined) {
-        return undefined
+        return Result.fail(
+          new DeviceRegistrationNotFoundError('登録が見つかりません', {
+            cause: { id },
+          }),
+        )
       }
 
-      return {
-        id: row.id as DeviceRegistrationId,
-        state: row.state,
-        code: row.code as DeviceRegistrationCode,
-        tokenHash: row.token_hash as DeviceRegistrationTokenHash,
-        createdAt: dayjs(row.created_at).timestamp(),
-        updatedAt: dayjs(row.updated_at).timestamp(),
-        expiresAt: dayjs(row.expires_at).timestamp(),
-      }
+      return Result.succeed(toDeviceRegistration(row))
     } catch (error: unknown) {
       throw toRepositoryUnexpectedError(error)
     }
@@ -41,7 +61,12 @@ export const findRegistration =
 
 export const updateRegistration =
   (db: DrizzleDatabase) =>
-  async (registration: ApprovedDeviceRegistration): Promise<boolean> => {
+  async (
+    registration: ApprovedDeviceRegistration,
+  ): Result.ResultAsync<
+    ApprovedDeviceRegistration,
+    DeviceRegistrationApprovalConflictError
+  > => {
     try {
       const updatedAt = toDate(registration.updatedAt)
       const rows = await db
@@ -56,7 +81,16 @@ export const updateRegistration =
         )
         .returning({ id: deviceRegistrationsTable.id })
 
-      return rows.length > 0
+      if (rows.length === 0) {
+        return Result.fail(
+          new DeviceRegistrationApprovalConflictError(
+            '登録の承認処理が競合しました',
+            { id: registration.id },
+          ),
+        )
+      }
+
+      return Result.succeed(registration)
     } catch (error: unknown) {
       throw toRepositoryUnexpectedError(error)
     }

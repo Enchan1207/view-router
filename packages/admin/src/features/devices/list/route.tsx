@@ -1,4 +1,5 @@
 import { dayjs } from '@view-router/foundation/date'
+import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
 import { Message } from 'src/components/ui/message'
 import { d1Database } from 'src/middlewares/db'
@@ -6,6 +7,7 @@ import { consoleLogger } from 'src/middlewares/logger'
 
 import { listDevices, listRegistrations } from './repository'
 import { DeviceListView } from './view'
+import type { ListDevicesCommand } from './workflow'
 import { createListDevicesWorkflow } from './workflow'
 
 const app = new Hono()
@@ -19,10 +21,36 @@ const app = new Hono()
       listRegistrations: listRegistrations(db),
     })
 
-    try {
-      const event = await workflow({ context: { now: dayjs().timestamp() } })
+    const command: ListDevicesCommand = {
+      context: {
+        now: dayjs().timestamp(),
+      },
+    }
 
-      return c.render(<DeviceListView {...event} />, { title: 'デバイス管理' })
+    try {
+      const response = await Result.pipe(
+        Result.succeed(command),
+        Result.andThen(workflow),
+        Result.inspect((event) => {
+          logger.info('デバイス一覧を取得しました', {
+            device_count: event.devices.length,
+            registration_count: event.registrations.length,
+          })
+        }),
+        Result.map((event) =>
+          c.render(
+            <DeviceListView
+              devices={event.devices}
+              registrations={event.registrations}
+            />,
+            { title: 'デバイス管理' },
+          ),
+        ),
+        Result.assertSuccess,
+        Result.unwrap(),
+      )
+
+      return response
     } catch (error: unknown) {
       logger.error('デバイス一覧取得中に予期せぬエラーが発生しました', error)
       c.status(500)

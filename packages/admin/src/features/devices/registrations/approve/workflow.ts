@@ -12,56 +12,130 @@ import { approveDeviceRegistration } from '@view-router/domain/device-registrati
 import type { Timestamp } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 
-import {
-  RegistrationApprovalConflictError,
-  RegistrationNotFoundError,
+import type {
+  DeviceRegistrationApprovalConflictError,
+  DeviceRegistrationNotFoundError,
 } from './errors'
+
+// MARK: step types
+
+export type ApproveRegistrationCommand = {
+  input: {
+    id: DeviceRegistrationId
+  }
+  context: {
+    now: Timestamp
+  }
+}
+
+type DeviceRegistrationResolved = {
+  input: {
+    registration: DeviceRegistration
+  }
+  context: {
+    now: Timestamp
+  }
+}
+
+type DeviceRegistrationApproved = {
+  input: {
+    registration: ApprovedDeviceRegistration
+  }
+  context: {
+    now: Timestamp
+  }
+}
+
+export type DeviceRegistrationApprovedEvent = {
+  id: DeviceRegistrationId
+}
+
+// MARK: effects
 
 type Effects = {
   findRegistration: (
     id: DeviceRegistrationId,
-  ) => Promise<DeviceRegistration | undefined>
+  ) => Result.ResultAsync<DeviceRegistration, DeviceRegistrationNotFoundError>
   updateRegistration: (
     registration: ApprovedDeviceRegistration,
-  ) => Promise<boolean>
+  ) => Result.ResultAsync<
+    ApprovedDeviceRegistration,
+    DeviceRegistrationApprovalConflictError
+  >
 }
 
-export type ApproveRegistrationCommand = {
-  input: { id: DeviceRegistrationId }
-  context: { now: Timestamp }
-}
+// MARK: definitions
 
-type ApprovalError =
-  | RegistrationNotFoundError
-  | RegistrationApprovalConflictError
+const resolveDeviceRegistration =
+  (effects: Effects) =>
+  (
+    command: ApproveRegistrationCommand,
+  ): Result.ResultAsync<
+    DeviceRegistrationResolved,
+    DeviceRegistrationNotFoundError
+  > =>
+    Result.pipe(
+      effects.findRegistration(command.input.id),
+      Result.map((registration) => ({
+        input: { registration },
+        context: command.context,
+      })),
+    )
+
+const approveRegistration = (
+  command: DeviceRegistrationResolved,
+): Result.Result<
+  DeviceRegistrationApproved,
   | DeviceRegistrationAlreadyApprovedError
   | DeviceRegistrationAlreadyConsumedError
   | DeviceRegistrationExpiredError
+> =>
+  Result.pipe(
+    approveDeviceRegistration(command.context.now)(command.input.registration),
+    Result.map((registration) => ({
+      input: { registration },
+      context: command.context,
+    })),
+  )
+
+const persistDeviceRegistration =
+  (effects: Effects) =>
+  (
+    command: DeviceRegistrationApproved,
+  ): Result.ResultAsync<
+    DeviceRegistrationApproved,
+    DeviceRegistrationApprovalConflictError
+  > =>
+    Result.pipe(
+      effects.updateRegistration(command.input.registration),
+      Result.map((registration) => ({
+        input: { registration },
+        context: command.context,
+      })),
+    )
+
+const createEvent = (
+  command: DeviceRegistrationApproved,
+): DeviceRegistrationApprovedEvent => ({
+  id: command.input.registration.id,
+})
 
 export const createApproveRegistrationWorkflow =
   (effects: Effects) =>
-  async (
+  (
     command: ApproveRegistrationCommand,
-  ): Result.ResultAsync<{ id: DeviceRegistrationId }, ApprovalError> => {
-    const registration = await effects.findRegistration(command.input.id)
-
-    if (registration === undefined) {
-      return Result.fail(new RegistrationNotFoundError('登録が見つかりません'))
-    }
-
-    const approved = approveDeviceRegistration(command.context.now)(
-      registration,
+  ): Result.ResultAsync<
+    DeviceRegistrationApprovedEvent,
+    | DeviceRegistrationNotFoundError
+    | DeviceRegistrationApprovalConflictError
+    | DeviceRegistrationAlreadyApprovedError
+    | DeviceRegistrationAlreadyConsumedError
+    | DeviceRegistrationExpiredError
+  > =>
+    Result.pipe(
+      Result.succeed(command),
+      Result.andThen(resolveDeviceRegistration(effects)),
+      Result.andThen(approveRegistration),
+      Result.andThen(persistDeviceRegistration(effects)),
+      Result.map(createEvent),
     )
-    if (Result.isFailure(approved)) {
-      return approved
-    }
-
-    const updated = await effects.updateRegistration(approved.value)
-    if (!updated) {
-      return Result.fail(
-        new RegistrationApprovalConflictError('登録の承認処理が競合しました'),
-      )
-    }
-
-    return Result.succeed({ id: registration.id })
-  }

@@ -1,19 +1,26 @@
+import type { DeviceRegistrationId } from '@view-router/domain/device-registration'
 import { WorkflowError } from 'src/lib/errors/workflow'
 
-export class RegistrationNotFoundError extends WorkflowError {
-  public readonly code = 'workflow.registration_not_found'
+export class DeviceRegistrationNotFoundError extends WorkflowError {
+  public readonly code = 'workflow.device_registration.not_found'
 
-  public constructor(message: string) {
-    super(message)
-    this.name = 'RegistrationNotFoundError'
+  public constructor(message?: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'DeviceRegistrationNotFoundError'
   }
 }
 
-export class RegistrationApprovalConflictError extends WorkflowError {
-  public readonly code = 'workflow.registration_approval_conflict'
+export class DeviceRegistrationApprovalConflictError extends WorkflowError {
+  public readonly code = 'workflow.device_registration.approval_conflicted'
 
-  public constructor(message: string) {
-    super(message)
-    this.name = 'RegistrationApprovalConflictError'
+  public readonly id: DeviceRegistrationId
+
+  public constructor(
+    message: string,
+    options: ErrorOptions & { id: DeviceRegistrationId },
+  ) {
+    super(message, options)
+    this.name = 'DeviceRegistrationApprovalConflictError'
+    this.id = options.id
   }
 }
