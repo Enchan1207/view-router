@@ -51,5 +51,7 @@ jobs:
             run: pnpm -w lint
           - name: Format check
             run: pnpm -w fmt:check
+          - name: Build
+            run: pnpm -r build
           - name: Test
             run: pnpm -r test --run
