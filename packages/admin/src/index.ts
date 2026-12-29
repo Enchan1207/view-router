@@ -1,18 +1,16 @@
 import { Hono } from 'hono'
+import transactionsRoute from 'src/features/transactions/route'
+import { cacheControl } from 'src/middlewares/cache'
+import { pageRenderer } from 'src/middlewares/renderer'
 
-type Bindings = {
-  D1: D1Database
-}
-
-const app = new Hono<{ Bindings: Bindings }>()
-  .use(async (c, next) => {
-    await next()
-    c.header('Cache-Control', 'no-store')
-  })
-  .get('/', (c) => c.html('<h1>VIEW-router Admin</h1>'))
+export const app = new Hono()
+  .use(cacheControl)
+  .use(pageRenderer)
+  .get('/', (c) => c.redirect('/transactions'))
+  .route('/transactions', transactionsRoute)
 
 export default {
-  fetch(request: Request, env: Bindings, ctx: ExecutionContext) {
+  fetch(request: Request, env: Env, ctx: ExecutionContext) {
     if (ctx.access === undefined) {
       return new Response('Forbidden', {
         status: 403,
@@ -22,4 +20,4 @@ export default {
 
     return app.fetch(request, env, ctx)
   },
-} satisfies ExportedHandler<Bindings>
+} satisfies ExportedHandler<Env>

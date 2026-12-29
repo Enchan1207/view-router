@@ -6,6 +6,16 @@
         "dev": "wrangler dev --env=local --persist-to ../database/.wrangler/state",
         "build": "tsc -b && wrangler deploy --env=prod --dry-run --outdir dist",
         "wrangler": "wrangler",
-        "deploy": "wrangler deploy --env=prod"
+        "deploy": "wrangler deploy --env=prod",
+        "test": "vitest"
+    },
+    "dependencies": {
+        "@hono/standard-validator": "^0.4.1",
+        "@view-router/database": "workspace:*",
+        "@view-router/foundation": "workspace:*",
+        "@view-router/domain": "workspace:*"
+    },
+    "devDependencies": {
+        "@standard-schema/spec": "^1.1.0"
     }
 }

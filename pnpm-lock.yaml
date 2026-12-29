@@ -253,7 +253,24 @@ importers:
         specifier: ^8.8.5
         version: 8.8.5
 
-  packages/admin: {}
+  packages/admin:
+    dependencies:
+      '@hono/standard-validator':
+        specifier: ^0.4.1
+        version: 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.23)
+      '@view-router/database':
+        specifier: workspace:*
+        version: link:../database
+      '@view-router/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@view-router/foundation':
+        specifier: workspace:*
+        version: link:../foundation
+    devDependencies:
+      '@standard-schema/spec':
+        specifier: ^1.1.0
+        version: 1.1.0
 
   packages/api:
     dependencies:
