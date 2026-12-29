@@ -345,6 +345,18 @@ importers:
         specifier: ^3.0.2
         version: 3.0.2
 
+  packages/notifications:
+    dependencies:
+      '@view-router/database':
+        specifier: workspace:*
+        version: link:../database
+      '@view-router/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@view-router/foundation':
+        specifier: workspace:*
+        version: link:../foundation
+
   packages/oxlint-plugin:
     dependencies:
       '@oxlint/plugins':

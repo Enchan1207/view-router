@@ -1,0 +1,18 @@
+{
+    "name": "@view-router/notifications",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "dev": "CLOUDFLARE_ENV=local vite",
+        "build": "tsc -b && CLOUDFLARE_ENV=prod vite build",
+        "test": "vitest",
+        "wrangler": "wrangler",
+        "predeploy": "pnpm -F notifications build",
+        "deploy": "CLOUDFLARE_ENV=prod wrangler deploy"
+    },
+    "dependencies": {
+        "@view-router/database": "workspace:*",
+        "@view-router/domain": "workspace:*",
+        "@view-router/foundation": "workspace:*"
+    }
+}

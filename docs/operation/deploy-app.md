@@ -40,3 +40,41 @@ terraform -chdir=./infra/env/prod apply
 pnpm -F admin build
 pnpm -F admin deploy
 ```
+
+## 通知Worker (notifications)
+
+通知Queueを消費して、APNsトークン登録済みデバイスへ取引IDの通知を送ります。
+TerraformでWorkerとQueueを作成してから、APNs秘密鍵を登録してデプロイします。
+
+```sh
+pnpm -F notifications wrangler secret put APNS_PRIVATE_KEY --env=prod
+pnpm -F notifications deploy
+```
+
+APNsのTeam ID・Key ID・Topic・送信環境は `packages/notifications/wrangler.jsonc` で設定します。
+ローカル環境はsandbox、本番環境はproductionを使用します。
+
+### メッセージと再試行
+
+Queue名は本番が `view-router-notifications-prod`、ローカルが `view-router-notifications-local` です。
+producerは履歴の保存完了後に次の形式でメッセージを投入します。
+
+```json
+{ "transactionId": "TRANSACTION_01ARZ3NDEKTSV4RRFFQ69G5FAV" }
+```
+
+consumerはメッセージごとにackまたはretryを行います。不正なメッセージとAPNsの恒久的な拒否（429を除く4xx）はログに残してackします。D1取得失敗・通信失敗・429・5xxなどはretryします。宛先がない場合もackします。
+
+再試行は最大3回、間隔は15分です。DLQは設けず、上限到達後はQueuesがメッセージを削除します。送信結果はWorkerのログで確認します。
+
+部分成功後も再試行では全宛先へ送信するため、成功済み端末への重複通知が起こり得ます。Queuesの再配信による重複も許容します。送信履歴や重複排除は実装していません。
+
+consumerの追加だけではemail-routerの送信経路は切り替わりません。producerへの切り替えと実機確認が済むまでは、email-routerの既存APNs秘密鍵を維持します。
+
+### 検証
+
+```sh
+pnpm -F notifications test --run
+```
+
+単体テストでworkflowと送信結果の集計、インテグレーションテストでローカルD1・APNs通信のモック・Queueメッセージのack／retryを検証します。実際のAPNs配信は行いません。
