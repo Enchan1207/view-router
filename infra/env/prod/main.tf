@@ -30,6 +30,10 @@ variable "email_routing_recipient_address" {
   type = string
 }
 
+variable "admin_allowed_emails" {
+  type = set(string)
+}
+
 //
 // モジュール定義
 //
@@ -44,6 +48,20 @@ module "api" {
   source                = "../../modules/worker"
   cloudflare_account_id = var.cloudflare_account_id
   worker_name           = "view-router-api-prod"
+}
+
+module "admin" {
+  source                = "../../modules/worker"
+  cloudflare_account_id = var.cloudflare_account_id
+  worker_name           = "view-router-admin-prod"
+}
+
+module "admin_access" {
+  source                = "../../modules/access_application"
+  cloudflare_account_id = var.cloudflare_account_id
+  application_name      = "VIEW-router Admin"
+  domain                = "admin.view-router.enchan.me"
+  allowed_emails        = var.admin_allowed_emails
 }
 
 module "app_database" {
