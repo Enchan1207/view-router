@@ -1,6 +1,7 @@
 import path from 'node:path'
 
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
+import tailwindcss from '@tailwindcss/vite'
 import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
@@ -23,6 +24,7 @@ export default defineConfig({
       {
         extends: true,
         plugins: [
+          tailwindcss(),
           cloudflareTest(async () => ({
             wrangler: {
               configPath: './wrangler.jsonc',
@@ -39,6 +41,7 @@ export default defineConfig({
         ],
         test: {
           name: 'integration',
+          css: true,
           include: ['src/**/*.integration.test.ts'],
           setupFiles: ['./vitest.setup.ts'],
         },

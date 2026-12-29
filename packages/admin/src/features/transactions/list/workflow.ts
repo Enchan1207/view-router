@@ -22,6 +22,7 @@ export type ListTransactionsCommand = {
     limit: number
     cursor?: TransactionCursor | undefined
   }
+  // this workflow has no context
 }
 
 type SearchPeriodResolved = {

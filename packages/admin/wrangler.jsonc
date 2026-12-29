@@ -12,7 +12,6 @@
   "env": {
     "local": {
       "name": "view-router-admin-local",
-      "vars": { "CLOUDFLARE_ENV": "local" },
       "access": {
         "dev": {
           "aud": "view-router-admin-local",
@@ -31,7 +30,6 @@
     },
     "prod": {
       "name": "view-router-admin-prod",
-      "vars": { "CLOUDFLARE_ENV": "prod" },
       "routes": [
         {
           "pattern": "admin.view-router.enchan.me",

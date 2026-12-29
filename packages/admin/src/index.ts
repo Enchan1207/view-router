@@ -6,7 +6,6 @@ import { pageRenderer } from 'src/middlewares/renderer'
 export const app = new Hono()
   .use(cacheControl)
   .use(pageRenderer)
-  .get('/', (c) => c.redirect('/transactions'))
   .route('/transactions', transactionsRoute)
 
 export default {

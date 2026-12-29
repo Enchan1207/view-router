@@ -3,19 +3,22 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "dev": "wrangler dev --env=local --persist-to ../database/.wrangler/state",
-        "build": "tsc -b && wrangler deploy --env=prod --dry-run --outdir dist",
+        "dev": "CLOUDFLARE_ENV=local vite",
+        "build": "tsc -b && CLOUDFLARE_ENV=prod vite build",
+        "test": "vitest",
         "wrangler": "wrangler",
-        "deploy": "wrangler deploy --env=prod",
-        "test": "vitest"
+        "predeploy": "pnpm -F admin build",
+        "deploy": "wrangler deploy"
     },
     "dependencies": {
         "@hono/standard-validator": "^0.4.1",
         "@view-router/database": "workspace:*",
-        "@view-router/foundation": "workspace:*",
-        "@view-router/domain": "workspace:*"
+        "@view-router/domain": "workspace:*",
+        "@view-router/foundation": "workspace:*"
     },
     "devDependencies": {
-        "@standard-schema/spec": "^1.1.0"
+        "@standard-schema/spec": "^1.1.0",
+        "@tailwindcss/vite": "^4.3.5",
+        "tailwindcss": "^4.3.5"
     }
 }

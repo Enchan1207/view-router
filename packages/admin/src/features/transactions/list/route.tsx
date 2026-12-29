@@ -1,11 +1,11 @@
 import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
-import { Message } from 'src/components/message'
+import { Message } from 'src/components/ui/message'
 import { createCursorCodec } from 'src/lib/cursor'
 import { CursorDecodeError } from 'src/lib/cursor/errors'
 import { d1Database } from 'src/middlewares/db'
 import { consoleLogger } from 'src/middlewares/logger'
-import { queryValidator } from 'src/middlewares/validator'
+import { validator } from 'src/middlewares/validator'
 import { match, P } from 'ts-pattern'
 
 import { ValidationError } from './errors'
@@ -20,7 +20,7 @@ const transactionCursor = createCursorCodec(TransactionCursorSchema)
 const app = new Hono()
   .use(consoleLogger)
   .use(d1Database)
-  .get('/', queryValidator(ListQuerySchema), async (c) => {
+  .get('/', validator('query', ListQuerySchema), async (c) => {
     const db = c.get('db')
     const logger = c.get('logger')
     const query = c.req.valid('query')
