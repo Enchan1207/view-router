@@ -12,6 +12,7 @@
     },
     "dependencies": {
         "@hono/standard-validator": "^0.4.1",
+        "@lucide/hono": "^1.96.0",
         "@view-router/database": "workspace:*",
         "@view-router/domain": "workspace:*",
         "@view-router/foundation": "workspace:*"
@@ -19,6 +20,7 @@
     "devDependencies": {
         "@standard-schema/spec": "^1.1.0",
         "@tailwindcss/vite": "^4.3.5",
+        "daisyui": "^5.8.3",
         "tailwindcss": "^4.3.5"
     }
 }
