@@ -11,6 +11,9 @@ export CLOUDFLARE_D1_DATABASE_ID=database_id
 
 export EMAIL_ROUTING_RECIPIENT_ADDRESS=notice@example.com
 
+# Cloudflare Accessで管理画面へのアクセスを許可するメールアドレス (JSON配列)
+export ADMIN_ALLOWED_EMAILS='["admin@example.com"]'
+
 export AWS_ACCESS_KEY_ID=key
 export AWS_SECRET_ACCESS_KEY=secret
 export AWS_ENDPOINT_URL_S3=https://example.com
@@ -19,3 +22,4 @@ export AWS_ENDPOINT_URL_S3=https://example.com
 export TF_VAR_cloudflare_account_id=$CLOUDFLARE_ACCOUNT_ID
 export TF_VAR_cloudflare_zone_id=$CLOUDFLARE_ZONE_ID
 export TF_VAR_email_routing_recipient_address=$EMAIL_ROUTING_RECIPIENT_ADDRESS
+export TF_VAR_admin_allowed_emails="$ADMIN_ALLOWED_EMAILS"
