@@ -3,7 +3,7 @@ import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 
 import type { Transaction } from '../transaction'
-import { createTransactionId } from '../transaction'
+import { createTransaction } from '../transaction/logic'
 import type { ParsedEmail } from '.'
 import {
   EmailSenderNotAllowedError,
@@ -66,11 +66,11 @@ export const createTransactionFromEmail =
       return Result.fail(new TransactionExtractionError('利用金額が不正です'))
     }
 
-    return Result.succeed({
-      id: createTransactionId(),
-      usedAt: usedAt.tz('Asia/Tokyo', true).timestamp(),
-      amount,
-      merchantName,
-      createdAt: now,
-    })
+    return Result.succeed(
+      createTransaction(now)({
+        usedAt: usedAt.tz('Asia/Tokyo', true).timestamp(),
+        amount,
+        merchantName,
+      }),
+    )
   }

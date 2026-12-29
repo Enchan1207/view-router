@@ -191,6 +191,7 @@ export default defineConfig({
       files: [
         'packages/**/src/features/**/action.ts',
         'packages/**/src/features/**/route.ts',
+        'packages/**/src/features/**/route.tsx',
         'packages/**/src/external/**/*.ts',
       ],
       rules: {
