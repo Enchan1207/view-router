@@ -74,6 +74,16 @@ export default defineConfig({
   ],
   ignorePatterns: ['**/worker-configuration.d.ts'],
   rules: {
+    'typescript/no-restricted-types': [
+      'error',
+      {
+        types: {
+          Pick: '独立した契約を保つため、必要なプロパティを明示的に定義してください',
+          Omit: '独立した契約を保つため、必要なプロパティを明示的に定義してください',
+        },
+      },
+    ],
+    'view-router/no-literal-property-access-types': 'error',
     'simple-import-sort/imports': 'error',
     'simple-import-sort/exports': 'error',
     'view-router/restricted-imports': [
@@ -202,6 +212,7 @@ export default defineConfig({
       files: ['**/*.test.ts'],
       rules: {
         'init-declarations': 'off',
+        'view-router/no-literal-property-access-types': 'off',
 
         /** expect.any(...) がこのルールに引っ掛かる */
         'typescript/no-unsafe-assignment': 'off',

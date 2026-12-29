@@ -1,18 +1,32 @@
 import { Check, Trash2 } from '@lucide/hono'
+import type { DeviceId } from '@view-router/domain/device'
+import type {
+  DeviceRegistrationCode,
+  DeviceRegistrationId,
+} from '@view-router/domain/device-registration'
 import type { Timestamp } from '@view-router/foundation/date'
-import { dayjs } from '@view-router/foundation/date'
 import type { FC } from 'hono/jsx'
+import { formatTimestamp } from 'src/lib/date'
 import { match } from 'ts-pattern'
 
-import type { ListDevicesEvent } from './workflow'
+type Registration = {
+  id: DeviceRegistrationId
+  code: DeviceRegistrationCode
+  state: 'pending' | 'approved' | 'consumed'
+  createdAt: Timestamp
+  expiresAt: Timestamp
+}
 
-type Registration = ListDevicesEvent['registrations'][number]
-type Device = ListDevicesEvent['devices'][number]
+type RegistrationViewModel = Registration & { expired: boolean }
 
-const formatTimestamp = (timestamp: Timestamp) =>
-  dayjs(timestamp).tz('Asia/Tokyo').format('YYYY/MM/DD HH:mm:ss')
+type Device = {
+  id: DeviceId
+  subscribed: boolean
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
 
-const RegistrationStatus: FC<{ registration: Registration }> = ({
+const RegistrationStatus: FC<{ registration: RegistrationViewModel }> = ({
   registration,
 }) =>
   match(registration)
@@ -36,7 +50,7 @@ const CleanupButton: FC<{ disabled: boolean }> = ({ disabled }) => (
   </form>
 )
 
-const ApproveButton: FC<{ id: Registration['id'] }> = ({ id }) => (
+const ApproveButton: FC<{ id: DeviceRegistrationId }> = ({ id }) => (
   <form method="post" action="/devices/registrations/approve">
     <input type="hidden" name="id" value={id} />
     <button type="submit" class="btn btn-primary btn-sm">
@@ -52,7 +66,7 @@ const Empty: FC<{ message: string }> = ({ message }) => (
   </p>
 )
 
-const RegistrationListItem: FC<{ registration: Registration }> = ({
+const RegistrationListItem: FC<{ registration: RegistrationViewModel }> = ({
   registration,
 }) => (
   <tr>
@@ -74,7 +88,9 @@ const RegistrationListItem: FC<{ registration: Registration }> = ({
   </tr>
 )
 
-const RegistrationList: FC<{ items: Registration[] }> = ({ items }) => (
+const RegistrationList: FC<{ items: RegistrationViewModel[] }> = ({
+  items,
+}) => (
   <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
     <table class="table table-zebra">
       <thead class="bg-base-200">
@@ -98,7 +114,7 @@ const RegistrationList: FC<{ items: Registration[] }> = ({ items }) => (
   </div>
 )
 
-const RegistrationSection: FC<{ registrations: Registration[] }> = ({
+const RegistrationSection: FC<{ registrations: RegistrationViewModel[] }> = ({
   registrations,
 }) => (
   <section class="space-y-4">
@@ -215,12 +231,18 @@ const DeviceSection: FC<{ devices: Device[] }> = ({ devices }) => (
   </section>
 )
 
-export const DeviceListView: FC<ListDevicesEvent> = ({
-  devices,
-  registrations,
-}) => (
+export const DeviceListView: FC<{
+  devices: Device[]
+  registrations: Registration[]
+  now: Timestamp
+}> = ({ now, devices, registrations }) => (
   <div class="space-y-8">
-    <RegistrationSection registrations={registrations} />
+    <RegistrationSection
+      registrations={registrations.map((registration) => ({
+        ...registration,
+        expired: registration.expiresAt <= now,
+      }))}
+    />
     <DeviceSection devices={devices} />
   </div>
 )

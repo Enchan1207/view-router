@@ -1,7 +1,7 @@
 import { ChevronRight, ChevronsLeft, Search } from '@lucide/hono'
 import type { Transaction } from '@view-router/domain/transaction'
-import { dayjs } from '@view-router/foundation/date'
 import type { FC } from 'hono/jsx'
+import { formatTimestamp } from 'src/lib/date'
 
 type Props = {
   items: Transaction[]
@@ -58,9 +58,7 @@ const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
         {items.map((transaction) => (
           <tr key={transaction.id}>
             <td class="whitespace-nowrap tabular-nums">
-              {dayjs(transaction.usedAt)
-                .tz('Asia/Tokyo')
-                .format('YYYY/MM/DD HH:mm:ss')}
+              {formatTimestamp(transaction.usedAt)}
             </td>
             <td>{transaction.merchantName}</td>
             <td class="whitespace-nowrap text-right font-medium tabular-nums">
@@ -73,9 +71,11 @@ const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
   </div>
 )
 
-const TransactionFilterForm: FC<Pick<Props, 'from' | 'to' | 'limit'>> = (
-  props,
-) => (
+const TransactionFilterForm: FC<{
+  from: string | undefined
+  to: string | undefined
+  limit: number
+}> = (props) => (
   <form
     method="get"
     action="/transactions"

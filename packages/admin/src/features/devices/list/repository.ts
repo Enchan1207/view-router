@@ -3,7 +3,6 @@ import { deviceRegistrationsTable } from '@view-router/database/tables/device-re
 import { devicesTable } from '@view-router/database/tables/devices'
 import type { DeviceId } from '@view-router/domain/device'
 import type {
-  DeviceRegistration,
   DeviceRegistrationCode,
   DeviceRegistrationId,
 } from '@view-router/domain/device-registration'
@@ -12,15 +11,20 @@ import { dayjs } from '@view-router/foundation/date'
 import { desc, sql } from 'drizzle-orm'
 import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
 
-type DeviceRow = Pick<
-  typeof devicesTable.$inferSelect,
-  'id' | 'created_at' | 'updated_at'
-> & { subscribed: number }
+type DeviceRow = {
+  id: string
+  subscribed: number
+  created_at: Date
+  updated_at: Date
+}
 
-type RegistrationRow = Pick<
-  typeof deviceRegistrationsTable.$inferSelect,
-  'id' | 'code' | 'state' | 'created_at' | 'expires_at'
->
+type RegistrationRow = {
+  id: string
+  code: string
+  state: 'pending' | 'approved' | 'consumed'
+  created_at: Date
+  expires_at: Date
+}
 
 type DeviceSummary = {
   id: DeviceId
@@ -29,10 +33,13 @@ type DeviceSummary = {
   updatedAt: Timestamp
 }
 
-type RegistrationSummary = Pick<
-  DeviceRegistration,
-  'id' | 'code' | 'state' | 'createdAt' | 'expiresAt'
->
+type RegistrationSummary = {
+  id: DeviceRegistrationId
+  code: DeviceRegistrationCode
+  state: 'pending' | 'approved' | 'consumed'
+  createdAt: Timestamp
+  expiresAt: Timestamp
+}
 
 const toDeviceSummary = (row: DeviceRow): DeviceSummary => ({
   id: row.id as DeviceId,
