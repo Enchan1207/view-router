@@ -47,7 +47,7 @@ const app = new Hono()
           })
         }),
         Result.inspectError((error) => {
-          logger.error('利用記録の一覧取得時にエラーが発生しました', error)
+          logger.error('利用記録の一覧取得時にエラーが発生しました', { error })
         }),
         Result.map((event) =>
           c.json(
@@ -79,7 +79,9 @@ const app = new Hono()
 
       return response
     } catch (error: unknown) {
-      logger.error('利用記録の一覧取得中に予期せぬエラーが発生しました', error)
+      logger.error('利用記録の一覧取得中に予期せぬエラーが発生しました', {
+        error,
+      })
       return c.json({ message: 'Internal Server Error' }, 500)
     }
   })

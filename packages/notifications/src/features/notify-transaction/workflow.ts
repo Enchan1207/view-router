@@ -3,7 +3,9 @@ import type { TransactionId } from '@view-router/domain/transaction'
 import { Result } from '@view-router/foundation/result'
 
 export type NotifyTransactionCommand = {
-  input: { transactionId: TransactionId }
+  input: {
+    transactionId: TransactionId
+  }
 }
 
 export type TransactionNotifiedEvent = {

@@ -100,7 +100,7 @@ export const createAPNsClient =
       `${endpoint}/3/device/${encodeURIComponent(destination)}`,
       {
         method: 'POST',
-        redirect: 'error',
+        redirect: 'manual',
         headers: {
           authorization: `bearer ${token}`,
           'apns-topic': config.topic,
@@ -119,9 +119,10 @@ export const createAPNsClient =
           transaction_id: transactionId,
         }),
       },
-    ).catch(() => {
+    ).catch((error: unknown) => {
       throw new PushNotificationSenderUnexpectedError(
         'APNsへの通信に失敗しました',
+        { cause: error },
       )
     })
 

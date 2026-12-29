@@ -40,7 +40,7 @@ const app = new Hono()
         Result.unwrap(),
       )
     } catch (error: unknown) {
-      logger.error('利用記録の作成中に予期せぬエラーが発生しました', error)
+      logger.error('利用記録の作成中に予期せぬエラーが発生しました', { error })
       c.status(500)
       return c.render(
         <Message

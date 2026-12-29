@@ -53,7 +53,7 @@ export const createEmailHandler =
           })
         }),
         Result.inspectError((error) => {
-          logger.error('メールの処理中にエラーが発生しました', error)
+          logger.error('メールの処理中にエラーが発生しました', { error })
         }),
         Result.orElse((error) =>
           match(error)

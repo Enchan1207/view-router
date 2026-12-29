@@ -36,7 +36,7 @@ const app = new Hono()
           })
         }),
         Result.inspectError((error) => {
-          logger.error('デバイス解除時にエラーが発生しました', error)
+          logger.error('デバイス解除時にエラーが発生しました', { error })
         }),
         Result.map(() => c.redirect('/devices', 303)),
         Result.orElse((error) =>
@@ -57,7 +57,7 @@ const app = new Hono()
 
       return response
     } catch (error: unknown) {
-      logger.error('デバイス解除中に予期せぬエラーが発生しました', error)
+      logger.error('デバイス解除中に予期せぬエラーが発生しました', { error })
       c.status(500)
       return c.render(<Message message="デバイスを解除できませんでした" />, {
         title: 'Internal Server Error',

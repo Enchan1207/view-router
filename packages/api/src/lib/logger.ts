@@ -1,8 +1,8 @@
 import type { Logger } from '@view-router/foundation/logger'
+import { serializeError } from 'serialize-error'
 import { match } from 'ts-pattern'
 
 type LogLevel = keyof Logger
-type NonErrorLogLevel = Exclude<LogLevel, 'error'>
 
 type LogFormat = 'text' | 'structured'
 
@@ -18,19 +18,25 @@ export const createConsoleLogger = (config: {
   format: LogFormat
 }): Logger => {
   const emitter =
-    (level: NonErrorLogLevel) =>
+    (level: LogLevel) =>
     (message: string, options?: Record<string, unknown>): void => {
       if (logPriorities[level] < logPriorities[config.lowestLevel]) {
         return
       }
 
       const payload = match(config.format)
-        .with('structured', () => [
-          {
-            ...options,
-            message,
-          },
-        ])
+        .with('structured', () => {
+          try {
+            const serialized = serializeError(
+              { ...options, message },
+              { useToJSON: false },
+            )
+
+            return [serialized]
+          } catch {
+            return options === undefined ? [message] : [message, options]
+          }
+        })
         .with('text', () =>
           options === undefined ? [message] : [message, options],
         )
@@ -43,13 +49,6 @@ export const createConsoleLogger = (config: {
     debug: emitter('debug'),
     info: emitter('info'),
     warn: emitter('warn'),
-    error: (message, error) => {
-      if (logPriorities.error < logPriorities[config.lowestLevel]) {
-        return
-      }
-
-      // oxlint-disable-next-line no-console -- エラーをWorkersのconsoleに直接渡す
-      console.error(message, error)
-    },
+    error: emitter('error'),
   }
 }
