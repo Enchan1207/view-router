@@ -3,12 +3,12 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "dev": "wrangler dev --env=local --persist-to ../database/.wrangler/state",
-        "build": "tsc -b && wrangler deploy --env=prod --dry-run --outdir dist",
+        "dev": "CLOUDFLARE_ENV=local vite",
+        "build": "tsc -b && CLOUDFLARE_ENV=prod vite build",
         "test": "vitest",
         "wrangler": "wrangler",
         "predeploy": "pnpm -F admin build",
-        "deploy": "wrangler deploy"
+        "deploy": "CLOUDFLARE_ENV=prod wrangler deploy"
     },
     "dependencies": {
         "@hono/standard-validator": "^0.4.1",
