@@ -11,8 +11,10 @@ declare module 'hono' {
   interface ContextRenderer extends PageRenderer {}
 }
 
-export const pageRenderer = jsxRenderer(({ children, title }) => (
+export const pageRenderer = jsxRenderer(({ children, title }, c) => (
   <BaseLayout title={title}>
-    <PageLayout title={title}>{children}</PageLayout>
+    <PageLayout title={title} path={c.req.path}>
+      {children}
+    </PageLayout>
   </BaseLayout>
 ))
