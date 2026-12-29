@@ -14,6 +14,7 @@ import type {
 } from '.'
 import { createDeviceRegistrationId } from '.'
 import {
+  DeviceRegistrationAlreadyApprovedError,
   DeviceRegistrationAlreadyConsumedError,
   DeviceRegistrationExpiredError,
 } from './errors'
@@ -88,3 +89,33 @@ export const validateDeviceRegistration =
 
     return Result.succeed(registration)
   }
+
+export const approveDeviceRegistration =
+  (now: Timestamp) =>
+  (
+    registration: DeviceRegistration,
+  ): Result.Result<
+    ApprovedDeviceRegistration,
+    | DeviceRegistrationExpiredError
+    | DeviceRegistrationAlreadyConsumedError
+    | DeviceRegistrationAlreadyApprovedError
+  > =>
+    Result.pipe(
+      validateDeviceRegistration(now)(registration),
+      Result.andThen((valid) => {
+        if (valid.state === 'approved') {
+          return Result.fail(
+            new DeviceRegistrationAlreadyApprovedError(
+              'デバイス登録は承認済みです',
+              { id: valid.id },
+            ),
+          )
+        }
+
+        return Result.succeed({
+          ...valid,
+          state: 'approved' as const,
+          updatedAt: now,
+        })
+      }),
+    )

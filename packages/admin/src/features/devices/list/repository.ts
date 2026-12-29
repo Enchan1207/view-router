@@ -1,0 +1,92 @@
+import type { DrizzleDatabase } from '@view-router/database/lib/drizzle'
+import { deviceRegistrationsTable } from '@view-router/database/tables/device-registrations'
+import { devicesTable } from '@view-router/database/tables/devices'
+import type { DeviceId } from '@view-router/domain/device'
+import type {
+  DeviceRegistration,
+  DeviceRegistrationCode,
+  DeviceRegistrationId,
+} from '@view-router/domain/device-registration'
+import type { Timestamp } from '@view-router/foundation/date'
+import { dayjs } from '@view-router/foundation/date'
+import { desc, sql } from 'drizzle-orm'
+import { toRepositoryUnexpectedError } from 'src/lib/errors/repository'
+
+type DeviceRow = Pick<
+  typeof devicesTable.$inferSelect,
+  'id' | 'created_at' | 'updated_at'
+> & { subscribed: number }
+
+type RegistrationRow = Pick<
+  typeof deviceRegistrationsTable.$inferSelect,
+  'id' | 'code' | 'state' | 'created_at' | 'expires_at'
+>
+
+type DeviceSummary = {
+  id: DeviceId
+  subscribed: boolean
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+type RegistrationSummary = Pick<
+  DeviceRegistration,
+  'id' | 'code' | 'state' | 'createdAt' | 'expiresAt'
+>
+
+const toDeviceSummary = (row: DeviceRow): DeviceSummary => ({
+  id: row.id as DeviceId,
+  subscribed: row.subscribed === 1,
+  createdAt: dayjs(row.created_at).timestamp(),
+  updatedAt: dayjs(row.updated_at).timestamp(),
+})
+
+const toRegistrationSummary = (row: RegistrationRow): RegistrationSummary => ({
+  id: row.id as DeviceRegistrationId,
+  code: row.code as DeviceRegistrationCode,
+  state: row.state,
+  createdAt: dayjs(row.created_at).timestamp(),
+  expiresAt: dayjs(row.expires_at).timestamp(),
+})
+
+export const listDevices =
+  (db: DrizzleDatabase) => async (): Promise<DeviceSummary[]> => {
+    try {
+      const rows = await db
+        .select({
+          id: devicesTable.id,
+          subscribed: sql<number>`${devicesTable.apns_token} IS NOT NULL`,
+          created_at: devicesTable.created_at,
+          updated_at: devicesTable.updated_at,
+        })
+        .from(devicesTable)
+        .orderBy(desc(devicesTable.created_at), desc(devicesTable.id))
+
+      return rows.map(toDeviceSummary)
+    } catch (error: unknown) {
+      throw toRepositoryUnexpectedError(error)
+    }
+  }
+
+export const listRegistrations =
+  (db: DrizzleDatabase) => async (): Promise<RegistrationSummary[]> => {
+    try {
+      const rows = await db
+        .select({
+          id: deviceRegistrationsTable.id,
+          code: deviceRegistrationsTable.code,
+          state: deviceRegistrationsTable.state,
+          created_at: deviceRegistrationsTable.created_at,
+          expires_at: deviceRegistrationsTable.expires_at,
+        })
+        .from(deviceRegistrationsTable)
+        .orderBy(
+          desc(deviceRegistrationsTable.created_at),
+          desc(deviceRegistrationsTable.id),
+        )
+
+      return rows.map(toRegistrationSummary)
+    } catch (error: unknown) {
+      throw toRepositoryUnexpectedError(error)
+    }
+  }

@@ -8,13 +8,13 @@ const defineEntityIdSchema = <const Prefix extends string>(prefix: Prefix) =>
   v.pipe(
     v.string(),
     v.guard((input): input is EntityId<Prefix> => {
-      const [prefixPart, idPart] = input.split('_')
+      const delimiter = `${prefix}_`
 
-      if (prefixPart !== prefix) {
+      if (!input.startsWith(delimiter)) {
         return false
       }
 
-      if (!v.is(UlidSchema, idPart)) {
+      if (!v.is(UlidSchema, input.slice(delimiter.length))) {
         return false
       }
 
