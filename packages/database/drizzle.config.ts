@@ -13,7 +13,7 @@ const envRaw = process.env['ENV']
 const baseConfig: DrizzleKitConfig = {
   dialect: 'sqlite',
   out: './migrations',
-  schema: ['./schema/tables/*.ts'],
+  schema: ['./src/schema/tables/*.ts'],
 }
 
 /**

@@ -16,6 +16,10 @@
             "types": "./src/*.ts",
             "import": "./src/*.ts"
         },
-        "./*.test": null
+        "./*.test": null,
+        "./cursor": {
+            "types": "./src/cursor/index.ts",
+            "import": "./src/cursor/index.ts"
+        }
     }
 }

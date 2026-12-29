@@ -6,19 +6,21 @@
         "build": "tsc -b",
         "generate": "drizzle-kit generate",
         "migrate": "drizzle-kit migrate",
-        "drizzle-kit": "drizzle-kit"
+        "drizzle-kit": "drizzle-kit",
+        "test": "vitest"
     },
     "devDependencies": {
         "drizzle-kit": "^0.31.11"
     },
     "exports": {
         "./tables/*": {
-            "types": "./schema/tables/*.ts",
-            "import": "./schema/tables/*.ts"
+            "types": "./src/schema/tables/*.ts",
+            "import": "./src/schema/tables/*.ts"
         },
         "./lib/*": {
-            "types": "./lib/*.ts",
-            "import": "./lib/*.ts"
-        }
+            "types": "./src/lib/*.ts",
+            "import": "./src/lib/*.ts"
+        },
+        "./lib/*.test": null
     }
 }
