@@ -1,9 +1,11 @@
-import { Receipt } from '@lucide/hono'
+import { Receipt, Smartphone } from '@lucide/hono'
 import type { FC } from 'hono/jsx'
 import { LogoutButton } from 'src/components/layout/logout-button'
 
 export const Sidebar: FC<{ path: string }> = ({ path }) => {
-  const active = path === '/transactions' || path.startsWith('/transactions/')
+  const transactionsActive =
+    path === '/transactions' || path.startsWith('/transactions/')
+  const devicesActive = path === '/devices' || path.startsWith('/devices/')
 
   return (
     <aside class="flex min-h-full w-60 flex-col border-r border-base-300 bg-base-100 p-4">
@@ -12,11 +14,21 @@ export const Sidebar: FC<{ path: string }> = ({ path }) => {
           <li>
             <a
               href="/transactions"
-              class={active ? 'menu-active' : undefined}
-              aria-current={active ? 'page' : undefined}
+              class={transactionsActive ? 'menu-active' : undefined}
+              aria-current={transactionsActive ? 'page' : undefined}
             >
               <Receipt size={18} />
               取引履歴
+            </a>
+          </li>
+          <li>
+            <a
+              href="/devices"
+              class={devicesActive ? 'menu-active' : undefined}
+              aria-current={devicesActive ? 'page' : undefined}
+            >
+              <Smartphone size={18} />
+              デバイス管理
             </a>
           </li>
         </ul>
