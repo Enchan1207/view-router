@@ -7,7 +7,6 @@ import { consoleLogger } from 'src/middlewares/logger'
 
 import { listDevices, listRegistrations } from './repository'
 import { DeviceListView } from './view'
-import type { ListDevicesCommand } from './workflow'
 import { createListDevicesWorkflow } from './workflow'
 
 const app = new Hono()
@@ -21,15 +20,11 @@ const app = new Hono()
       listRegistrations: listRegistrations(db),
     })
 
-    const command: ListDevicesCommand = {
-      context: {
-        now: dayjs().timestamp(),
-      },
-    }
+    const now = dayjs().timestamp()
 
     try {
       const response = await Result.pipe(
-        Result.succeed(command),
+        Result.succeed(undefined),
         Result.andThen(workflow),
         Result.inspect((event) => {
           logger.info('デバイス一覧を取得しました', {
@@ -40,6 +35,7 @@ const app = new Hono()
         Result.map((event) =>
           c.render(
             <DeviceListView
+              now={now}
               devices={event.devices}
               registrations={event.registrations}
             />,
