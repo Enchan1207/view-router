@@ -31,6 +31,7 @@
     "dependencies": {
         "drizzle-orm": "^0.45.4",
         "hono": "^4.13.23",
+        "serialize-error": "^13.1.0",
         "ts-pattern": "^5.9.2",
         "valibot": "^1.6.0"
     },
