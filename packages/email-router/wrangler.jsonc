@@ -12,11 +12,13 @@
   "env": {
     "local": {
       "name": "view-router-email-router-local",
-      "vars": {
-        "APNS_TEAM_ID": "9JTFXT4CWH",
-        "APNS_KEY_ID": "LAYD6ZUWN8",
-        "APNS_TOPIC": "com.example.view-router",
-        "APNS_ENVIRONMENT": "sandbox",
+      "queues": {
+        "producers": [
+          {
+            "binding": "NOTIFICATIONS",
+            "queue": "view-router-notifications-local",
+          },
+        ],
       },
       "d1_databases": [
         {
@@ -30,11 +32,13 @@
     },
     "prod": {
       "name": "view-router-email-router-prod",
-      "vars": {
-        "APNS_TEAM_ID": "9JTFXT4CWH",
-        "APNS_KEY_ID": "LAYD6ZUWN8",
-        "APNS_TOPIC": "com.example.view-router",
-        "APNS_ENVIRONMENT": "production",
+      "queues": {
+        "producers": [
+          {
+            "binding": "NOTIFICATIONS",
+            "queue": "view-router-notifications-prod",
+          },
+        ],
       },
       "d1_databases": [
         {

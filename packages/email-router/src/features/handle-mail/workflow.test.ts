@@ -1,5 +1,3 @@
-import type { APNsToken, SubscribedDevice } from '@view-router/domain/device'
-import { createDevice } from '@view-router/domain/device/logic'
 import { TransactionExtractionError } from '@view-router/domain/email/errors'
 import type {
   Transaction,
@@ -24,8 +22,7 @@ describe('createHandleEmailWorkflow', () => {
     const savedTransactions: Transaction[] = []
 
     const workflow = createHandleEmailWorkflow({
-      listAllSubscribedDevice: () => Promise.resolve([]),
-      sendPushNotification: () => Promise.resolve([]),
+      publishNotification: () => Promise.resolve(),
       parseMail: () =>
         Promise.resolve(
           Result.succeed({
@@ -65,7 +62,6 @@ describe('createHandleEmailWorkflow', () => {
       assert(Result.isSuccess(actual))
 
       expect(actual.value).toStrictEqual({
-        sent: [],
         transaction: {
           ...expected,
           merchantName: '保存後の店舗名',
@@ -82,8 +78,7 @@ describe('createHandleEmailWorkflow', () => {
     const savedTransactions: Transaction[] = []
 
     const workflow = createHandleEmailWorkflow({
-      listAllSubscribedDevice: () => Promise.resolve([]),
-      sendPushNotification: () => {
+      publishNotification: () => {
         throw new Error('通知対象がないため呼び出されない')
       },
       parseMail: () =>
@@ -123,8 +118,7 @@ describe('createHandleEmailWorkflow', () => {
   describe('異常系: メールとして解析できない入力', () => {
     const savedTransactions: Transaction[] = []
     const workflow = createHandleEmailWorkflow({
-      listAllSubscribedDevice: () => Promise.resolve([]),
-      sendPushNotification: () => {
+      publishNotification: () => {
         throw new Error('通知対象がないため呼び出されない')
       },
       parseMail: () =>
@@ -157,89 +151,15 @@ describe('createHandleEmailWorkflow', () => {
   })
 })
 
-describe('createHandleEmailWorkflowの通知配信', () => {
+describe('createHandleEmailWorkflowの通知依頼', () => {
   const now = dayjs.utc('2026-12-28T05:00:00Z').timestamp()
 
-  describe.each(['受付成功あり', '受付成功なし'] as const)(
+  describe.each(['success', 'save', 'publish'] as const)(
     '%sの場合',
-    (outcome) => {
-      const [first] = createDevice(now)
-      const [second] = createDevice(now)
-      const devices: SubscribedDevice[] = [
-        { ...first, apnsToken: 'abcdef' as APNsToken },
-        { ...second, apnsToken: '012345' as APNsToken },
-      ]
-      const savedId = createTransactionId()
-      const sent =
-        outcome === '受付成功あり'
-          ? [{ deviceId: second.id, apnsId: 'accepted-012345' }]
-          : []
-      const calls: {
-        transactionId: TransactionId
-        destinations: SubscribedDevice[]
-      }[] = []
-      const steps: string[] = []
-      const workflow = createHandleEmailWorkflow({
-        parseMail: () =>
-          Promise.resolve(
-            Result.succeed({
-              from: 'viewcard@mail.viewsnet.jp',
-              subject: 'ご利用通知',
-              body: [
-                '・ 利用日時 \u3000：2026/12/28 12:34:56',
-                '・ 利用金額 \u3000：1,234円',
-                '・ 利用加盟店 ：テスト店舗',
-              ].join('\n'),
-            }),
-          ),
-        saveTransaction: (transaction) => {
-          steps.push('save')
-          return Promise.resolve({ ...transaction, id: savedId })
-        },
-        listAllSubscribedDevice: () => {
-          steps.push('list')
-          return Promise.resolve(devices)
-        },
-        sendPushNotification: (props) => {
-          steps.push('send')
-          calls.push(props)
-          return Promise.resolve(sent)
-        },
-      })
-      let actual: WorkflowResult
-
-      beforeAll(async () => {
-        actual = await workflow({
-          input: { mailRaw: new ReadableStream<Uint8Array>() },
-          context: { now },
-        })
-      })
-
-      test('保存後に宛先を取得して一括送信すること', () => {
-        expect(steps).toStrictEqual(['save', 'list', 'send'])
-      })
-
-      test('保存された取引IDと取得した全宛先を一度だけ渡すこと', () => {
-        expect(calls).toStrictEqual([
-          { transactionId: savedId, destinations: devices },
-        ])
-      })
-
-      test('通知の受付成功情報を取引とともに返すこと', () => {
-        assert(Result.isSuccess(actual))
-
-        expect(actual.value).toStrictEqual({
-          transaction: expect.objectContaining({ id: savedId }),
-          sent,
-        })
-      })
-    },
-  )
-
-  describe.each(['save', 'list'] as const)(
-    '%sで予期せぬエラーが起きる場合',
     (stage) => {
       const failure = new Error('外部サービスを利用できません')
+      const savedId = createTransactionId()
+      const calls: TransactionId[] = []
       const steps: string[] = []
       const workflow = createHandleEmailWorkflow({
         parseMail: () =>
@@ -258,40 +178,48 @@ describe('createHandleEmailWorkflowの通知配信', () => {
           steps.push('save')
           return stage === 'save'
             ? Promise.reject(failure)
-            : Promise.resolve(transaction)
+            : Promise.resolve({ ...transaction, id: savedId })
         },
-        listAllSubscribedDevice: () => {
-          steps.push('list')
-          return Promise.reject(failure)
-        },
-        sendPushNotification: () => {
-          steps.push('send')
-          return Promise.reject(failure)
+        publishNotification: (transactionId) => {
+          steps.push('publish')
+          calls.push(transactionId)
+          return stage === 'publish'
+            ? Promise.reject(failure)
+            : Promise.resolve()
         },
       })
-      const expectedSteps = ['save', 'list'].slice(
-        0,
-        ['save', 'list'].indexOf(stage) + 1,
-      )
-      let actual: unknown
+      const expectedSteps = stage === 'save' ? ['save'] : ['save', 'publish']
+      const expectedCalls = stage === 'save' ? [] : [savedId]
+      const expectedError = stage === 'success' ? undefined : failure
+      const expectedSuccess = stage === 'success'
+      let succeeded = false
+      let caught: unknown
 
       beforeAll(async () => {
         try {
-          await workflow({
+          const actual = await workflow({
             input: { mailRaw: new ReadableStream<Uint8Array>() },
             context: { now },
           })
+          succeeded = Result.isSuccess(actual)
         } catch (error: unknown) {
-          actual = error
+          caught = error
         }
       })
 
-      test('想定外のエラーを呼び出し元へ伝えること', () => {
-        expect(actual).toBe(failure)
+      test('保存完了後に通知を依頼し保存失敗時は依頼しない', () => {
+        expect({ steps, calls }).toStrictEqual({
+          steps: expectedSteps,
+          calls: expectedCalls,
+        })
       })
 
-      test('エラー後のステップを実行しないこと', () => {
-        expect(steps).toStrictEqual(expectedSteps)
+      test('保存または投入の失敗を呼び出し元へ伝える', () => {
+        expect(caught).toBe(expectedError)
+      })
+
+      test('通知依頼まで完了したときだけ成功結果を返す', () => {
+        expect(succeeded).toBe(expectedSuccess)
       })
     },
   )

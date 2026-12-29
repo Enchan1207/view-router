@@ -69,7 +69,20 @@ consumerはメッセージごとにackまたはretryを行います。不正な�
 
 部分成功後も再試行では全宛先へ送信するため、成功済み端末への重複通知が起こり得ます。Queuesの再配信による重複も許容します。送信履歴や重複排除は実装していません。
 
-consumerの追加だけではemail-routerの送信経路は切り替わりません。producerへの切り替えと実機確認が済むまでは、email-routerの既存APNs秘密鍵を維持します。
+email-routerは `NOTIFICATIONS` bindingから同じQueueへ投入します。notificationsを先にデプロイしてから、email-routerをビルド・デプロイしてください。
+
+```sh
+pnpm -F email-router build
+pnpm -F email-router wrangler deploy --env=prod
+```
+
+切り替え後もメールは従来どおり `FORWARD_TO` へ転送します。Queue投入に失敗した場合、保存済みの履歴は残し、失敗をログに記録して転送します。保存とQueue投入は一体のトランザクションではないため、この場合の通知依頼は自動復旧されません。
+
+実機で通知経路を確認した後、email-routerの旧APNs秘密鍵を削除できます。`FORWARD_TO` は引き続き必要です。
+
+```sh
+pnpm -F email-router wrangler secret delete APNS_PRIVATE_KEY --env=prod
+```
 
 ### 検証
 

@@ -14,13 +14,7 @@ export default {
       const handleEmail = createEmailHandler({
         logger,
         db: env.D1,
-        apnsConfig: {
-          teamId: env.APNS_TEAM_ID,
-          keyId: env.APNS_KEY_ID,
-          privateKey: env.APNS_PRIVATE_KEY,
-          topic: env.APNS_TOPIC,
-          environment: env.APNS_ENVIRONMENT,
-        },
+        notifications: env.NOTIFICATIONS,
       })
       await handleEmail(message.raw)
     } catch (error: unknown) {

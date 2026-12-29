@@ -14,6 +14,7 @@ import {
   EmailAuthenticationError,
   EmailParseError,
 } from 'src/lib/mail-parser/errors'
+import { NotificationPublishError } from 'src/lib/notification-publisher/errors'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { createEmailHandler } from './action'
@@ -22,21 +23,22 @@ import transactionNotificationEmail from './fixtures/transaction-notification.em
 describe('createEmailHandler', () => {
   const db = drizzle(env.D1)
   const now = dayjs.utc('2026-12-28T05:00:00Z').timestamp()
-  const apnsConfig = {
-    teamId: 'test-team',
-    keyId: 'test-key',
-    privateKey: '',
-    topic: 'test-topic',
-    environment: 'sandbox',
-  }
+  const published: unknown[] = []
 
   beforeAll(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(now)
+    vi.spyOn(env.NOTIFICATIONS, 'send').mockImplementation((body) => {
+      published.push(body)
+      return Promise.resolve({
+        metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } },
+      })
+    })
   })
 
   afterAll(() => {
     vi.useRealTimers()
+    vi.restoreAllMocks()
   })
 
   describe('正常系: 利用通知メール', () => {
@@ -47,7 +49,7 @@ describe('createEmailHandler', () => {
     beforeAll(async () => {
       const handleEmail = createEmailHandler({
         db: env.D1,
-        apnsConfig,
+        notifications: env.NOTIFICATIONS,
         logger: {
           debug: () => undefined,
           info: (...args) => {
@@ -81,6 +83,13 @@ describe('createEmailHandler', () => {
           created_at: toDate(now),
         },
       ])
+    })
+
+    test('保存した取引IDを通知Queueへ投入する', () => {
+      const transaction = stored.at(0)
+      assert.ok(transaction)
+
+      expect(published).toStrictEqual([{ transactionId: transaction.id }])
     })
 
     test('保存した取引をログに記録する', () => {
@@ -160,16 +169,18 @@ describe('createEmailHandler', () => {
     const infoCalls: unknown[][] = []
     const errorCalls: unknown[][] = []
     let beforeCount: number
+    let publishedCount: number
     let afterCount: number
 
     beforeAll(async () => {
+      publishedCount = published.length
       beforeCount = await db
         .select()
         .from(transactionsTable)
         .then((rows) => rows.length)
       const handleEmail = createEmailHandler({
         db: env.D1,
-        apnsConfig,
+        notifications: env.NOTIFICATIONS,
         logger: {
           debug: () => undefined,
           info: (...args) => {
@@ -203,6 +214,10 @@ describe('createEmailHandler', () => {
       })
     })
 
+    test('通知を依頼しない', () => {
+      expect(published).toHaveLength(publishedCount)
+    })
+
     test('取引を保存しない', () => {
       expect(afterCount).toBe(beforeCount)
     })
@@ -214,7 +229,7 @@ describe('createEmailHandler', () => {
     beforeAll(async () => {
       const handleEmail = createEmailHandler({
         db: env.D1,
-        apnsConfig,
+        notifications: env.NOTIFICATIONS,
         logger: {
           debug: () => undefined,
           info: () => undefined,
@@ -252,6 +267,52 @@ describe('createEmailHandler', () => {
       assert.ok(actual instanceof ActionUnexpectedError)
 
       expect(actual.cause).toBeInstanceOf(RepositoryUnexpectedError)
+    })
+  })
+
+  describe('異常系: 通知Queueへの投入に失敗する', () => {
+    let actual: unknown
+    let stored: (typeof transactionsTable.$inferSelect)[]
+
+    beforeAll(async () => {
+      await db.delete(transactionsTable)
+      vi.spyOn(env.NOTIFICATIONS, 'send').mockRejectedValueOnce(
+        new Error('Queue unavailable'),
+      )
+      const handleEmail = createEmailHandler({
+        db: env.D1,
+        notifications: env.NOTIFICATIONS,
+        logger: {
+          debug: () => undefined,
+          info: () => undefined,
+          warn: () => undefined,
+          error: () => undefined,
+        },
+      })
+      const raw = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(transactionNotificationEmail),
+          )
+          controller.close()
+        },
+      })
+      try {
+        await handleEmail(raw)
+      } catch (error: unknown) {
+        actual = error
+      }
+      stored = await db.select().from(transactionsTable)
+    })
+
+    test('保存した履歴は残す', () => {
+      expect(stored).toHaveLength(1)
+    })
+
+    test('投入失敗を原因として再送出する', () => {
+      assert.ok(actual instanceof ActionUnexpectedError)
+
+      expect(actual.cause).toBeInstanceOf(NotificationPublishError)
     })
   })
 })
