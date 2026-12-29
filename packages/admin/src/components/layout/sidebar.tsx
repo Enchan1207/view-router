@@ -13,7 +13,7 @@ const menuItems = [
     label: 'デバイス管理',
     Icon: Smartphone,
   },
-]
+] as const
 
 type MenuItem = (typeof menuItems)[number]
 
