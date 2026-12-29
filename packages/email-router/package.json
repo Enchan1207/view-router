@@ -7,7 +7,7 @@
         "build": "tsc -b && CLOUDFLARE_ENV=prod vite build",
         "test": "vitest",
         "wrangler": "wrangler",
-        "predeploy": "pnpm -F api build",
+        "predeploy": "pnpm -F email-router build",
         "deploy": "CLOUDFLARE_ENV=prod wrangler deploy"
     },
     "dependencies": {
