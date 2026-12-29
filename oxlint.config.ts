@@ -74,6 +74,15 @@ export default defineConfig({
   ],
   ignorePatterns: ['**/worker-configuration.d.ts'],
   rules: {
+    'typescript/no-restricted-types': [
+      'error',
+      {
+        types: {
+          Pick: '独立した契約を保つため、必要なプロパティを明示的に定義してください',
+          Omit: '独立した契約を保つため、必要なプロパティを明示的に定義してください',
+        },
+      },
+    ],
     'simple-import-sort/imports': 'error',
     'simple-import-sort/exports': 'error',
     'view-router/restricted-imports': [
