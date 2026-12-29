@@ -212,6 +212,7 @@ export default defineConfig({
       files: ['**/*.test.ts'],
       rules: {
         'init-declarations': 'off',
+        'view-router/no-literal-property-access-types': 'off',
 
         /** expect.any(...) がこのルールに引っ掛かる */
         'typescript/no-unsafe-assignment': 'off',
