@@ -1,3 +1,4 @@
+import { ChevronRight, ChevronsLeft, Search } from '@lucide/hono'
 import type { Transaction } from '@view-router/domain/transaction'
 import { dayjs } from '@view-router/foundation/date'
 import type { FC } from 'hono/jsx'
@@ -32,40 +33,37 @@ const transactionUrl = (props: Props, cursor?: string): string => {
 }
 
 const Empty: FC = () => (
-  <p class="rounded-lg border border-slate-200 bg-white p-8 text-center text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/60">
     利用記録がありません。
   </p>
 )
 
 const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
-  <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-    <table class="w-full text-left text-sm">
-      <thead class="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table table-zebra">
+      <thead class="bg-base-200">
         <tr>
-          <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">
+          <th scope="col" class="whitespace-nowrap font-medium">
             利用日時 (JST)
           </th>
-          <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">
+          <th scope="col" class="whitespace-nowrap font-medium">
             利用加盟店
           </th>
-          <th
-            scope="col"
-            class="whitespace-nowrap px-4 py-3 text-right font-medium"
-          >
+          <th scope="col" class="whitespace-nowrap text-right font-medium">
             利用金額
           </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      <tbody>
         {items.map((transaction) => (
           <tr key={transaction.id}>
-            <td class="whitespace-nowrap px-4 py-3 tabular-nums">
+            <td class="whitespace-nowrap tabular-nums">
               {dayjs(transaction.usedAt)
                 .tz('Asia/Tokyo')
                 .format('YYYY/MM/DD HH:mm:ss')}
             </td>
-            <td class="px-4 py-3">{transaction.merchantName}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums">
+            <td>{transaction.merchantName}</td>
+            <td class="whitespace-nowrap text-right font-medium tabular-nums">
               {currency.format(transaction.amount)}
             </td>
           </tr>
@@ -85,33 +83,18 @@ const TransactionFilterForm: FC<Pick<Props, 'from' | 'to' | 'limit'>> = (
   >
     <label class="grid gap-1 text-sm font-medium">
       開始日
-      <input
-        type="date"
-        name="from"
-        value={props.from ?? ''}
-        class="rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
-      />
+      <input type="date" name="from" value={props.from ?? ''} class="input" />
     </label>
     <label class="grid gap-1 text-sm font-medium">
       終了日
-      <input
-        type="date"
-        name="to"
-        value={props.to ?? ''}
-        class="rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
-      />
+      <input type="date" name="to" value={props.to ?? ''} class="input" />
     </label>
     <input type="hidden" name="limit" value={String(props.limit)} />
-    <button
-      type="submit"
-      class="cursor-pointer rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
-    >
+    <button type="submit" class="btn btn-primary">
+      <Search size={18} />
       絞り込む
     </button>
-    <a
-      href="/transactions"
-      class="px-2 py-2 text-sm font-medium text-slate-600 underline underline-offset-4 dark:text-slate-300"
-    >
+    <a href="/transactions" class="btn btn-ghost">
       クリア
     </a>
   </form>
@@ -129,12 +112,10 @@ export const TransactionListView: FC<Props> = (props) => (
     ) : (
       <TransactionList items={props.items} />
     )}
-    <nav
-      class="mt-4 flex items-center gap-4 text-sm font-medium"
-      aria-label="ページ移動"
-    >
+    <nav class="mt-4 join" aria-label="ページ移動">
       {props.cursor !== undefined && (
-        <a href={transactionUrl(props)} class="underline underline-offset-4">
+        <a href={transactionUrl(props)} class="btn join-item">
+          <ChevronsLeft size={18} />
           最初のページ
         </a>
       )}
@@ -142,9 +123,10 @@ export const TransactionListView: FC<Props> = (props) => (
         <a
           href={transactionUrl(props, props.nextCursor)}
           rel="next"
-          class="underline underline-offset-4"
+          class="btn join-item"
         >
           次のページ
+          <ChevronRight size={18} />
         </a>
       )}
     </nav>
