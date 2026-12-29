@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { csrf } from 'hono/csrf'
 
-import deviceRoute from './:id/route'
+import deviceRoute from './[id]/route'
 import listRoute from './list/route'
 import registrationsRoute from './registrations/route'
 

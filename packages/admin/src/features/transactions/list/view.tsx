@@ -1,6 +1,7 @@
 import { ChevronRight, ChevronsLeft, Search } from '@lucide/hono'
 import type { Transaction } from '@view-router/domain/transaction'
 import type { FC } from 'hono/jsx'
+import { EmptyState } from 'src/components/ui/empty-state'
 import { formatTimestamp } from 'src/lib/date'
 
 type Props = {
@@ -31,12 +32,6 @@ const transactionUrl = (props: Props, cursor?: string): string => {
 
   return `/transactions?${query.toString()}`
 }
-
-const Empty: FC = () => (
-  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/60">
-    利用記録がありません。
-  </p>
-)
 
 const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
   <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
@@ -94,9 +89,11 @@ const TransactionFilterForm: FC<{
       <Search size={18} />
       絞り込む
     </button>
-    <a href="/transactions" class="btn btn-ghost">
-      クリア
-    </a>
+    {((props.from ?? '') !== '' || (props.to ?? '') !== '') && (
+      <a href="/transactions" class="btn btn-outline">
+        クリア
+      </a>
+    )}
   </form>
 )
 
@@ -108,13 +105,13 @@ export const TransactionListView: FC<Props> = (props) => (
       limit={props.limit}
     />
     {props.items.length === 0 ? (
-      <Empty />
+      <EmptyState />
     ) : (
       <TransactionList items={props.items} />
     )}
     <nav class="mt-4 join" aria-label="ページ移動">
       {props.cursor !== undefined && (
-        <a href={transactionUrl(props)} class="btn join-item">
+        <a href={transactionUrl(props)} class="btn btn-outline join-item">
           <ChevronsLeft size={18} />
           最初のページ
         </a>
@@ -123,7 +120,7 @@ export const TransactionListView: FC<Props> = (props) => (
         <a
           href={transactionUrl(props, props.nextCursor)}
           rel="next"
-          class="btn join-item"
+          class="btn btn-outline join-item"
         >
           次のページ
           <ChevronRight size={18} />
