@@ -31,34 +31,83 @@ const RegistrationStatus: FC<{ registration: RegistrationViewModel }> = ({
 }) =>
   match(registration)
     .with({ state: 'consumed' }, () => (
-      <span class="badge badge-ghost">消費済み</span>
+      <span class="badge badge-ghost whitespace-nowrap">消費済み</span>
     ))
     .with({ expired: true }, () => (
-      <span class="badge badge-ghost">期限切れ</span>
+      <span class="badge badge-error whitespace-nowrap">期限切れ</span>
     ))
     .with({ state: 'approved' }, () => (
-      <span class="badge badge-success">承認済み</span>
+      <span class="badge badge-success whitespace-nowrap">承認済み</span>
     ))
-    .otherwise(() => <span class="badge badge-warning">承認待ち</span>)
+    .otherwise(() => (
+      <span class="badge badge-warning whitespace-nowrap">承認待ち</span>
+    ))
 
 const CleanupButton: FC<{ disabled: boolean }> = ({ disabled }) => (
   <form method="post" action="/devices/registrations/cleanup">
-    <button type="submit" class="btn btn-outline btn-sm" disabled={disabled}>
-      <Trash2 size={16} />
-      期限切れを削除
+    <button type="submit" class="btn btn-error btn-outline" disabled={disabled}>
+      <Trash2 size={18} />
+      期限切れのリクエストを削除
     </button>
   </form>
 )
 
-const ApproveButton: FC<{ id: DeviceRegistrationId }> = ({ id }) => (
-  <form method="post" action="/devices/registrations/approve">
-    <input type="hidden" name="id" value={id} />
-    <button type="submit" class="btn btn-primary btn-sm">
-      <Check size={16} />
-      承認する
-    </button>
-  </form>
-)
+const ApproveButton: FC<{ registration: RegistrationViewModel }> = ({
+  registration,
+}) => {
+  const dialogId = `approve-${registration.id}`
+  const titleId = `${dialogId}-title`
+  const descriptionId = `${dialogId}-description`
+
+  return (
+    <>
+      <button
+        type="button"
+        class="btn btn-primary"
+        commandfor={dialogId}
+        command="show-modal"
+      >
+        <Check size={18} />
+        承認する
+      </button>
+      <dialog
+        id={dialogId}
+        class="modal"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+      >
+        <div class="modal-box">
+          <h3 id={titleId} class="text-lg font-semibold">
+            登録リクエストを承認しますか？
+          </h3>
+          <p class="my-6 text-center font-mono text-3xl font-semibold tracking-widest">
+            {registration.code}
+          </p>
+          <p
+            id={descriptionId}
+            class="text-sm leading-relaxed text-base-content/70"
+          >
+            端末に表示された登録コードと一致するリクエストを承認してください。
+          </p>
+          <div class="modal-action flex-wrap">
+            <form method="dialog">
+              <button type="submit" class="btn btn-outline" autofocus>
+                キャンセル
+              </button>
+            </form>
+            <form method="post" action="/devices/registrations/approve">
+              <input type="hidden" name="id" value={registration.id} />
+              <button type="submit" class="btn btn-primary">
+                <Check size={18} />
+                承認する
+              </button>
+            </form>
+          </div>
+        </div>
+      </dialog>
+    </>
+  )
+}
 
 const Empty: FC<{ message: string }> = ({ message }) => (
   <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/60">
@@ -70,11 +119,13 @@ const RegistrationListItem: FC<{ registration: RegistrationViewModel }> = ({
   registration,
 }) => (
   <tr>
-    <td class="font-mono font-medium">{registration.code}</td>
+    <td class="whitespace-nowrap font-mono font-medium">{registration.code}</td>
     <td class="whitespace-nowrap tabular-nums">
       {formatTimestamp(registration.createdAt)}
     </td>
-    <td class="whitespace-nowrap tabular-nums">
+    <td
+      class={`whitespace-nowrap tabular-nums${registration.expired ? ' font-medium text-error' : ''}`}
+    >
       {formatTimestamp(registration.expiresAt)}
     </td>
     <td>
@@ -82,7 +133,7 @@ const RegistrationListItem: FC<{ registration: RegistrationViewModel }> = ({
     </td>
     <td>
       {registration.state === 'pending' && !registration.expired && (
-        <ApproveButton id={registration.id} />
+        <ApproveButton registration={registration} />
       )}
     </td>
   </tr>
@@ -92,7 +143,7 @@ const RegistrationList: FC<{ items: RegistrationViewModel[] }> = ({
   items,
 }) => (
   <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
-    <table class="table table-zebra">
+    <table class="table table-zebra min-w-max">
       <thead class="bg-base-200">
         <tr>
           <th scope="col">登録コード</th>
@@ -124,9 +175,6 @@ const RegistrationSection: FC<{ registrations: RegistrationViewModel[] }> = ({
         disabled={!registrations.some((registration) => registration.expired)}
       />
     </div>
-    <p class="text-sm text-base-content/70">
-      端末に表示された登録コードと一致するリクエストを承認してください。
-    </p>
     {registrations.length === 0 ? (
       <Empty message="登録リクエストがありません。" />
     ) : (
@@ -143,11 +191,11 @@ const RevokeButton: FC<{ device: Device }> = ({ device }) => {
     <>
       <button
         type="button"
-        class="btn btn-error btn-outline btn-sm"
+        class="btn btn-error btn-outline"
         commandfor={dialogId}
         command="show-modal"
       >
-        <Trash2 size={16} />
+        <Trash2 size={18} />
         解除
       </button>
       <dialog id={dialogId} class="modal" aria-labelledby={titleId}>
@@ -159,9 +207,9 @@ const RevokeButton: FC<{ device: Device }> = ({ device }) => {
           <p class="mt-2 text-sm">
             このデバイスは再登録するまで認証と通知を利用できなくなります。
           </p>
-          <div class="modal-action">
+          <div class="modal-action flex-wrap">
             <form method="dialog">
-              <button type="submit" class="btn">
+              <button type="submit" class="btn btn-outline" autofocus>
                 キャンセル
               </button>
             </form>
@@ -179,12 +227,12 @@ const RevokeButton: FC<{ device: Device }> = ({ device }) => {
 
 const DeviceListItem: FC<{ device: Device }> = ({ device }) => (
   <tr>
-    <td class="font-mono text-xs">{device.id}</td>
+    <td class="whitespace-nowrap font-mono text-xs">{device.id}</td>
     <td>
       {device.subscribed ? (
-        <span class="badge badge-success">登録済み</span>
+        <span class="badge badge-success whitespace-nowrap">登録済み</span>
       ) : (
-        <span class="badge badge-ghost">未登録</span>
+        <span class="badge badge-ghost whitespace-nowrap">未登録</span>
       )}
     </td>
     <td class="whitespace-nowrap tabular-nums">
@@ -201,7 +249,7 @@ const DeviceListItem: FC<{ device: Device }> = ({ device }) => (
 
 const DeviceList: FC<{ items: Device[] }> = ({ items }) => (
   <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
-    <table class="table table-zebra">
+    <table class="table table-zebra min-w-max">
       <thead class="bg-base-200">
         <tr>
           <th scope="col">ID</th>
@@ -222,9 +270,9 @@ const DeviceList: FC<{ items: Device[] }> = ({ items }) => (
 
 const DeviceSection: FC<{ devices: Device[] }> = ({ devices }) => (
   <section class="space-y-4">
-    <h2 class="text-xl font-semibold">登録済みデバイス</h2>
+    <h2 class="text-xl font-semibold">登録されているデバイス</h2>
     {devices.length === 0 ? (
-      <Empty message="登録済みのデバイスがありません。" />
+      <Empty message="登録されているデバイスがありません。" />
     ) : (
       <DeviceList items={devices} />
     )}

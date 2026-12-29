@@ -8,6 +8,7 @@ export const BaseLayout: FC<PropsWithChildren<{ title: string }>> = ({
   <html lang="ja">
     <head>
       <meta charSet="utf-8" />
+      <meta name="color-scheme" content="light dark" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>{title} | VIEW-router Admin</title>
       <link rel="stylesheet" href={stylesUrl} />

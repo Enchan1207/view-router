@@ -94,7 +94,7 @@ const TransactionFilterForm: FC<{
       <Search size={18} />
       絞り込む
     </button>
-    <a href="/transactions" class="btn btn-ghost">
+    <a href="/transactions" class="btn btn-outline">
       クリア
     </a>
   </form>
@@ -114,7 +114,7 @@ export const TransactionListView: FC<Props> = (props) => (
     )}
     <nav class="mt-4 join" aria-label="ページ移動">
       {props.cursor !== undefined && (
-        <a href={transactionUrl(props)} class="btn join-item">
+        <a href={transactionUrl(props)} class="btn btn-outline join-item">
           <ChevronsLeft size={18} />
           最初のページ
         </a>
@@ -123,7 +123,7 @@ export const TransactionListView: FC<Props> = (props) => (
         <a
           href={transactionUrl(props, props.nextCursor)}
           rel="next"
-          class="btn join-item"
+          class="btn btn-outline join-item"
         >
           次のページ
           <ChevronRight size={18} />
