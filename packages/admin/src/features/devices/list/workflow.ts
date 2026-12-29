@@ -1,5 +1,8 @@
 import type { DeviceId } from '@view-router/domain/device'
-import type { DeviceRegistration } from '@view-router/domain/device-registration'
+import type {
+  DeviceRegistrationCode,
+  DeviceRegistrationId,
+} from '@view-router/domain/device-registration'
 import type { Timestamp } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 
@@ -12,10 +15,13 @@ type DeviceSummary = {
   updatedAt: Timestamp
 }
 
-type RegistrationSummary = Pick<
-  DeviceRegistration,
-  'id' | 'code' | 'state' | 'createdAt' | 'expiresAt'
->
+type RegistrationSummary = {
+  id: DeviceRegistrationId
+  code: DeviceRegistrationCode
+  state: 'pending' | 'approved' | 'consumed'
+  createdAt: Timestamp
+  expiresAt: Timestamp
+}
 
 type RegistrationStatus = RegistrationSummary & { expired: boolean }
 

@@ -73,9 +73,11 @@ const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
   </div>
 )
 
-const TransactionFilterForm: FC<Pick<Props, 'from' | 'to' | 'limit'>> = (
-  props,
-) => (
+const TransactionFilterForm: FC<{
+  from: string | undefined
+  to: string | undefined
+  limit: number
+}> = (props) => (
   <form
     method="get"
     action="/transactions"
