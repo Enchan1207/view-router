@@ -41,10 +41,9 @@ const app = new Hono()
 
       return response
     } catch (error: unknown) {
-      logger.error(
-        '期限切れデバイス登録削除中に予期せぬエラーが発生しました',
+      logger.error('期限切れデバイス登録削除中に予期せぬエラーが発生しました', {
         error,
-      )
+      })
       c.status(500)
       return c.render(
         <Message message="期限切れ登録を削除できませんでした" />,

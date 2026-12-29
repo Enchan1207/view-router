@@ -57,7 +57,7 @@ const app = new Hono()
     } catch (error: unknown) {
       logger.error(
         'デバイス登録の開始リクエスト中に予期せぬエラーが発生しました',
-        error,
+        { error },
       )
 
       return c.json({ message: 'Internal Server Error' }, 500)

@@ -18,10 +18,9 @@ export default {
       })
       await handleEmail(message.raw)
     } catch (error: unknown) {
-      logger.error(
-        'メールハンドラの処理中に予期せぬ例外がthrowされました',
+      logger.error('メールハンドラの処理中に予期せぬ例外がthrowされました', {
         error,
-      )
+      })
     } finally {
       await message.forward(env.FORWARD_TO)
     }

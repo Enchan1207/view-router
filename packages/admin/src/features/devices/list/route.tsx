@@ -48,7 +48,9 @@ const app = new Hono()
 
       return response
     } catch (error: unknown) {
-      logger.error('デバイス一覧取得中に予期せぬエラーが発生しました', error)
+      logger.error('デバイス一覧取得中に予期せぬエラーが発生しました', {
+        error,
+      })
       c.status(500)
       return c.render(
         <Message message="デバイス一覧を取得できませんでした" />,

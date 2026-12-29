@@ -17,7 +17,7 @@ export const createNotificationHandler =
   async (body: unknown): Promise<'ack' | 'retry'> => {
     const parsed = v.safeParse(NotificationMessageSchema, body)
     if (!parsed.success) {
-      logger.error('通知メッセージが不正です', parsed.issues)
+      logger.error('通知メッセージが不正です', { issues: parsed.issues })
       return 'ack'
     }
 
