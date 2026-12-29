@@ -56,13 +56,3 @@ Email RoutingルールはTerraform側で構成されますが、 `apply` する�
    `email-router` をデプロイする。
 2. `terraform apply` を実行する。
 3. 1. で実施していない場合は `email-router` をデプロイする。
-
-### 管理画面のAccessの事前設定
-
-`admin` をデプロイする前に、Cloudflare Zero TrustでOrganizationを初期設定し、利用するIdentity Providerを設定してください。OrganizationとIdPはアカウント共通の設定として、このリポジトリのTerraform管理対象外とします。
-
-`.envrc` の `ADMIN_ALLOWED_EMAILS` に、アクセスを許可するメールアドレスをJSON配列として指定します。既に `.envrc` を作成済みの場合は `.envrc.sample` に追加された設定も取り込んでください。
-
-Terraformに使用するCloudflare API Tokenには、既存の権限に加えて `Access: Apps and Policies Write` が必要です。
-
-管理画面の初回デプロイでは、先に `terraform apply` でAccess Applicationと許可ポリシーを構成してから、`admin` をデプロイしてください。詳しくは[アプリケーションのデプロイ](./deploy-app.md)を参照してください。

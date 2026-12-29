@@ -5,7 +5,6 @@
     "scripts": {
         "dev": "wrangler dev --env=local --persist-to ../database/.wrangler/state",
         "build": "tsc -b && wrangler deploy --env=prod --dry-run --outdir dist",
-        "test": "vitest",
         "wrangler": "wrangler",
         "deploy": "wrangler deploy --env=prod"
     }
