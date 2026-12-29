@@ -94,9 +94,11 @@ const TransactionFilterForm: FC<{
       <Search size={18} />
       絞り込む
     </button>
-    <a href="/transactions" class="btn btn-outline">
-      クリア
-    </a>
+    {((props.from ?? '') !== '' || (props.to ?? '') !== '') && (
+      <a href="/transactions" class="btn btn-outline">
+        クリア
+      </a>
+    )}
   </form>
 )
 

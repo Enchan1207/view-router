@@ -28,7 +28,7 @@ const NavigationItem: FC<{ item: MenuItem; path: string }> = ({
     <li>
       <a
         href={item.href}
-        class={active ? 'menu-active' : undefined}
+        class={`py-3${active ? ' menu-active' : ''}`}
         aria-current={active ? 'page' : undefined}
       >
         <Icon size={18} />
@@ -41,7 +41,7 @@ const NavigationItem: FC<{ item: MenuItem; path: string }> = ({
 export const Sidebar: FC<{ path: string }> = ({ path }) => (
   <aside class="flex min-h-full w-60 flex-col border-r border-base-300 bg-base-100 p-4">
     <nav aria-label="メインナビゲーション">
-      <ul class="menu w-full p-0">
+      <ul class="menu w-full gap-2 p-0">
         {menuItems.map((item) => (
           <NavigationItem key={item.href} item={item} path={path} />
         ))}
