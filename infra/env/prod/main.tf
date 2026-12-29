@@ -56,6 +56,18 @@ module "admin" {
   worker_name           = "view-router-admin-prod"
 }
 
+module "notifications" {
+  source                = "../../modules/worker"
+  cloudflare_account_id = var.cloudflare_account_id
+  worker_name           = "view-router-notifications-prod"
+}
+
+module "notifications_queue" {
+  source                = "../../modules/queue"
+  cloudflare_account_id = var.cloudflare_account_id
+  queue_name            = "view-router-notifications-prod"
+}
+
 module "admin_access" {
   source                = "../../modules/access_application"
   cloudflare_account_id = var.cloudflare_account_id
