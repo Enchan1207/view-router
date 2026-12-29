@@ -1,6 +1,7 @@
 import type { Timestamp } from '@view-router/foundation/date'
 import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
+import * as v from 'valibot'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import type {
@@ -8,8 +9,9 @@ import type {
   DeviceRegistrationCode,
   DeviceRegistrationTokenHash,
 } from '.'
-import { createDeviceRegistrationId } from '.'
+import { createDeviceRegistrationId, DeviceRegistrationIdSchema } from '.'
 import {
+  approveDeviceRegistration,
   provisionDeviceRegistration,
   validateDeviceRegistration,
 } from './logic'
@@ -112,4 +114,47 @@ describe('validateDeviceRegistration', () => {
       expect(Result.isSuccess(actual)).toBe(expected)
     },
   )
+})
+
+describe('approveDeviceRegistration', () => {
+  const now = dayjs('2026-08-08T12:34:56').timestamp()
+  const [registration] = provisionDeviceRegistration(now)
+
+  test('有効な承認待ちの登録を承認する', () => {
+    const actual = approveDeviceRegistration(now)(registration)
+
+    expect(actual).toStrictEqual(
+      Result.succeed({
+        ...registration,
+        state: 'approved',
+        updatedAt: now,
+      }),
+    )
+  })
+
+  test.each(['approved', 'consumed'] as const)(
+    '状態 %s の登録を再承認しない',
+    (state) => {
+      expect(
+        Result.isFailure(
+          approveDeviceRegistration(now)({
+            ...registration,
+            state,
+          }),
+        ),
+      ).toBe(true)
+    },
+  )
+
+  test('有効期限と同じ時刻の登録を承認しない', () => {
+    expect(
+      Result.isFailure(
+        approveDeviceRegistration(registration.expiresAt)(registration),
+      ),
+    ).toBe(true)
+  })
+
+  test('発行した登録IDを検証できる', () => {
+    expect(v.is(DeviceRegistrationIdSchema, registration.id)).toBe(true)
+  })
 })
