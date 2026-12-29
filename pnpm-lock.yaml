@@ -188,6 +188,9 @@ importers:
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261129.1)(@libsql/client@0.18.0)
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
       ts-pattern:
         specifier: ^5.9.2
         version: 5.9.2
@@ -250,6 +253,8 @@ importers:
         specifier: ^8.8.5
         version: 8.8.5
 
+  packages/admin: {}
+
   packages/api:
     dependencies:
       '@hono/standard-validator':
@@ -264,9 +269,6 @@ importers:
       '@view-router/foundation':
         specifier: workspace:*
         version: link:../foundation
-      hono:
-        specifier: ^4.13.23
-        version: 4.13.23
     devDependencies:
       '@standard-schema/spec':
         specifier: ^1.1.0
