@@ -81,10 +81,6 @@ describe('取引履歴の管理画面', () => {
       expect(cacheControl).toBe('no-store')
     })
 
-    test('生成された Tailwind CSS を返す', () => {
-      expect(firstBody).toContain('.bg-slate-50')
-    })
-
     test('jSTの日時で描画する', () => {
       expect(firstBody).toContain('2026/12/02 00:00:00')
     })

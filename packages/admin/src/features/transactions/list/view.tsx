@@ -37,7 +37,7 @@ const Empty: FC = () => (
   </p>
 )
 
-const ListContainer: FC<{ items: Transaction[] }> = ({ items }) => (
+const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
   <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
     <table class="w-full text-left text-sm">
       <thead class="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -75,49 +75,59 @@ const ListContainer: FC<{ items: Transaction[] }> = ({ items }) => (
   </div>
 )
 
+const TransactionFilterForm: FC<Pick<Props, 'from' | 'to' | 'limit'>> = (
+  props,
+) => (
+  <form
+    method="get"
+    action="/transactions"
+    class="mb-6 flex flex-wrap items-end gap-4"
+  >
+    <label class="grid gap-1 text-sm font-medium">
+      開始日
+      <input
+        type="date"
+        name="from"
+        value={props.from ?? ''}
+        class="rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+      />
+    </label>
+    <label class="grid gap-1 text-sm font-medium">
+      終了日
+      <input
+        type="date"
+        name="to"
+        value={props.to ?? ''}
+        class="rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+      />
+    </label>
+    <input type="hidden" name="limit" value={String(props.limit)} />
+    <button
+      type="submit"
+      class="cursor-pointer rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+    >
+      絞り込む
+    </button>
+    <a
+      href="/transactions"
+      class="px-2 py-2 text-sm font-medium text-slate-600 underline underline-offset-4 dark:text-slate-300"
+    >
+      クリア
+    </a>
+  </form>
+)
+
 export const TransactionListView: FC<Props> = (props) => (
   <>
-    <form
-      method="get"
-      action="/transactions"
-      class="mb-6 flex flex-wrap items-end gap-4"
-    >
-      <label class="grid gap-1 text-sm font-medium">
-        開始日
-        <input
-          type="date"
-          name="from"
-          value={props.from ?? ''}
-          class="rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
-        />
-      </label>
-      <label class="grid gap-1 text-sm font-medium">
-        終了日
-        <input
-          type="date"
-          name="to"
-          value={props.to ?? ''}
-          class="rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
-        />
-      </label>
-      <input type="hidden" name="limit" value={String(props.limit)} />
-      <button
-        type="submit"
-        class="cursor-pointer rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
-      >
-        絞り込む
-      </button>
-      <a
-        href="/transactions"
-        class="px-2 py-2 text-sm font-medium text-slate-600 underline underline-offset-4 dark:text-slate-300"
-      >
-        クリア
-      </a>
-    </form>
+    <TransactionFilterForm
+      from={props.from}
+      to={props.to}
+      limit={props.limit}
+    />
     {props.items.length === 0 ? (
       <Empty />
     ) : (
-      <ListContainer items={props.items} />
+      <TransactionList items={props.items} />
     )}
     <nav
       class="mt-4 flex items-center gap-4 text-sm font-medium"
