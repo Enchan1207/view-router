@@ -15,7 +15,9 @@
       "access": {
         "dev": {
           "aud": "view-router-admin-local",
-          "identity": { "email": "admin@example.com" },
+          "identity": {
+            "email": "admin@example.com",
+          },
         },
       },
       "d1_databases": [
