@@ -1,6 +1,7 @@
 import { ChevronRight, ChevronsLeft, Search } from '@lucide/hono'
 import type { Transaction } from '@view-router/domain/transaction'
 import type { FC } from 'hono/jsx'
+import { EmptyState } from 'src/components/ui/empty-state'
 import { formatTimestamp } from 'src/lib/date'
 
 type Props = {
@@ -31,12 +32,6 @@ const transactionUrl = (props: Props, cursor?: string): string => {
 
   return `/transactions?${query.toString()}`
 }
-
-const Empty: FC = () => (
-  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/60">
-    利用記録がありません。
-  </p>
-)
 
 const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
   <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
@@ -110,7 +105,7 @@ export const TransactionListView: FC<Props> = (props) => (
       limit={props.limit}
     />
     {props.items.length === 0 ? (
-      <Empty />
+      <EmptyState />
     ) : (
       <TransactionList items={props.items} />
     )}

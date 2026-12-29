@@ -23,7 +23,7 @@ export const PageLayout: FC<
         <Sidebar path={path} />
       </div>
       <div class="drawer-content min-h-0 min-w-0 overflow-y-auto">
-        <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8">
+        <main class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8">
           <h1 class="mb-6 text-2xl font-semibold tracking-tight">{title}</h1>
           {children}
         </main>

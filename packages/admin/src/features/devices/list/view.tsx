@@ -5,8 +5,10 @@ import type {
   DeviceRegistrationId,
 } from '@view-router/domain/device-registration'
 import type { Timestamp } from '@view-router/foundation/date'
+import { dayjs } from '@view-router/foundation/date'
 import type { FC } from 'hono/jsx'
-import { formatTimestamp } from 'src/lib/date'
+import { EmptyState } from 'src/components/ui/empty-state'
+import { formatExpiration, formatTimestamp } from 'src/lib/date'
 import { match } from 'ts-pattern'
 
 type Registration = {
@@ -17,7 +19,10 @@ type Registration = {
   expiresAt: Timestamp
 }
 
-type RegistrationViewModel = Registration & { expired: boolean }
+type RegistrationViewModel = Registration & {
+  expired: boolean
+  expiresAtLabel: string
+}
 
 type Device = {
   id: DeviceId
@@ -43,9 +48,9 @@ const RegistrationStatus: FC<{ registration: RegistrationViewModel }> = ({
       <span class="badge badge-warning whitespace-nowrap">承認待ち</span>
     ))
 
-const CleanupButton: FC<{ disabled: boolean }> = ({ disabled }) => (
+const CleanupButton: FC = () => (
   <form method="post" action="/devices/registrations/cleanup">
-    <button type="submit" class="btn btn-error btn-outline" disabled={disabled}>
+    <button type="submit" class="btn btn-error btn-outline">
       <Trash2 size={18} />
       期限切れのリクエストを削除
     </button>
@@ -109,32 +114,30 @@ const ApproveButton: FC<{ registration: RegistrationViewModel }> = ({
   )
 }
 
-const Empty: FC<{ message: string }> = ({ message }) => (
-  <p class="rounded-box border border-base-300 bg-base-100 p-8 text-center text-base-content/60">
-    {message}
-  </p>
-)
-
 const RegistrationListItem: FC<{ registration: RegistrationViewModel }> = ({
   registration,
 }) => (
   <tr>
     <td class="whitespace-nowrap font-mono font-medium">{registration.code}</td>
-    <td class="whitespace-nowrap tabular-nums">
-      {formatTimestamp(registration.createdAt)}
-    </td>
     <td
       class={`whitespace-nowrap tabular-nums${registration.expired ? ' font-medium text-error' : ''}`}
     >
-      {formatTimestamp(registration.expiresAt)}
+      <time
+        dateTime={dayjs(registration.expiresAt).toISOString()}
+        title={`${formatTimestamp(registration.expiresAt)} (JST)`}
+      >
+        {registration.expiresAtLabel}
+      </time>
     </td>
     <td>
       <RegistrationStatus registration={registration} />
     </td>
     <td>
-      {registration.state === 'pending' && !registration.expired && (
-        <ApproveButton registration={registration} />
-      )}
+      <div class="flex min-h-[calc(var(--size-field,0.25rem)*10)] items-center">
+        {registration.state === 'pending' && !registration.expired && (
+          <ApproveButton registration={registration} />
+        )}
+      </div>
     </td>
   </tr>
 )
@@ -147,8 +150,7 @@ const RegistrationList: FC<{ items: RegistrationViewModel[] }> = ({
       <thead class="bg-base-200">
         <tr>
           <th scope="col">登録コード</th>
-          <th scope="col">作成日時 (JST)</th>
-          <th scope="col">有効期限 (JST)</th>
+          <th scope="col">有効期限</th>
           <th scope="col">状態</th>
           <th scope="col">操作</th>
         </tr>
@@ -168,17 +170,19 @@ const RegistrationList: FC<{ items: RegistrationViewModel[] }> = ({
 const RegistrationSection: FC<{ registrations: RegistrationViewModel[] }> = ({
   registrations,
 }) => (
-  <section class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-xl font-semibold">登録リクエスト</h2>
-      <CleanupButton
-        disabled={!registrations.some((registration) => registration.expired)}
-      />
+  <section class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+    <h2 class="text-xl font-semibold">登録リクエスト</h2>
+    <div class="min-w-0 sm:col-span-2 sm:row-start-2">
+      {registrations.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <RegistrationList items={registrations} />
+      )}
     </div>
-    {registrations.length === 0 ? (
-      <Empty message="登録リクエストがありません。" />
-    ) : (
-      <RegistrationList items={registrations} />
+    {registrations.some((registration) => registration.expired) && (
+      <div class="justify-self-end sm:col-start-2 sm:row-start-1">
+        <CleanupButton />
+      </div>
     )}
   </section>
 )
@@ -271,11 +275,7 @@ const DeviceList: FC<{ items: Device[] }> = ({ items }) => (
 const DeviceSection: FC<{ devices: Device[] }> = ({ devices }) => (
   <section class="space-y-4">
     <h2 class="text-xl font-semibold">登録されているデバイス</h2>
-    {devices.length === 0 ? (
-      <Empty message="登録されているデバイスがありません。" />
-    ) : (
-      <DeviceList items={devices} />
-    )}
+    {devices.length === 0 ? <EmptyState /> : <DeviceList items={devices} />}
   </section>
 )
 
@@ -285,12 +285,13 @@ export const DeviceListView: FC<{
   now: Timestamp
 }> = ({ now, devices, registrations }) => (
   <div class="space-y-8">
+    <DeviceSection devices={devices} />
     <RegistrationSection
       registrations={registrations.map((registration) => ({
         ...registration,
         expired: registration.expiresAt <= now,
+        expiresAtLabel: formatExpiration(registration.expiresAt, now),
       }))}
     />
-    <DeviceSection devices={devices} />
   </div>
 )
