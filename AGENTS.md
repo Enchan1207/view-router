@@ -10,6 +10,9 @@
   - packages/api:
     - カスタムドメインにてインターネットへ公開
     - クライアントアプリがシステムとやり取りするための基盤を提供する
+  - packages/admin:
+    - Cloudflare Accessに保護された管理者向けWorker
+    - デバイス登録や取引履歴の管理機能を提供する
 - iOS App
   - client:
     - SwiftUIアプリケーション
