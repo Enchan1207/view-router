@@ -8,6 +8,7 @@ import * as v from 'valibot'
 import { sendPushNotification } from './infra'
 import { listAllSubscribedDevice } from './repository'
 import { NotificationMessageSchema } from './schema'
+import type { NotifyTransactionCommand } from './workflow'
 import { createNotifyTransactionWorkflow } from './workflow'
 
 type Props = { logger: Logger; db: D1Database; apnsConfig: APNsClientConfig }
@@ -21,21 +22,35 @@ export const createNotificationHandler =
       return 'ack'
     }
 
+    const workflow = createNotifyTransactionWorkflow({
+      listAllSubscribedDevice: listAllSubscribedDevice(drizzle(db)),
+      sendPushNotification: sendPushNotification(
+        createAPNsClient(apnsConfig),
+        logger,
+      ),
+    })
+
+    const command: NotifyTransactionCommand = {
+      input: {
+        transactionId: parsed.output.transactionId,
+      },
+    }
+
     try {
-      const workflow = createNotifyTransactionWorkflow({
-        listAllSubscribedDevice: listAllSubscribedDevice(drizzle(db)),
-        sendPushNotification: sendPushNotification(
-          createAPNsClient(apnsConfig),
-          logger,
-        ),
-      })
-      const event = await Result.pipe(
-        workflow({ input: parsed.output }),
+      const result = await Result.pipe(
+        Result.succeed(command),
+        Result.andThen(workflow),
+        Result.inspect((event) => {
+          logger.info(
+            `通知メッセージを処理しました (成功: ${event.sent}, 失敗: ${event.failed})`,
+            { event },
+          )
+        }),
         Result.assertSuccess,
         Result.unwrap(),
       )
-      logger.info('通知メッセージを処理しました', event)
-      return event.retryRequired ? 'retry' : 'ack'
+
+      return result.retryRequired ? 'retry' : 'ack'
     } catch (error: unknown) {
       logger.error('通知メッセージの処理中に予期せぬエラーが発生しました', {
         transactionId: parsed.output.transactionId,

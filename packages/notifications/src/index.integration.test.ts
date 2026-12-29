@@ -25,6 +25,11 @@ describe('通知Queue consumer', () => {
 
   describe.each([
     { status: 200, reason: '', retry: false },
+    { status: 301, reason: '', retry: true },
+    { status: 302, reason: '', retry: true },
+    { status: 303, reason: '', retry: true },
+    { status: 307, reason: '', retry: true },
+    { status: 308, reason: '', retry: true },
     { status: 400, reason: 'BadDeviceToken', retry: false },
     { status: 403, reason: 'InvalidProviderToken', retry: false },
     { status: 410, reason: 'Unregistered', retry: false },
@@ -37,7 +42,7 @@ describe('通知Queue consumer', () => {
       acks: retry ? ['invalid'] : ['invalid', 'valid'],
       retries: retry ? [{ msgId: 'valid' }] : [],
     }
-    const requests: { url: unknown; body: unknown }[] = []
+    const requests: { url: unknown; body: unknown; redirect: unknown }[] = []
     let actual: Awaited<ReturnType<typeof getQueueResult>>
 
     beforeAll(async () => {
@@ -62,7 +67,7 @@ describe('通知Queue consumer', () => {
         },
       ])
       vi.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
-        requests.push({ url, body: init?.body })
+        requests.push({ url, body: init?.body, redirect: init?.redirect })
         if (status === 0) {
           return Promise.reject(new Error('network unavailable'))
         }
@@ -71,7 +76,10 @@ describe('通知Queue consumer', () => {
             { reason },
             {
               status,
-              headers: { 'apns-id': 'test-apns-id' },
+              headers: {
+                'apns-id': 'test-apns-id',
+                location: 'https://redirect.example.com',
+              },
             },
           ),
         )
@@ -104,6 +112,7 @@ describe('通知Queue consumer', () => {
       expect(requests).toStrictEqual([
         {
           url: 'https://api.sandbox.push.apple.com/3/device/test-token',
+          redirect: 'manual',
           body: JSON.stringify({
             aps: {
               alert: {
