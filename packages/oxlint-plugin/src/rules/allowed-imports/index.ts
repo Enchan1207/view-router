@@ -138,6 +138,14 @@ export default defineRule({
       TSImportType(node) {
         check(node.source)
       },
+      ImportExpression(node) {
+        if (
+          node.source.type === 'Literal' &&
+          typeof node.source.value === 'string'
+        ) {
+          check(node.source)
+        }
+      },
     }
   },
 })
