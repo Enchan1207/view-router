@@ -10,4 +10,6 @@ const app = new Hono()
   .route('/transactions', transactionsRoute)
   .route('/devices', devicesRoute)
 
+export type AppType = typeof app
+
 export default app

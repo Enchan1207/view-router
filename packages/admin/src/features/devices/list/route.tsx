@@ -1,11 +1,10 @@
-import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
 import { Message } from 'src/components/ui/message'
 import { d1Database } from 'src/middlewares/db'
 import { consoleLogger } from 'src/middlewares/logger'
 
-import { listDevices, listRegistrations } from './repository'
+import { listDevices } from './repository'
 import { DeviceListView } from './view'
 import { createListDevicesWorkflow } from './workflow'
 
@@ -17,10 +16,7 @@ const app = new Hono()
     const logger = c.get('logger')
     const workflow = createListDevicesWorkflow({
       listDevices: listDevices(db),
-      listRegistrations: listRegistrations(db),
     })
-
-    const now = dayjs().timestamp()
 
     try {
       const response = await Result.pipe(
@@ -29,18 +25,12 @@ const app = new Hono()
         Result.inspect((event) => {
           logger.info('デバイス一覧を取得しました', {
             device_count: event.devices.length,
-            registration_count: event.registrations.length,
           })
         }),
         Result.map((event) =>
-          c.render(
-            <DeviceListView
-              now={now}
-              devices={event.devices}
-              registrations={event.registrations}
-            />,
-            { title: 'デバイス管理' },
-          ),
+          c.render(<DeviceListView devices={event.devices} />, {
+            title: 'デバイス管理',
+          }),
         ),
         Result.assertSuccess,
         Result.unwrap(),

@@ -3,6 +3,8 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "rootDir": "./",
+    "noEmit": true,
+    "emitDeclarationOnly": false,
     "types": [
       "node",
       "@cloudflare/workers-types",

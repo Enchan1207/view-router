@@ -6,11 +6,13 @@ import { dayjs } from '@view-router/foundation/date'
 import { env } from 'cloudflare:workers'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
+import { testClient } from 'hono/testing'
 import app from 'src/index'
 import { beforeAll, describe, expect, test } from 'vitest'
 
 describe('デバイス管理', () => {
   const db = drizzle(env.D1)
+  const client = testClient(app, env)
   const origin = 'https://admin.example.com'
   const now = dayjs()
   const pendingId = createDeviceRegistrationId()
@@ -73,23 +75,52 @@ describe('デバイス管理', () => {
     body = await response.text()
   })
 
-  test('有効な登録を照合でき、トークンを描画しない', () => {
+  test('デバイス一覧と登録リクエストのマウント先を描画し、トークンを描画しない', () => {
     expect({
+      mount: body.includes('id="registration-list"'),
       code: body.includes('ABCDEFGH'),
-      pending: body.includes(`value="${pendingId}"`),
-      expired: body.includes(`value="${expiredId}"`),
       device: body.includes(deviceId),
       tokenHash: body.includes('private-registration-hash'),
       accessToken: body.includes('private-device-hash'),
       apnsToken: body.includes('private-apns-token'),
     }).toStrictEqual({
-      code: true,
-      pending: true,
-      expired: false,
+      mount: true,
+      code: false,
       device: true,
       tokenHash: false,
       accessToken: false,
       apnsToken: false,
+    })
+  })
+
+  test('登録リクエスト一覧を取得し、公開する項目と有効期限を返す', async () => {
+    const response = await client.devices.registrations.$get()
+    const result = await response.json()
+
+    expect({
+      status: response.status,
+      cacheControl: response.headers.get('Cache-Control'),
+      body: result,
+    }).toStrictEqual({
+      status: 200,
+      cacheControl: 'no-store',
+      body: {
+        now: expect.any(Number),
+        items: [
+          {
+            id: pendingId,
+            code: 'ABCDEFGH',
+            state: 'pending',
+            expires_at: now.add(10, 'minute').timestamp(),
+          },
+          {
+            id: expiredId,
+            code: '01234567',
+            state: 'pending',
+            expires_at: now.subtract(1, 'minute').timestamp(),
+          },
+        ],
+      },
     })
   })
 
@@ -112,16 +143,27 @@ describe('デバイス管理', () => {
       .from(deviceRegistrationsTable)
       .where(eq(deviceRegistrationsTable.id, pendingId))
 
+    const list = await client.devices.registrations.$get()
+    const result = await list.json()
+
     expect({
       status: response.status,
       location: response.headers.get('Location'),
       state: row?.state,
       repeated: repeated.status,
+      listStatus: list.status,
+      list: result,
     }).toStrictEqual({
       status: 303,
       location: '/devices',
       state: 'approved',
       repeated: 409,
+      listStatus: 200,
+      list: expect.objectContaining({
+        items: expect.arrayContaining([
+          expect.objectContaining({ id: pendingId, state: 'approved' }),
+        ]),
+      }),
     })
   })
 
