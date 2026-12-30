@@ -12,6 +12,14 @@ export const BaseLayout: FC<PropsWithChildren<{ title: string }>> = ({
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>{title} | VIEW-router Admin</title>
       <link rel="stylesheet" href={stylesUrl} />
+      <script
+        type="module"
+        src={
+          import.meta.env.DEV
+            ? '/src/client/index.tsx'
+            : '/assets/admin-client.js'
+        }
+      />
     </head>
     <body class="min-h-screen bg-base-200 font-sans text-base-content">
       {children}
