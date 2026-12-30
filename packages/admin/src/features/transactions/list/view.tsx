@@ -71,7 +71,7 @@ const CreateTransactionDialog: FC = () => (
   <>
     <button
       type="button"
-      class="btn btn-primary"
+      class="btn btn-primary justify-self-start md:mt-6 md:justify-self-end"
       commandfor="create-transaction-dialog"
       command="show-modal"
     >
@@ -142,7 +142,7 @@ const CreateTransactionDialog: FC = () => (
 
 export const TransactionListView: FC<Props> = (props) => (
   <>
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div class="mb-6 grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
       <div id="transaction-filter">
         <TransactionFilterForm
           from={props.from ?? ''}
