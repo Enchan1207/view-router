@@ -226,8 +226,19 @@ export default defineConfig({
         'view-router/allowed-imports': [
           'error',
           {
-            packages: ['hono/jsx/dom', 'hono/jsx/dom/client'],
-            files: ['src/client/**', 'src/components/**'],
+            packages: [
+              'hono/jsx/dom',
+              'hono/jsx/dom/client',
+              'hono/client',
+              '@lucide/hono',
+              '@view-router/foundation/date',
+              'ts-pattern',
+            ],
+            files: [
+              'src/client/**',
+              'src/components/**',
+              'src/lib/date/index.ts',
+            ],
           },
         ],
       },

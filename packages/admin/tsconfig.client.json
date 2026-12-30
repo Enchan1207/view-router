@@ -2,10 +2,13 @@
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.client.tsbuildinfo",
+    "noEmit": true,
+    "emitDeclarationOnly": false,
     "lib": ["esnext", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],
     "jsxImportSource": "hono/jsx/dom"
   },
-  "include": ["src/client", "src/components"],
-  "exclude": ["src/client/**/*.test.ts", "src/components/**/*.test.ts"]
+  "include": ["src/client", "src/components", "src/lib/date"],
+  "exclude": ["src/client/**/*.test.ts", "src/components/**/*.test.ts"],
+  "references": [{ "path": "./tsconfig.app.json" }]
 }
