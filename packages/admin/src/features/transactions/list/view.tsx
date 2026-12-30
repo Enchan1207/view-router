@@ -1,9 +1,9 @@
 import { ChevronRight, ChevronsLeft, Plus } from '@lucide/hono'
 import type { Transaction } from '@view-router/domain/transaction'
 import type { FC } from 'hono/jsx'
+import { TransactionFilterForm } from 'src/components/transactions/filter-form'
 import { EmptyState } from 'src/components/ui/empty-state'
 import { formatTimestamp } from 'src/lib/date'
-import { TransactionFilterForm } from 'src/shared/transaction-filter/form'
 
 type Props = {
   items: Transaction[]
@@ -149,6 +149,7 @@ export const TransactionListView: FC<Props> = (props) => (
           to={props.to ?? ''}
           limit={String(props.limit)}
           hasAppliedFilter={props.from !== undefined || props.to !== undefined}
+          invalid={false}
         />
       </div>
       <CreateTransactionDialog />

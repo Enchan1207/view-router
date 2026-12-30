@@ -227,20 +227,23 @@ export default defineConfig({
           'error',
           {
             packages: ['hono/jsx/dom', 'hono/jsx/dom/client'],
-            files: ['src/client/**', 'src/shared/transaction-filter/**'],
+            files: ['src/client/**', 'src/components/**'],
           },
         ],
       },
     },
     {
-      files: ['packages/admin/src/shared/**/*.{ts,tsx}'],
+      files: ['packages/admin/src/components/**/*.{ts,tsx}'],
       excludeFiles: ['**/*.test.ts'],
+      env: {
+        node: false,
+      },
       rules: {
         'view-router/allowed-imports': [
           'error',
           {
             packages: ['hono/jsx', '@lucide/hono'],
-            files: ['src/shared/**'],
+            files: ['src/components/**'],
           },
         ],
       },

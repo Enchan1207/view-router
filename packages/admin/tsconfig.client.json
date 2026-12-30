@@ -6,6 +6,6 @@
     "types": ["vite/client"],
     "jsxImportSource": "hono/jsx/dom"
   },
-  "include": ["src/client", "src/shared"],
-  "exclude": ["src/client/**/*.test.ts", "src/shared/**/*.test.ts"]
+  "include": ["src/client", "src/components"],
+  "exclude": ["src/client/**/*.test.ts", "src/components/**/*.test.ts"]
 }

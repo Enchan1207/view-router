@@ -1,7 +1,6 @@
 import type { FC } from 'hono/jsx/dom'
 import { useState } from 'hono/jsx/dom'
-import { TransactionFilterForm } from 'src/shared/transaction-filter/form'
-import { isDateRangeInvalid } from 'src/shared/transaction-filter/validation'
+import { TransactionFilterForm } from 'src/components/transactions/filter-form'
 
 type Props = {
   from: string
@@ -13,6 +12,7 @@ type Props = {
 export const TransactionFilter: FC<Props> = (props) => {
   const [from, setFrom] = useState(props.from)
   const [to, setTo] = useState(props.to)
+  const invalid = from !== '' && to !== '' && from > to
 
   return (
     <TransactionFilterForm
@@ -20,6 +20,7 @@ export const TransactionFilter: FC<Props> = (props) => {
       to={to}
       limit={props.limit}
       hasAppliedFilter={props.hasAppliedFilter}
+      invalid={invalid}
       onFromInput={(event) => {
         if (event.currentTarget instanceof HTMLInputElement) {
           setFrom(event.currentTarget.value)
@@ -31,7 +32,7 @@ export const TransactionFilter: FC<Props> = (props) => {
         }
       }}
       onSubmit={(event) => {
-        if (isDateRangeInvalid(from, to)) {
+        if (invalid) {
           event.preventDefault()
         }
       }}

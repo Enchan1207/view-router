@@ -1,20 +1,19 @@
 import { Search } from '@lucide/hono'
 import type { Event, FC, InputEvent } from 'hono/jsx'
 
-import { isDateRangeInvalid } from './validation'
-
 type Props = {
   from: string
   to: string
   limit: string
   hasAppliedFilter: boolean
+  invalid: boolean
   onFromInput?: (event: InputEvent) => void
   onToInput?: (event: InputEvent) => void
   onSubmit?: (event: Event) => void
 }
 
 export const TransactionFilterForm: FC<Props> = (props) => {
-  const invalid = isDateRangeInvalid(props.from, props.to)
+  const { invalid } = props
 
   return (
     <form
