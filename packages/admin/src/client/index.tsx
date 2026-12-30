@@ -1,9 +1,5 @@
-import type { Child } from 'hono/jsx/dom'
-import { render } from 'hono/jsx/dom'
+import { mountTransactionFilter } from './features/transactions/list'
 
-export const mount = (selector: string, component: Child) => {
-  const root = document.querySelector(selector)
-  if (root instanceof HTMLElement) {
-    render(component, root)
-  }
-}
+export { mount } from './mount'
+
+mountTransactionFilter()
