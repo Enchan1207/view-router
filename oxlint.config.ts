@@ -88,7 +88,7 @@ export default defineConfig({
     'simple-import-sort/exports': 'error',
     'view-router/restricted-imports': [
       'error',
-      { files: ['**/src/external/**'] },
+      { files: ['**/src/external/**', '**/packages/admin/src/client/**'] },
     ],
 
     'capitalized-comments': 'off',
@@ -205,7 +205,31 @@ export default defineConfig({
         'packages/**/src/external/**/*.ts',
       ],
       rules: {
-        'view-router/restricted-imports': 'off',
+        // route/action から external へのアクセスは許可するが、client へのアクセスは許可しない
+        'view-router/restricted-imports': [
+          'error',
+          { files: ['**/packages/admin/src/client/**'] },
+        ],
+      },
+    },
+    {
+      files: ['packages/admin/src/client/**/*.{ts,tsx}'],
+      env: {
+        browser: true,
+        node: false,
+      },
+      rules: {
+        'view-router/restricted-imports': [
+          'error',
+          { files: ['**/src/external/**'] },
+        ],
+        'view-router/allowed-imports': [
+          'error',
+          {
+            packages: ['hono/jsx/dom', 'hono/jsx/dom/client'],
+            files: ['src/client/**'],
+          },
+        ],
       },
     },
     {

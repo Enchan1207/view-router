@@ -13,6 +13,19 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          input: path.resolve(import.meta.dirname, './src/client/index.tsx'),
+          preserveEntrySignatures: 'strict',
+          output: {
+            entryFileNames: 'assets/admin-client.js',
+          },
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       src: path.resolve(import.meta.dirname, './src'),

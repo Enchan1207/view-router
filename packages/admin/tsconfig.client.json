@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.client.tsbuildinfo",
+    "lib": ["esnext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsxImportSource": "hono/jsx/dom"
+  },
+  "include": ["src/client"],
+  "exclude": ["src/client/**/*.test.ts"]
+}

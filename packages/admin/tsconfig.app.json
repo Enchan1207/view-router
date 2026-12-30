@@ -17,5 +17,5 @@
     }
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/env.test.d.ts"]
+  "exclude": ["src/**/*.test.ts", "src/env.test.d.ts", "src/client"]
 }
