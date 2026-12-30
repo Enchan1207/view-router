@@ -1,8 +1,9 @@
-import { ChevronRight, ChevronsLeft, Plus, Search } from '@lucide/hono'
+import { ChevronRight, ChevronsLeft, Plus } from '@lucide/hono'
 import type { Transaction } from '@view-router/domain/transaction'
 import type { FC } from 'hono/jsx'
 import { EmptyState } from 'src/components/ui/empty-state'
 import { formatTimestamp } from 'src/lib/date'
+import { TransactionFilterForm } from 'src/shared/transaction-filter/form'
 
 type Props = {
   items: Transaction[]
@@ -64,37 +65,6 @@ const TransactionList: FC<{ items: Transaction[] }> = ({ items }) => (
       </tbody>
     </table>
   </div>
-)
-
-const TransactionFilterForm: FC<{
-  from: string | undefined
-  to: string | undefined
-  limit: number
-}> = (props) => (
-  <form
-    method="get"
-    action="/transactions"
-    class="flex flex-wrap items-end gap-4"
-  >
-    <label class="grid gap-1 text-sm font-medium">
-      開始日
-      <input type="date" name="from" value={props.from ?? ''} class="input" />
-    </label>
-    <label class="grid gap-1 text-sm font-medium">
-      終了日
-      <input type="date" name="to" value={props.to ?? ''} class="input" />
-    </label>
-    <input type="hidden" name="limit" value={String(props.limit)} />
-    <button type="submit" class="btn btn-primary">
-      <Search size={18} />
-      絞り込む
-    </button>
-    {((props.from ?? '') !== '' || (props.to ?? '') !== '') && (
-      <a href="/transactions" class="btn btn-outline">
-        クリア
-      </a>
-    )}
-  </form>
 )
 
 const CreateTransactionDialog: FC = () => (
@@ -173,11 +143,14 @@ const CreateTransactionDialog: FC = () => (
 export const TransactionListView: FC<Props> = (props) => (
   <>
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <TransactionFilterForm
-        from={props.from}
-        to={props.to}
-        limit={props.limit}
-      />
+      <div id="transaction-filter">
+        <TransactionFilterForm
+          from={props.from ?? ''}
+          to={props.to ?? ''}
+          limit={String(props.limit)}
+          hasAppliedFilter={props.from !== undefined || props.to !== undefined}
+        />
+      </div>
       <CreateTransactionDialog />
     </div>
     {props.items.length === 0 ? (
