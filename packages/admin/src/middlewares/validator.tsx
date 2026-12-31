@@ -1,7 +1,16 @@
 import { sValidator } from '@hono/standard-validator'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
-import type { ValidationTargets } from 'hono'
+import type { Context, ValidationTargets } from 'hono'
 import { Message } from 'src/components/ui/message'
+
+type ValidationErrorHandler = (c: Context) => Response | Promise<Response>
+
+const defaultErrorHandler: ValidationErrorHandler = (c) => {
+  c.status(400)
+  return c.render(<Message message="入力内容が不正です" />, {
+    title: 'Bad Request',
+  })
+}
 
 export const validator = <
   Schema extends StandardSchemaV1,
@@ -10,13 +19,11 @@ export const validator = <
 >(
   target: Target,
   schema: Schema,
+  onError: ValidationErrorHandler = defaultErrorHandler,
 ) =>
   sValidator(target, schema, (result, c) => {
     if (!result.success) {
-      c.status(400)
-      return c.render(<Message message="入力内容が不正です" />, {
-        title: 'Bad Request',
-      })
+      return onError(c)
     }
 
     return undefined
