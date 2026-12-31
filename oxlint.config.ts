@@ -198,6 +198,33 @@ export default defineConfig({
   },
   overrides: [
     {
+      files: ['packages/api/src/features/**'],
+      rules: {
+        'view-router/no-cross-feature-imports': [
+          'error',
+          { featureMarkers: ['route.ts', 'route.tsx'] },
+        ],
+      },
+    },
+    {
+      files: ['packages/admin/src/features/**'],
+      rules: {
+        'view-router/no-cross-feature-imports': [
+          'error',
+          { featureMarkers: ['route.ts', 'route.tsx'] },
+        ],
+      },
+    },
+    {
+      files: ['packages/email-router/src/features/**'],
+      rules: {
+        'view-router/no-cross-feature-imports': [
+          'error',
+          { featureMarkers: ['action.ts'] },
+        ],
+      },
+    },
+    {
       files: [
         'packages/**/src/features/**/action.ts',
         'packages/**/src/features/**/route.ts',
