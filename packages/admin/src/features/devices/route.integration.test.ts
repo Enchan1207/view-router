@@ -240,13 +240,46 @@ describe('デバイス管理', () => {
     })
   })
 
-  test.each([
-    '/devices?subscribed=invalid',
-    '/devices/registrations?pending_only=invalid',
-  ])('不正な絞り込み条件を拒否する: %s', async (path) => {
-    const response = await app.request(`${origin}${path}`, {}, env)
+  describe('不正な絞り込み条件', () => {
+    let htmlResponse: Response
+    let jsonResponse: Response
+    let jsonBody: unknown
 
-    expect(response.status).toBe(400)
+    beforeAll(async () => {
+      htmlResponse = await app.request(
+        `${origin}/devices?subscribed=invalid`,
+        {},
+        env,
+      )
+      jsonResponse = await app.request(
+        `${origin}/devices/registrations?pending_only=invalid`,
+        {},
+        env,
+      )
+      jsonBody = await jsonResponse.json()
+    })
+
+    test('デフォルトの応答で HTML の 400 を返す', () => {
+      expect({
+        status: htmlResponse.status,
+        contentType: htmlResponse.headers.get('Content-Type'),
+      }).toStrictEqual({
+        status: 400,
+        contentType: expect.stringContaining('text/html'),
+      })
+    })
+
+    test('指定したコールバックで JSON の 400 を返す', () => {
+      expect({
+        status: jsonResponse.status,
+        contentType: jsonResponse.headers.get('Content-Type'),
+        body: jsonBody,
+      }).toStrictEqual({
+        status: 400,
+        contentType: expect.stringContaining('application/json'),
+        body: { message: 'Bad Request' },
+      })
+    })
   })
 
   test('別オリジンからの承認を拒否する', async () => {
