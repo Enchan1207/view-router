@@ -1,3 +1,4 @@
+import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
 import { Message } from 'src/components/ui/message'
@@ -5,6 +6,10 @@ import { d1Database } from 'src/middlewares/db'
 import { consoleLogger } from 'src/middlewares/logger'
 import { validator } from 'src/middlewares/validator'
 
+import { listRegistrations } from '../registrations/list/repository'
+import { toListRegistrationsResponse } from '../registrations/list/response'
+import type { ListRegistrationsCommand } from '../registrations/list/workflow'
+import { createListRegistrationsWorkflow } from '../registrations/list/workflow'
 import { listDevices } from './repository'
 import { ListQuerySchema } from './schema'
 import { DeviceListView } from './view'
@@ -18,27 +23,44 @@ const app = new Hono()
     const db = c.get('db')
     const logger = c.get('logger')
     const query = c.req.valid('query')
-    const workflow = createListDevicesWorkflow({
+    const listDevicesWorkflow = createListDevicesWorkflow({
       listDevices: listDevices(db),
     })
 
-    const command: ListDevicesCommand = {
+    const listDevicesCommand: ListDevicesCommand = {
       input: { subscribed: query.subscribed },
+    }
+
+    const listRegistrationsWorkflow = createListRegistrationsWorkflow({
+      listRegistrations: listRegistrations(db),
+    })
+    const listRegistrationsCommand: ListRegistrationsCommand = {
+      input: { pendingOnly: false },
+      context: { now: dayjs().timestamp() },
     }
 
     try {
       const response = await Result.pipe(
-        Result.succeed(command),
-        Result.andThen(workflow),
-        Result.inspect((event) => {
+        Result.collect({
+          devices: listDevicesWorkflow(listDevicesCommand),
+          registrations: listRegistrationsWorkflow(listRegistrationsCommand),
+        }),
+        Result.inspect(({ devices, registrations }) => {
           logger.info('デバイス一覧を取得しました', {
-            device_count: event.devices.length,
+            device_count: devices.devices.length,
+          })
+          logger.info('デバイス登録リクエスト一覧を取得しました', {
+            registration_count: registrations.registrations.length,
           })
         }),
-        Result.map((event) =>
+        Result.map(({ devices, registrations }) =>
           c.render(
             <DeviceListView
-              devices={event.devices}
+              devices={devices.devices}
+              registrations={toListRegistrationsResponse(
+                registrations,
+                listRegistrationsCommand.context.now,
+              )}
               subscribed={query.subscribed}
             />,
             {
@@ -46,18 +68,17 @@ const app = new Hono()
             },
           ),
         ),
-        Result.assertSuccess,
         Result.unwrap(),
       )
 
       return response
     } catch (error: unknown) {
-      logger.error('デバイス一覧取得中に予期せぬエラーが発生しました', {
+      logger.error('デバイス管理画面の取得中に予期せぬエラーが発生しました', {
         error,
       })
       c.status(500)
       return c.render(
-        <Message message="デバイス一覧を取得できませんでした" />,
+        <Message message="デバイス管理画面を取得できませんでした" />,
         {
           title: 'Internal Server Error',
         },

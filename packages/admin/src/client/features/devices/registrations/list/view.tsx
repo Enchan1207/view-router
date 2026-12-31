@@ -1,13 +1,19 @@
 import { Check, RefreshCw, Trash2 } from '@lucide/hono'
 import type { Timestamp } from '@view-router/foundation/date'
 import { dayjs } from '@view-router/foundation/date'
+import type { InferResponseType } from 'hono/client'
 import type { FC } from 'hono/jsx/dom'
-import { useCallback, useEffect, useRef, useState } from 'hono/jsx/dom'
+import { useCallback, useRef, useState } from 'hono/jsx/dom'
 import { api } from 'src/client/api'
 import { EmptyState } from 'src/components/ui/empty-state'
 import { Message } from 'src/components/ui/message'
 import { formatExpiration, formatTimestamp } from 'src/lib/date'
 import { match } from 'ts-pattern'
+
+export type ListRegistrationsResponse = InferResponseType<
+  typeof api.devices.registrations.$get,
+  200
+>
 
 type RegistrationViewModel = {
   id: string
@@ -17,6 +23,21 @@ type RegistrationViewModel = {
   expired: boolean
   expiresAtLabel: string
 }
+
+const toRegistrationViewModels = (
+  data: ListRegistrationsResponse,
+): RegistrationViewModel[] =>
+  data.items.map((registration) => {
+    const expiresAt = registration.expires_at
+    return {
+      id: registration.id,
+      code: registration.code,
+      state: registration.state,
+      expiresAt,
+      expired: registration.expired,
+      expiresAtLabel: formatExpiration(expiresAt, data.now),
+    }
+  })
 
 const RegistrationStatus: FC<{ registration: RegistrationViewModel }> = ({
   registration,
@@ -155,11 +176,13 @@ const RegistrationList: FC<{ items: RegistrationViewModel[] }> = ({
   </div>
 )
 
-export const RegistrationSection: FC = () => {
-  const [registrations, setRegistrations] = useState<
-    RegistrationViewModel[] | null
-  >(null)
-  const [loading, setLoading] = useState(true)
+export const RegistrationSection: FC<{
+  initialData: ListRegistrationsResponse
+}> = ({ initialData }) => {
+  const [registrations, setRegistrations] = useState(() =>
+    toRegistrationViewModels(initialData),
+  )
+  const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [pendingOnly, setPendingOnly] = useState(false)
   const appliedPendingOnly = useRef(false)
@@ -184,21 +207,7 @@ export const RegistrationSection: FC = () => {
         return
       }
 
-      const data = await response.json()
-      const now = data.now
-      setRegistrations(
-        data.items.map((registration): RegistrationViewModel => {
-          const expiresAt = registration.expires_at
-          return {
-            id: registration.id,
-            code: registration.code,
-            state: registration.state,
-            expiresAt,
-            expired: registration.expired,
-            expiresAtLabel: formatExpiration(expiresAt, now),
-          }
-        }),
-      )
+      setRegistrations(toRegistrationViewModels(await response.json()))
       appliedPendingOnly.current = filter
     }
 
@@ -212,10 +221,6 @@ export const RegistrationSection: FC = () => {
         setPendingOnly(appliedPendingOnly.current)
       })
   }, [])
-
-  useEffect(() => {
-    reload(false)
-  }, [reload])
 
   return (
     <section class="space-y-4" aria-busy={loading}>
@@ -251,25 +256,17 @@ export const RegistrationSection: FC = () => {
             )}
             再読み込み
           </button>
-          {registrations?.some((registration) => registration.expired) ===
-            true && <CleanupButton />}
+          {registrations.some((registration) => registration.expired) && (
+            <CleanupButton />
+          )}
         </div>
       </div>
       {failed && <Message message="登録リクエスト一覧を取得できませんでした" />}
-      {registrations === null && loading && (
-        <p
-          role="status"
-          class="rounded-box border border-base-300 bg-base-100 p-8 text-center"
-        >
-          登録リクエストを取得しています…
-        </p>
+      {registrations.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <RegistrationList items={registrations} />
       )}
-      {registrations !== null &&
-        (registrations.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <RegistrationList items={registrations} />
-        ))}
     </section>
   )
 }

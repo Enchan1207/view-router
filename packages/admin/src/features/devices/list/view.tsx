@@ -5,6 +5,8 @@ import type { FC } from 'hono/jsx'
 import { EmptyState } from 'src/components/ui/empty-state'
 import { formatTimestamp } from 'src/lib/date'
 
+import type { ListRegistrationsResponse } from '../registrations/list/schema'
+
 type Device = {
   id: DeviceId
   subscribed: boolean
@@ -131,19 +133,10 @@ const DeviceSection: FC<{
 export const DeviceListView: FC<{
   devices: Device[]
   subscribed: boolean | undefined
-}> = ({ devices, subscribed }) => (
+  registrations: ListRegistrationsResponse
+}> = ({ devices, subscribed, registrations }) => (
   <div class="space-y-8">
     <DeviceSection devices={devices} subscribed={subscribed} />
-    <div id="registration-list">
-      <section class="space-y-4">
-        <h2 class="text-xl font-semibold">登録リクエスト</h2>
-        <p
-          role="status"
-          class="rounded-box border border-base-300 bg-base-100 p-8 text-center"
-        >
-          登録リクエストを取得しています…
-        </p>
-      </section>
-    </div>
+    <div id="registration-list" data-initial={JSON.stringify(registrations)} />
   </div>
 )
