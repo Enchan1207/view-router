@@ -1,4 +1,3 @@
-import { dayjs } from '@view-router/foundation/date'
 import { Result } from '@view-router/foundation/result'
 import { Hono } from 'hono'
 import { Message } from 'src/components/ui/message'
@@ -6,10 +5,6 @@ import { d1Database } from 'src/middlewares/db'
 import { consoleLogger } from 'src/middlewares/logger'
 import { validator } from 'src/middlewares/validator'
 
-import { listRegistrations } from '../registrations/list/repository'
-import { toListRegistrationsResponse } from '../registrations/list/response'
-import type { ListRegistrationsCommand } from '../registrations/list/workflow'
-import { createListRegistrationsWorkflow } from '../registrations/list/workflow'
 import { listDevices } from './repository'
 import { ListQuerySchema } from './schema'
 import { DeviceListView } from './view'
@@ -31,36 +26,19 @@ const app = new Hono()
       input: { subscribed: query.subscribed },
     }
 
-    const listRegistrationsWorkflow = createListRegistrationsWorkflow({
-      listRegistrations: listRegistrations(db),
-    })
-    const listRegistrationsCommand: ListRegistrationsCommand = {
-      input: { pendingOnly: false },
-      context: { now: dayjs().timestamp() },
-    }
-
     try {
       const response = await Result.pipe(
-        Result.collect({
-          devices: listDevicesWorkflow(listDevicesCommand),
-          registrations: listRegistrationsWorkflow(listRegistrationsCommand),
-        }),
-        Result.inspect(({ devices, registrations }) => {
+        Result.succeed(listDevicesCommand),
+        Result.andThen(listDevicesWorkflow),
+        Result.inspect((event) => {
           logger.info('デバイス一覧を取得しました', {
-            device_count: devices.devices.length,
-          })
-          logger.info('デバイス登録リクエスト一覧を取得しました', {
-            registration_count: registrations.registrations.length,
+            device_count: event.devices.length,
           })
         }),
-        Result.map(({ devices, registrations }) =>
+        Result.map((event) =>
           c.render(
             <DeviceListView
-              devices={devices.devices}
-              registrations={toListRegistrationsResponse(
-                registrations,
-                listRegistrationsCommand.context.now,
-              )}
+              devices={event.devices}
               subscribed={query.subscribed}
             />,
             {

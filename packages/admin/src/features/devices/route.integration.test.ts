@@ -115,25 +115,21 @@ describe('デバイス管理', () => {
     body = await response.text()
   })
 
-  test('デバイス一覧と登録リクエストの初期値を描画し、トークンを描画しない', async () => {
-    const initial =
-      /id="registration-list" data-initial="(?<initial>[^"]*)"/u.exec(body)
-    const initialData: unknown = JSON.parse(
-      String(initial?.groups?.['initial']).replaceAll('&quot;', '"'),
-    )
-    const response = await client.devices.registrations.$get({ query: {} })
-    const registrations = await response.json()
-
+  test('デバイス一覧と登録リクエストのマウント先を描画し、トークンを描画しない', () => {
     expect({
       mount: body.includes('id="registration-list"'),
-      initialData,
+      loading: body.includes('登録リクエストを取得しています…'),
+      initialData: body.includes('data-initial='),
+      code: body.includes('ABCDEFGH'),
       device: body.includes(deviceId),
       tokenHash: body.includes('private-registration-hash'),
       accessToken: body.includes('private-device-hash'),
       apnsToken: body.includes('private-apns-token'),
     }).toStrictEqual({
       mount: true,
-      initialData: { ...registrations, now: expect.any(Number) },
+      loading: true,
+      initialData: false,
+      code: false,
       device: true,
       tokenHash: false,
       accessToken: false,
