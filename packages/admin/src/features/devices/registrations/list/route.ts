@@ -6,7 +6,7 @@ import { consoleLogger } from 'src/middlewares/logger'
 import { jsonQueryValidator } from 'src/middlewares/validator'
 
 import { listRegistrations } from './repository'
-import { toListRegistrationsResponse } from './response'
+import type { ListRegistrationsResponse } from './schema'
 import { ListQuerySchema } from './schema'
 import type { ListRegistrationsCommand } from './workflow'
 import { createListRegistrationsWorkflow } from './workflow'
@@ -37,7 +37,19 @@ const app = new Hono()
           })
         }),
         Result.map((event) =>
-          c.json(toListRegistrationsResponse(event, command.context.now), 200),
+          c.json(
+            {
+              now: command.context.now,
+              items: event.registrations.map((registration) => ({
+                id: registration.id,
+                code: registration.code,
+                state: registration.state,
+                expired: registration.expired,
+                expires_at: registration.expiresAt,
+              })),
+            } satisfies ListRegistrationsResponse,
+            200,
+          ),
         ),
         Result.assertSuccess,
         Result.unwrap(),
