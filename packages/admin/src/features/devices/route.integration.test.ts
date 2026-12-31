@@ -17,6 +17,10 @@ describe('デバイス管理', () => {
   const now = dayjs()
   const pendingId = createDeviceRegistrationId()
   const expiredId = createDeviceRegistrationId()
+  const approvedId = createDeviceRegistrationId()
+  const consumedId = createDeviceRegistrationId()
+  const expiredApprovedId = createDeviceRegistrationId()
+  const expiredConsumedId = createDeviceRegistrationId()
   const deviceId = createDeviceId()
   const retainedDeviceId = createDeviceId()
 
@@ -52,6 +56,42 @@ describe('デバイス管理', () => {
         expires_at: now.subtract(1, 'minute').toDate(),
         created_at: now.subtract(11, 'minute').toDate(),
         updated_at: now.subtract(11, 'minute').toDate(),
+      },
+      {
+        id: approvedId,
+        code: 'APPROVED',
+        state: 'approved',
+        token_hash: 'approved-registration-hash',
+        expires_at: now.add(8, 'minute').toDate(),
+        created_at: now.subtract(2, 'minute').toDate(),
+        updated_at: now.toDate(),
+      },
+      {
+        id: consumedId,
+        code: 'CONSUMED',
+        state: 'consumed',
+        token_hash: 'consumed-registration-hash',
+        expires_at: now.add(7, 'minute').toDate(),
+        created_at: now.subtract(3, 'minute').toDate(),
+        updated_at: now.toDate(),
+      },
+      {
+        id: expiredApprovedId,
+        code: 'EXPIRED1',
+        state: 'approved',
+        token_hash: 'expired-approved-registration-hash',
+        expires_at: now.toDate(),
+        created_at: now.subtract(10, 'minute').toDate(),
+        updated_at: now.toDate(),
+      },
+      {
+        id: expiredConsumedId,
+        code: 'EXPIRED2',
+        state: 'consumed',
+        token_hash: 'expired-consumed-registration-hash',
+        expires_at: now.subtract(2, 'minute').toDate(),
+        created_at: now.subtract(12, 'minute').toDate(),
+        updated_at: now.toDate(),
       },
     ])
     await db.insert(devicesTable).values([
@@ -94,7 +134,7 @@ describe('デバイス管理', () => {
   })
 
   test('登録リクエスト一覧を取得し、公開する項目と有効期限を返す', async () => {
-    const response = await client.devices.registrations.$get()
+    const response = await client.devices.registrations.$get({ query: {} })
     const result = await response.json()
 
     expect({
@@ -111,17 +151,98 @@ describe('デバイス管理', () => {
             id: pendingId,
             code: 'ABCDEFGH',
             state: 'pending',
+            expired: false,
             expires_at: now.add(10, 'minute').timestamp(),
+          },
+          {
+            id: approvedId,
+            code: 'APPROVED',
+            state: 'approved',
+            expired: false,
+            expires_at: now.add(8, 'minute').timestamp(),
+          },
+          {
+            id: consumedId,
+            code: 'CONSUMED',
+            state: 'consumed',
+            expired: false,
+            expires_at: now.add(7, 'minute').timestamp(),
+          },
+          {
+            id: expiredApprovedId,
+            code: 'EXPIRED1',
+            state: 'expired',
+            expired: true,
+            expires_at: now.timestamp(),
           },
           {
             id: expiredId,
             code: '01234567',
-            state: 'pending',
+            state: 'expired',
+            expired: true,
             expires_at: now.subtract(1, 'minute').timestamp(),
+          },
+          {
+            id: expiredConsumedId,
+            code: 'EXPIRED2',
+            state: 'consumed',
+            expired: true,
+            expires_at: now.subtract(2, 'minute').timestamp(),
           },
         ],
       },
     })
+  })
+
+  test('通知未登録（APNs）のデバイスだけを表示する', async () => {
+    const response = await client.devices.$get({
+      query: { subscribed: 'false' },
+    })
+    const content = await response.text()
+
+    expect({
+      status: response.status,
+      subscribed: content.includes(deviceId),
+      unsubscribed: content.includes(retainedDeviceId),
+    }).toStrictEqual({
+      status: 200,
+      subscribed: false,
+      unsubscribed: true,
+    })
+  })
+
+  test('有効な承認待ちのリクエストだけを取得する', async () => {
+    const response = await client.devices.registrations.$get({
+      query: { pending_only: 'true' },
+    })
+
+    expect({
+      status: response.status,
+      body: await response.json(),
+    }).toStrictEqual({
+      status: 200,
+      body: {
+        now: expect.any(Number),
+        items: [
+          {
+            id: pendingId,
+            code: 'ABCDEFGH',
+            state: 'pending',
+            expired: false,
+            expires_at: now.add(10, 'minute').timestamp(),
+          },
+        ],
+      },
+    })
+  })
+
+  test.each([
+    '/devices?subscribed=invalid',
+    '/devices/registrations?pending_only=invalid',
+  ])('不正な絞り込み条件を拒否する: %s', async (path) => {
+    const response = await app.request(`${origin}${path}`, {}, env)
+
+    expect(response.status).toBe(400)
   })
 
   test('別オリジンからの承認を拒否する', async () => {
@@ -143,7 +264,7 @@ describe('デバイス管理', () => {
       .from(deviceRegistrationsTable)
       .where(eq(deviceRegistrationsTable.id, pendingId))
 
-    const list = await client.devices.registrations.$get()
+    const list = await client.devices.registrations.$get({ query: {} })
     const result = await list.json()
 
     expect({
@@ -180,11 +301,11 @@ describe('デバイス管理', () => {
     expect({
       expired: expired.status,
       cleanup: cleanup.status,
-      remaining: rows.map((row) => row.id),
+      remaining: rows.map((row) => row.id).toSorted(),
     }).toStrictEqual({
       expired: 409,
       cleanup: 303,
-      remaining: [pendingId],
+      remaining: [pendingId, approvedId, consumedId].toSorted(),
     })
   })
 

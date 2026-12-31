@@ -97,16 +97,43 @@ const DeviceList: FC<{ items: Device[] }> = ({ items }) => (
   </div>
 )
 
-const DeviceSection: FC<{ devices: Device[] }> = ({ devices }) => (
+const DeviceSection: FC<{
+  devices: Device[]
+  subscribed: boolean | undefined
+}> = ({ devices, subscribed }) => (
   <section class="space-y-4">
-    <h2 class="text-xl font-semibold">登録されているデバイス</h2>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h2 class="text-xl font-semibold">登録されているデバイス</h2>
+      <form
+        method="get"
+        action="/devices"
+        class="flex flex-wrap items-center gap-2"
+      >
+        <label class="label text-base-content">
+          <input
+            type="checkbox"
+            name="subscribed"
+            value="false"
+            checked={subscribed === false}
+            class="checkbox"
+          />
+          APNs 未登録のみ表示
+        </label>
+        <button type="submit" class="btn btn-outline">
+          絞り込む
+        </button>
+      </form>
+    </div>
     {devices.length === 0 ? <EmptyState /> : <DeviceList items={devices} />}
   </section>
 )
 
-export const DeviceListView: FC<{ devices: Device[] }> = ({ devices }) => (
+export const DeviceListView: FC<{
+  devices: Device[]
+  subscribed: boolean | undefined
+}> = ({ devices, subscribed }) => (
   <div class="space-y-8">
-    <DeviceSection devices={devices} />
+    <DeviceSection devices={devices} subscribed={subscribed} />
     <div id="registration-list">
       <section class="space-y-4">
         <h2 class="text-xl font-semibold">登録リクエスト</h2>

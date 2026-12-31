@@ -4,7 +4,8 @@ import { devicesTable } from '@view-router/database/tables/devices'
 import type { DeviceId } from '@view-router/domain/device'
 import type { Timestamp } from '@view-router/foundation/date'
 import { dayjs } from '@view-router/foundation/date'
-import { desc, sql } from 'drizzle-orm'
+import type { SQL } from 'drizzle-orm'
+import { desc, isNotNull, isNull, sql } from 'drizzle-orm'
 
 type DeviceRow = {
   id: string
@@ -27,8 +28,25 @@ const toDeviceSummary = (row: DeviceRow): DeviceSummary => ({
   updatedAt: dayjs(row.updated_at).timestamp(),
 })
 
+type ListDevicesQuery = {
+  subscribed: boolean | undefined
+}
+
+const resolveSubscribedCondition = (
+  subscribed: boolean | undefined,
+): SQL | undefined => {
+  if (subscribed === undefined) {
+    return undefined
+  }
+
+  return subscribed
+    ? isNotNull(devicesTable.apns_token)
+    : isNull(devicesTable.apns_token)
+}
+
 export const listDevices =
-  (db: DrizzleDatabase) => async (): Promise<DeviceSummary[]> => {
+  (db: DrizzleDatabase) =>
+  async (query: ListDevicesQuery): Promise<DeviceSummary[]> => {
     try {
       const rows = await db
         .select({
@@ -38,6 +56,7 @@ export const listDevices =
           updated_at: devicesTable.updated_at,
         })
         .from(devicesTable)
+        .where(resolveSubscribedCondition(query.subscribed))
         .orderBy(desc(devicesTable.created_at), desc(devicesTable.id))
 
       return rows.map(toDeviceSummary)

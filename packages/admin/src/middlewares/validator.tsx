@@ -21,3 +21,14 @@ export const validator = <
 
     return undefined
   })
+
+export const jsonQueryValidator = <Schema extends StandardSchemaV1>(
+  schema: Schema,
+) =>
+  sValidator('query', schema, (result, c) => {
+    if (!result.success) {
+      return c.json({ message: 'Bad Request' }, 400)
+    }
+
+    return undefined
+  })

@@ -12,7 +12,7 @@ import { match } from 'ts-pattern'
 type RegistrationViewModel = {
   id: string
   code: string
-  state: 'pending' | 'approved' | 'consumed'
+  state: 'pending' | 'approved' | 'consumed' | 'expired'
   expiresAt: Timestamp
   expired: boolean
   expiresAtLabel: string
@@ -25,15 +25,16 @@ const RegistrationStatus: FC<{ registration: RegistrationViewModel }> = ({
     .with({ state: 'consumed' }, () => (
       <span class="badge badge-ghost whitespace-nowrap">消費済み</span>
     ))
-    .with({ expired: true }, () => (
+    .with({ state: 'expired' }, () => (
       <span class="badge badge-error whitespace-nowrap">期限切れ</span>
     ))
     .with({ state: 'approved' }, () => (
       <span class="badge badge-success whitespace-nowrap">承認済み</span>
     ))
-    .otherwise(() => (
+    .with({ state: 'pending' }, () => (
       <span class="badge badge-warning whitespace-nowrap">承認待ち</span>
     ))
+    .exhaustive()
 
 const CleanupButton: FC = () => (
   <form method="post" action="/devices/registrations/cleanup">
@@ -121,7 +122,7 @@ const RegistrationListItem: FC<{ registration: RegistrationViewModel }> = ({
     </td>
     <td>
       <div class="flex min-h-[calc(var(--size-field,0.25rem)*10)] items-center">
-        {registration.state === 'pending' && !registration.expired && (
+        {registration.state === 'pending' && (
           <ApproveButton registration={registration} />
         )}
       </div>
@@ -160,20 +161,26 @@ export const RegistrationSection: FC = () => {
   >(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
+  const [pendingOnly, setPendingOnly] = useState(false)
+  const appliedPendingOnly = useRef(false)
   const inFlight = useRef(false)
 
-  const reload = useCallback(() => {
+  const reload = useCallback((filter: boolean) => {
     if (inFlight.current) {
       return
     }
     inFlight.current = true
     setLoading(true)
     setFailed(false)
+    setPendingOnly(filter)
 
     const load = async () => {
-      const response = await api.devices.registrations.$get()
+      const response = await api.devices.registrations.$get({
+        query: { pending_only: filter ? 'true' : 'false' },
+      })
       if (response.status !== 200) {
         setFailed(true)
+        setPendingOnly(appliedPendingOnly.current)
         return
       }
 
@@ -187,11 +194,12 @@ export const RegistrationSection: FC = () => {
             code: registration.code,
             state: registration.state,
             expiresAt,
-            expired: expiresAt <= now,
+            expired: registration.expired,
             expiresAtLabel: formatExpiration(expiresAt, now),
           }
         }),
       )
+      appliedPendingOnly.current = filter
     }
 
     load()
@@ -201,21 +209,40 @@ export const RegistrationSection: FC = () => {
       })
       .catch(() => {
         setFailed(true)
+        setPendingOnly(appliedPendingOnly.current)
       })
   }, [])
 
-  useEffect(reload, [reload])
+  useEffect(() => {
+    reload(false)
+  }, [reload])
 
   return (
     <section class="space-y-4" aria-busy={loading}>
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h2 class="text-xl font-semibold">登録リクエスト</h2>
-        <div class="flex flex-wrap justify-end gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <label class="label text-base-content">
+            <input
+              type="checkbox"
+              class="checkbox"
+              checked={pendingOnly}
+              disabled={loading}
+              onChange={(event) => {
+                if (event.currentTarget instanceof HTMLInputElement) {
+                  reload(event.currentTarget.checked)
+                }
+              }}
+            />
+            承認待ちのみ表示
+          </label>
           <button
             type="button"
             class="btn btn-outline"
             disabled={loading}
-            onClick={reload}
+            onClick={() => {
+              reload(pendingOnly)
+            }}
           >
             {loading ? (
               <span class="loading loading-spinner loading-sm" />

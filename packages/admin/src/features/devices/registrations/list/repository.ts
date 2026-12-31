@@ -6,8 +6,8 @@ import type {
   DeviceRegistrationId,
 } from '@view-router/domain/device-registration'
 import type { Timestamp } from '@view-router/foundation/date'
-import { dayjs } from '@view-router/foundation/date'
-import { desc } from 'drizzle-orm'
+import { dayjs, toDate } from '@view-router/foundation/date'
+import { and, desc, eq, gt } from 'drizzle-orm'
 
 type RegistrationRow = {
   id: string
@@ -33,8 +33,14 @@ const toRegistrationSummary = (row: RegistrationRow): RegistrationSummary => ({
   expiresAt: dayjs(row.expires_at).timestamp(),
 })
 
+type ListRegistrationsQuery = {
+  pendingOnly: boolean
+  now: Timestamp
+}
+
 export const listRegistrations =
-  (db: DrizzleDatabase) => async (): Promise<RegistrationSummary[]> => {
+  (db: DrizzleDatabase) =>
+  async (query: ListRegistrationsQuery): Promise<RegistrationSummary[]> => {
     try {
       const rows = await db
         .select({
@@ -45,6 +51,14 @@ export const listRegistrations =
           expires_at: deviceRegistrationsTable.expires_at,
         })
         .from(deviceRegistrationsTable)
+        .where(
+          query.pendingOnly
+            ? and(
+                eq(deviceRegistrationsTable.state, 'pending'),
+                gt(deviceRegistrationsTable.expires_at, toDate(query.now)),
+              )
+            : undefined,
+        )
         .orderBy(
           desc(deviceRegistrationsTable.created_at),
           desc(deviceRegistrationsTable.id),
