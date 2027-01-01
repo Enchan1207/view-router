@@ -1,8 +1,13 @@
-import { Receipt, Smartphone } from '@lucide/hono'
+import { House, Receipt, Smartphone } from '@lucide/hono'
 import type { FC } from 'hono/jsx'
 import { LogoutButton } from 'src/components/layout/logout-button'
 
 const menuItems = [
+  {
+    href: '/',
+    label: 'ホーム',
+    Icon: House,
+  },
   {
     href: '/transactions',
     label: '取引履歴',
