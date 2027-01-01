@@ -11,9 +11,9 @@ export const Header: FC = () => (
       >
         <Menu size={22} />
       </label>
-      <span class="text-lg font-semibold tracking-tight">
+      <a href="/" class="text-lg font-semibold tracking-tight">
         VIEW-router Admin
-      </span>
+      </a>
     </div>
   </header>
 )
