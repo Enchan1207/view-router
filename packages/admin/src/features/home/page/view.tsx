@@ -3,9 +3,6 @@ import { CardLoading, HomeCard } from 'src/components/home/card'
 
 export const HomeView: FC = () => (
   <>
-    <p class="mb-6 text-base-content/70">
-      登録リクエストやデバイス、最近の取引を確認できます。
-    </p>
     <noscript>
       <p class="mb-6">
         概要の表示には JavaScript
