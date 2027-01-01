@@ -167,7 +167,7 @@ describe('ホーム画面', () => {
   })
 
   describe('データ取得に失敗する場合', () => {
-    let result: unknown
+    let results: unknown[]
     let homeStatus: number
 
     beforeAll(async () => {
@@ -179,17 +179,27 @@ describe('ホーム画面', () => {
           },
         },
       }
-      const response = await app.request('/home/devices', {}, bindings)
-      result = { status: response.status, body: await response.json() }
+      const responses = await Promise.all([
+        app.request('/home/registrations', {}, bindings),
+        app.request('/home/devices', {}, bindings),
+        app.request('/home/transactions', {}, bindings),
+      ])
+      results = await Promise.all(
+        responses.map(async (response) => ({
+          status: response.status,
+          body: await response.json(),
+        })),
+      )
       const home = await app.request('/', {}, bindings)
       homeStatus = home.status
     })
 
-    test('概要 API は内部情報を含めない JSON エラーを返す', () => {
-      expect(result).toStrictEqual({
-        status: 500,
-        body: { message: 'Internal Server Error' },
-      })
+    test('すべての概要 API は内部情報を含めない JSON エラーを返す', () => {
+      expect(results).toStrictEqual([
+        { status: 500, body: { message: 'Internal Server Error' } },
+        { status: 500, body: { message: 'Internal Server Error' } },
+        { status: 500, body: { message: 'Internal Server Error' } },
+      ])
     })
 
     test('ホームの枠はデータ取得に依存せず表示できる', () => {
